@@ -157,6 +157,7 @@
         }
 
         .base-font { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
+        
         .name-yuki { color: #a855f7; text-shadow: 0 0 8px rgba(168, 85, 247, 0.6); }
         
         @keyframes ledRgb {
@@ -167,16 +168,9 @@
         }
         .name-misa, .icon-misa { animation: ledRgb 3s infinite; }
 
-        /* Animação alternando entre #00fffc e #007bff com brilho neon */
         @keyframes ledYukoAnim {
-            0%, 100% { 
-                color: #00fffc; 
-                text-shadow: 0 0 10px #00fffc, 0 0 20px rgba(0, 255, 252, 0.8); 
-            }
-            50% { 
-                color: #007bff; 
-                text-shadow: 0 0 10px #007bff, 0 0 20px rgba(0, 123, 255, 0.8); 
-            }
+            0%, 100% { color: #00fffc; text-shadow: 0 0 10px #00fffc, 0 0 20px rgba(0, 255, 252, 0.8); }
+            50% { color: #007bff; text-shadow: 0 0 10px #007bff, 0 0 20px rgba(0, 123, 255, 0.8); }
         }
         .name-yuko, .icon-yuko { animation: ledYukoAnim 3s infinite; }
 
@@ -195,16 +189,9 @@
         .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; }
         .bar-misa { height: 2px; background: linear-gradient(90deg, #ff0055, #00ffcc, #ffff00); box-shadow: 0 0 8px #00ffcc; margin: 12px 0 14px 0; border-radius: 2px; }
         
-        /* Animação para a barra da Yuko alternar entre as duas cores */
         @keyframes barYukoAnim {
-            0%, 100% { 
-                background-color: #00fffc; 
-                box-shadow: 0 0 10px #00fffc, 0 0 18px rgba(0, 255, 252, 0.8); 
-            }
-            50% { 
-                background-color: #007bff; 
-                box-shadow: 0 0 10px #007bff, 0 0 18px rgba(0, 123, 255, 0.8); 
-            }
+            0%, 100% { background-color: #00fffc; box-shadow: 0 0 10px #00fffc, 0 0 18px rgba(0, 255, 252, 0.8); }
+            50% { background-color: #007bff; box-shadow: 0 0 10px #007bff, 0 0 18px rgba(0, 123, 255, 0.8); }
         }
         .bar-yuko { 
             height: 2px; 
@@ -248,3 +235,123 @@
     </nav>
 
     <header class="hero">
+        <h1><i class="fa-solid fa-code"></i> Nossa Equipe (8 Membros)</h1>
+    </header>
+
+    <main class="team-container">
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="header-info">
+                    <span class="icon-yuki">☪</span>
+                    <h3 class="base-font name-yuki">Yuki</h3>
+                </div>
+                <div class="bar-yuki"></div>
+                <p>Fundador & Dev Principal<br>Responsável pelo código, comandos e projeto da Lyra.</p>
+            </div>
+
+            <div class="team-card">
+                <div class="header-info">
+                    <i class="fa-solid fa-star icon-misa"></i>
+                    <h3 class="base-font name-misa">Misa</h3>
+                </div>
+                <div class="bar-misa"></div>
+                <p>Scripter / Dubladora / Designer<br>Co Owner da Comunidade da Lyra.</p>
+            </div>
+
+            <div class="team-card">
+                <div class="header-info">
+                    <i class="fa-solid fa-snowflake icon-yuko"></i>
+                    <h3 class="base-font name-yuko">Yuko</h3>
+                </div>
+                <div class="bar-yuko"></div>
+                <p>Dubladora / Designer<br>Lead Manager da Comunidade da Lyra.</p>
+            </div>
+
+            <div class="team-card">
+                <div class="header-info">
+                    <i class="fa-solid fa-sun icon-jpedro"></i>
+                    <h3 class="base-font name-jpedro">JPedro</h3>
+                </div>
+                <div class="bar-jpedro"></div>
+                <p>Modelador / Animador<br>Lead Manager da Comunidade da Lyra.</p>
+            </div>
+
+            <div class="team-card">
+                <div class="header-info">
+                    <i class="fa-solid fa-bolt icon-wd"></i>
+                    <h3 class="base-font name-wd">Wdzintws</h3>
+                </div>
+                <div class="bar-wd"></div>
+                <p>Lead Manager da comunidade da Lyra.<br>Faz Todas as Funções.</p>
+            </div>
+
+            <div class="team-card">
+                <div class="header-info">
+                    <i class="fa-solid fa-crown icon-yuna"></i>
+                    <h3 class="base-font name-yuna">Yuna</h3>
+                </div>
+                <div class="bar-yuna"></div>
+                <p>Lead Manager da comunidade da Lyra.<br>Master e Scripter.</p>
+            </div>
+
+            <div class="team-card">
+                <div class="header-info">
+                    <i class="fa-solid fa-cloud icon-nyra"></i>
+                    <h3 class="base-font name-nyra">Nyra</h3>
+                </div>
+                <div class="bar-nyra"></div>
+                <p>Lead Manager da comunidade da Lyra.<br>Scripter / Dubladora / Designer.</p>
+            </div>
+
+            <div class="type team-card" style="background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 24px; position: relative;">
+                <div class="header-info">
+                    <i class="fa-solid fa-tree icon-vanilla"></i>
+                    <h3 class="base-font name-vanilla">Vanilla</h3>
+                </div>
+                <div class="bar-vanilla"></div>
+                <p>Scripter<br>Nova integrante da equipe de devs da Lyra.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        const particles = [];
+        for (let i = 0; i < 60; i++) {
+            particles.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                radius: Math.random() * 2 + 0.5,
+                speedX: (Math.random() - 0.5) * 0.3,
+                speedY: Math.random() * 0.7 + 0.2,
+                opacity: Math.random() * 0.7 + 0.3
+            });
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(0, 242, 254, ${p.opacity})`;
+                ctx.fill();
+                p.x += p.speedX;
+                p.y += p.speedY;
+                if (p.y > height) { p.y = 0; p.x = Math.random() * width; }
+                if (p.x > width || p.x < 0) { p.x = Math.random() * width; }
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
