@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lyra Light — A Bot Definitiva para o seu Servidor</title>
+    <title>Lyra Light - A Bot Definitiva para o seu Servidor</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
@@ -18,7 +18,7 @@
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
-        
+
         body {
             background-color: var(--bg-dark);
             color: var(--text-main);
@@ -27,6 +27,7 @@
                 radial-gradient(circle at 15% 20%, rgba(168, 85, 247, 0.18) 0%, transparent 40%),
                 radial-gradient(circle at 85% 70%, rgba(0, 242, 254, 0.15) 0%, transparent 40%),
                 radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.08) 0%, transparent 50%);
+            min-height: 100vh;
         }
 
         /* Navbar */
@@ -34,146 +35,102 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 20px 6%;
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 20px 8%;
+            backdrop-filter: blur(10px);
+            background: rgba(9, 10, 15, 0.8);
             position: sticky;
             top: 0;
             z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
 
-        .brand {
-            font-family: 'Outfit', sans-serif;
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: #fff;
+        .logo {
             display: flex;
             align-items: center;
             gap: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
-        .brand i { color: var(--secondary); }
-
-        .nav-right {
+        .nav-links {
             display: flex;
-            gap: 20px;
+            gap: 30px;
             align-items: center;
         }
 
-        .nav-right a {
+        .nav-links a {
+            text-decoration: none;
             color: var(--text-muted);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-main);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 10px 22px;
+            border-radius: 50px;
             text-decoration: none;
             font-weight: 600;
-            font-size: 0.95rem;
-            transition: 0.3s;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
         }
 
-        .nav-right a:hover { color: #fff; }
-
-        .btn-add {
-            background: linear-gradient(90deg, #00f2fe, #4facfe);
-            color: #000 !important;
-            padding: 10px 22px;
-            border-radius: 10px;
-            font-weight: 700 !important;
-            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
-            transition: 0.3s;
-        }
-
-        .btn-add:hover {
+        .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 0 25px rgba(0, 242, 254, 0.6);
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.6);
         }
 
         /* Hero Section */
         .hero {
             text-align: center;
-            padding: 70px 6% 50px;
-            max-width: 1100px;
-            margin: 0 auto;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 6px 16px;
-            border-radius: 30px;
-            background: rgba(168, 85, 247, 0.1);
-            border: 1px solid rgba(168, 85, 247, 0.3);
-            color: var(--primary);
-            font-size: 0.8rem;
-            font-weight: 700;
-            margin-bottom: 20px;
-            letter-spacing: 0.5px;
+            padding: 80px 20px 40px 20px;
         }
 
         .hero h1 {
             font-family: 'Outfit', sans-serif;
-            font-size: 3.5rem;
-            font-weight: 800;
-            line-height: 1.15;
+            font-size: 3rem;
             margin-bottom: 20px;
-        }
-
-        .hero h1 span {
-            background: linear-gradient(90deg, var(--secondary), var(--primary), var(--accent));
+            background: linear-gradient(to right, #fff, var(--text-muted));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-        }
-
-        .hero p {
-            color: var(--text-muted);
-            font-size: 1.1rem;
-            max-width: 600px;
-            margin: 0 auto 35px;
-            line-height: 1.6;
         }
 
         .hero-buttons {
             display: flex;
             justify-content: center;
-            gap: 16px;
-            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 30px;
         }
 
-        .btn-discord {
-            background: #5865F2;
-            color: #fff;
-            padding: 14px 28px;
-            border-radius: 12px;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 1rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            transition: 0.3s;
-            box-shadow: 0 8px 25px rgba(88, 101, 242, 0.4);
-        }
-
-        .btn-discord:hover { background: #4752c4; transform: translateY(-2px); }
-
-        .btn-team {
-            background: rgba(255, 255, 255, 0.04);
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #fff;
-            padding: 14px 28px;
-            border-radius: 12px;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
             text-decoration: none;
-            font-weight: 700;
-            font-size: 1rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            transition: 0.3s;
+            font-weight: 600;
+            transition: background 0.3s;
         }
 
-        .btn-team:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--secondary); }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
 
         /* Team Section */
-        .team-section {
-            padding: 60px 6% 100px;
-            max-width: 1200px;
-            margin: 0 auto;
+        .team-container {
+            max-width: 1100px;
+            margin: 50px auto;
+            padding: 0 20px;
         }
 
         .team-title {
@@ -181,16 +138,13 @@
             font-family: 'Outfit', sans-serif;
             font-size: 1.8rem;
             margin-bottom: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
+            color: var(--secondary);
         }
 
         .team-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
         }
 
         .team-card {
@@ -198,221 +152,190 @@
             border: 1px solid rgba(255, 255, 255, 0.06);
             border-radius: 16px;
             padding: 24px;
-            backdrop-filter: blur(10px);
-            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s, border-color 0.3s;
+            backdrop-filter: blur(5px);
         }
 
         .team-card:hover {
+            transform: translateY(-5px);
             border-color: rgba(168, 85, 247, 0.4);
-            transform: translateY(-4px);
         }
 
-        .team-header {
+        .team-card .header-info {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
             margin-bottom: 12px;
         }
 
-        .team-avatar {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .team-card i {
             font-size: 1.2rem;
-            color: var(--secondary);
         }
 
-        .team-info h3 {
-            font-size: 1.15rem;
+        /* ANIMAÇÃO DE BRILHO E CORES GIRATÓRIAS NOS NOMES */
+        @keyframes shineGlow {
+            0% { filter: drop-shadow(0 0 2px rgba(168, 85, 247, 0.6)); }
+            50% { filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.9)) brightness(1.2); }
+            100% { filter: drop-shadow(0 0 2px rgba(168, 85, 247, 0.6)); }
+        }
+
+        .team-card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
             font-weight: 700;
-            margin-bottom: 3px;
+            background: linear-gradient(270deg, var(--primary), var(--secondary), var(--accent), var(--primary));
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shineGlow 4s ease infinite, colorShift 8s linear infinite;
         }
 
-        .team-info p {
-            font-size: 0.85rem;
+        @keyframes colorShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* LINHA GIRATÓRIA ENTRE NOME E DESCRIÇÃO */
+        .separator-line {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), var(--secondary), transparent);
+            background-size: 200% 100%;
+            animation: lineFlow 4s linear infinite;
+            margin: 12px 0 14px 0;
+            border-radius: 2px;
+        }
+
+        @keyframes lineFlow {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .team-card p {
             color: var(--text-muted);
-        }
-
-        .team-desc {
-            font-size: 0.88rem;
-            color: #a0aec0;
+            font-size: 0.9rem;
             line-height: 1.5;
         }
 
-        /* EFEITOS ESPECIAIS PEDIDOS */
-        
-        /* 1. Misa - RGB Color Animation */
-        @keyframes rgbGlow {
-            0% { color: #ff0055; text-shadow: 0 0 10px rgba(255,0,85,0.5); }
-            33% { color: #00f2fe; text-shadow: 0 0 10px rgba(0,242,254,0.5); }
-            66% { color: #a855f7; text-shadow: 0 0 10px rgba(168,85,247,0.5); }
-            100% { color: #ff0055; text-shadow: 0 0 10px rgba(255,0,85,0.5); }
-        }
-        .rgb-name {
-            animation: rgbGlow 5s infinite;
-        }
-
-        /* 2. Nyra - Preto e Branco Alternando */
-        @keyframes bwSwitch {
-            0%, 49% { color: #ffffff; text-shadow: 0 0 8px rgba(255,255,255,0.6); }
-            50%, 100% { color: #333333; text-shadow: 0 0 8px rgba(0,0,0,0.8); }
-        }
-        .bw-name {
-            animation: bwSwitch 2s infinite;
-        }
-
-        /* 3. Vanilla - Vermelho */
-        .red-name {
-            color: #ff334b !important;
-            text-shadow: 0 0 10px rgba(255, 51, 75, 0.4);
-        }
-
-        /* 4. Yuna - Rosa */
-        .pink-name {
-            color: #ff66cc !important;
-            text-shadow: 0 0 10px rgba(255, 102, 204, 0.4);
-        }
-
-        @media (max-width: 768px) {
-            .hero h1 { font-size: 2.5rem; }
-        }
+        /* Cores individuais de ícones */
+        .senju { color: var(--secondary); }
+        .misa { color: var(--accent); }
+        .yuko { color: #38bdf8; }
+        .jpedro { color: #f43f5e; }
+        .wdzintws { color: var(--secondary); }
+        .yuna { color: #fbbf24; }
+        .nyra { color: #38bdf8; }
+        .vanilla { color: #22c55e; }
     </style>
 </head>
 <body>
 
     <nav>
-        <div class="brand"><i class="fa-solid fa-gem"></i> Lyra Light</div>
-        <div class="nav-right">
-            <a href="#equipe">Equipe</a>
-            <a href="https://discord.com/oauth2/authorize?client_id=SEU_CLIENT_ID&scope=bot" class="btn-add">Adicionar Lyra</a>
+        <div class="logo">
+            <i class="fa-solid fa-gem"></i> Lyra Light
+        </div>
+        <div class="nav-links">
+            <a href="#">Equipe</a>
+            <a href="https://discord.com" target="_blank" class="btn-primary">Adicionar Lyra</a>
         </div>
     </nav>
 
-    <section class="hero">
-        <div class="badge">⭐ Star Fall Corporation BR</div>
-        <h1>A Bot Definitiva para o seu <span>Servidor</span></h1>
-        <p>Moderação completa, sistema de logs e utilidades avançadas com a melhor estética Cyberpunk do Discord.</p>
-        
+    <header class="hero">
+        <h1><i class="fa-solid fa-code"></i> Nossa Equipe (8 Membros)</h1>
         <div class="hero-buttons">
-            <a href="https://discord.com/oauth2/authorize?client_id=SEU_CLIENT_ID&scope=bot" class="btn-discord">
-                <i class="fa-brands fa-discord"></i> Adicionar ao Discord
-            </a>
-            <a href="#equipe" class="btn-team">
-                <i class="fa-solid fa-users"></i> Conhecer a Equipe
-            </a>
+            <a href="https://discord.com" target="_blank" class="btn-primary"><i class="fa-brands fa-discord"></i> Adicionar ao Discord</a>
+            <a href="#equipe" class="btn-secondary"><i class="fa-solid fa-users"></i> Conhecer a Equipe</a>
         </div>
-    </section>
+    </header>
 
-    <section class="team-section" id="equipe">
-        <div class="team-title">
-            <i class="fa-solid fa-code" style="color: var(--primary);"></i> Nossa Equipe (8 Membros)
-        </div>
-
+    <main class="team-container" id="equipe">
         <div class="team-grid">
             
             <!-- Senju -->
             <div class="team-card">
-                <div class="team-header">
-                    <div class="team-avatar"><i class="fa-solid fa-moon"></i></div>
-                    <div class="team-info">
-                        <h3 style="color: #a855f7;">Senju</h3>
-                        <p>Fundador & Dev Principal</p>
-                    </div>
+                <div class="header-info">
+                    <i class="fa-solid fa-shield-halved senju"></i>
+                    <h3>Senju</h3>
                 </div>
-                <div class="team-desc">Responsável pelo código, comandos e projeto da Lyra.</div>
+                <div class="separator-line"></div>
+                <p>Fundador & Dev Principal<br>Responsável pelo código, comandos e projeto da Lyra.</p>
             </div>
 
-            <!-- Misa (RGB) -->
+            <!-- Misa -->
             <div class="team-card">
-                <div class="team-header">
-                    <div class="team-avatar"><i class="fa-solid fa-star"></i></div>
-                    <div class="team-info">
-                        <h3 class="rgb-name">Misa</h3>
-                        <p>Scripter / Dubladora / Designer</p>
-                    </div>
+                <div class="header-info">
+                    <i class="fa-solid fa-star misa"></i>
+                    <h3>Misa</h3>
                 </div>
-                <div class="team-desc">Co Owner da Comunidade da Lyra.</div>
+                <div class="separator-line"></div>
+                <p>Scripter / Dubladora / Designer<br>Co Owner da Comunidade da Lyra.</p>
             </div>
 
             <!-- Yuko -->
             <div class="team-card">
-                <div class="team-header">
-                    <div class="team-avatar"><i class="fa-solid fa-snowflake"></i></div>
-                    <div class="team-info">
-                        <h3 style="color: #00f2fe;">Yuko</h3>
-                        <p>Dubladora / Designer</p>
-                    </div>
+                <div class="header-info">
+                    <i class="fa-solid fa-snowflake yuko"></i>
+                    <h3>Yuko</h3>
                 </div>
-                <div class="team-desc">Lead Manager da Comunidade da Lyra.</div>
+                <div class="separator-line"></div>
+                <p>Dubladora / Designer<br>Lead Manager da Comunidade da Lyra.</p>
             </div>
 
             <!-- Jpedro -->
             <div class="team-card">
-                <div class="team-header">
-                    <div class="team-avatar"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-                    <div class="team-info">
-                        <h3 style="color: #fbbf24;">Jpedro</h3>
-                        <p>Modelador / Animador</p>
-                    </div>
+                <div class="header-info">
+                    <i class="fa-solid fa-wand-magic-sparkles jpedro"></i>
+                    <h3>Jpedro</h3>
                 </div>
-                <div class="team-desc">Lead Manager da Comunidade da Lyra.</div>
+                <div class="separator-line"></div>
+                <p>Modelador / Animador<br>Lead Manager da Comunidade da Lyra.</p>
             </div>
 
             <!-- Wdzintws -->
             <div class="team-card">
-                <div class="team-header">
-                    <div class="team-avatar"><i class="fa-solid fa-rocket"></i></div>
-                    <div class="team-info">
-                        <h3 style="color: #a855f7;">Wdzintws</h3>
-                        <p>Faz Todas as Funções</p>
-                    </div>
+                <div class="header-info">
+                    <i class="fa-solid fa-bolt wdzintws"></i>
+                    <h3>Wdzintws</h3>
                 </div>
-                <div class="team-desc">Lead Manager.</div>
+                <div class="separator-line"></div>
+                <p>Lead Manager da comunidade da Lyra.<br>Faz Todas as Funções.</p>
             </div>
 
-            <!-- Yuna (Nome Rosa e Símbolo Sol) -->
+            <!-- Yuna -->
             <div class="team-card">
-                <div class="team-header">
-                    <div class="team-avatar"><i class="fa-solid fa-sun" style="color: #fbbf24;"></i></div>
-                    <div class="team-info">
-                        <h3 class="pink-name">Yuna</h3>
-                        <p>Scripter</p>
-                    </div>
+                <div class="header-info">
+                    <i class="fa-solid fa-crown yuna"></i>
+                    <h3>Yuna</h3>
                 </div>
-                <div class="team-desc">Master.</div>
+                <div class="separator-line"></div>
+                <p>Lead Manager da comunidade da Lyra.<br>Master e Scripter.</p>
             </div>
 
-            <!-- Nyra (Nova: Símbolo Nuvem e Nome B&W alternando) -->
+            <!-- Nyra -->
             <div class="team-card">
-                <div class="team-header">
-                    <div class="team-avatar"><i class="fa-solid fa-cloud" style="color: #38bdf8;"></i></div>
-                    <div class="team-info">
-                        <h3 class="bw-name">Nyra</h3>
-                        <p>Scripter / Dubladora / Designer</p>
-                    </div>
+                <div class="header-info">
+                    <i class="fa-solid fa-cloud nyra"></i>
+                    <h3>Nyra</h3>
                 </div>
-                <div class="team-desc">Nova integrante da equipe de devs da Lyra.</div>
+                <div class="separator-line"></div>
+                <p>Lead Manager da comunidade da Lyra.<br>Scripter / Dubladora / Designer.</p>
             </div>
 
-            <!-- Vanilla (Nova: Símbolo Árvore e Nome Vermelho) -->
+            <!-- Vanilla -->
             <div class="team-card">
-                <div class="team-header">
-                    <div class="team-avatar"><i class="fa-solid fa-tree" style="color: #22c55e;"></i></div>
-                    <div class="team-info">
-                        <h3 class="red-name">Vanilla</h3>
-                        <p>Scripter</p>
-                    </div>
+                <div class="header-info">
+                    <i class="fa-solid fa-leaf vanilla"></i>
+                    <h3>Vanilla</h3>
                 </div>
-                <div class="team-desc">Nova integrante da equipe de devs da Lyra.</div>
+                <div class="separator-line"></div>
+                <p>Scripter<br>Nova integrante da equipe de devs da Lyra.</p>
             </div>
 
         </div>
-    </section>
+    </main>
 
 </body>
 </html>
