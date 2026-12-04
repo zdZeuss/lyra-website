@@ -9,7 +9,7 @@
     <style>
         :root {
             --bg-dark: #090a0f;
-            --card-bg: rgba(22, 25, 38, 0.85);
+            --card-bg: rgba(22, 25, 38, 0.9);
             --primary: #a855f7;
             --secondary: #00f2fe;
             --accent: #ec4899;
@@ -133,91 +133,73 @@
             padding: 0 20px;
         }
 
-        .team-title {
-            text-align: center;
-            font-family: 'Outfit', sans-serif;
-            font-size: 1.8rem;
-            margin-bottom: 40px;
-            color: var(--secondary);
-        }
-
         .team-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 30px;
-        }
-
-        /* CARD COM BORDA GIRATÓRIA EXTERNA */
-        .team-card-wrapper {
-            position: relative;
-            border-radius: 18px;
-            padding: 2px; /* Espaço para a borda animada */
-            overflow: hidden;
-            transition: transform 0.3s;
-        }
-
-        .team-card-wrapper:hover {
-            transform: translateY(-5px);
-        }
-
-        @keyframes borderRotate {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .team-card-wrapper::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: conic-gradient(from 0deg, var(--primary), var(--secondary), var(--accent), var(--primary));
-            animation: borderRotate 6s linear infinite;
+            gap: 25px;
         }
 
         .team-card {
             background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 16px;
             padding: 24px;
             position: relative;
-            z-index: 1;
+            transition: transform 0.3s, border-color 0.3s;
             backdrop-filter: blur(5px);
-            height: 100%;
+        }
+
+        .team-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(168, 85, 247, 0.4);
         }
 
         .team-card .header-info {
             display: flex;
             align-items: center;
             gap: 12px;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
         }
 
-        .team-card i {
+        .team-card i, .team-card span {
             font-size: 1.2rem;
         }
 
-        /* CORES ESPECÍFICAS DOS NOMES */
-        .name-yuki { color: #a855f7; text-shadow: 0 0 10px rgba(168, 85, 247, 0.5); font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
-        
-        @keyframes rgbShift {
-            0% { filter: hue-rotate(0deg); }
-            100% { filter: hue-rotate(360deg); }
-        }
-        .name-misa { 
-            background: linear-gradient(135deg, #ff0055, #00ffcc, #ffff00, #ff0055);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: rgbShift 4s linear infinite;
-            font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700;
-        }
+        /* ESTILOS DE NOMES E LEDS */
+        .base-font { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
 
-        .name-yuko { color: #38bdf8; text-shadow: 0 0 10px rgba(56, 189, 248, 0.5); font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
-        .name-jpedro { color: #facc15; text-shadow: 0 0 10px rgba(250, 204, 21, 0.5); font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
-        .name-wd { color: #38bdf8; text-shadow: 0 0 10px rgba(56, 189, 248, 0.5); font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
-        .name-yuna { color: #ec4899; text-shadow: 0 0 10px rgba(236, 72, 153, 0.5); font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
-        .name-nyra { color: #e2e8f0; text-shadow: 0 0 8px rgba(255, 255, 255, 0.6); font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
-        .name-vanilla { color: #ef4444; text-shadow: 0 0 10px rgba(239, 68, 68, 0.5); font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
+        .name-yuki { color: #a855f7; text-shadow: 0 0 8px rgba(168, 85, 247, 0.6); }
+        
+        @keyframes ledRgb {
+            0% { color: #ff0055; text-shadow: 0 0 10px #ff0055; }
+            33% { color: #00ffcc; text-shadow: 0 0 10px #00ffcc; }
+            66% { color: #ffff00; text-shadow: 0 0 10px #ffff00; }
+            100% { color: #ff0055; text-shadow: 0 0 10px #ff0055; }
+        }
+        .name-misa { animation: ledRgb 3s infinite; }
+
+        .name-yuko { color: #38bdf8; text-shadow: 0 0 8px rgba(56, 189, 248, 0.6); }
+        .name-jpedro { color: #facc15; text-shadow: 0 0 8px rgba(250, 204, 21, 0.6); }
+        .name-wd { color: #38bdf8; text-shadow: 0 0 8px rgba(56, 189, 248, 0.6); }
+        .name-yuna { color: #ec4899; text-shadow: 0 0 8px rgba(236, 72, 153, 0.6); }
+
+        @keyframes ledNyra {
+            0%, 100% { color: #ffffff; text-shadow: 0 0 10px #ffffff; }
+            50% { color: #000000; text-shadow: 0 0 10px rgba(255,255,255,0.2); }
+        }
+        .name-nyra { animation: ledNyra 2.5s infinite; }
+
+        .name-vanilla { color: #ef4444; text-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
+
+        /* BARRAS DIVISÓRIAS COM A COR EXATA DE CADA NOME */
+        .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-misa { height: 2px; background: linear-gradient(90deg, #ff0055, #00ffcc, #ffff00); box-shadow: 0 0 8px #00ffcc; margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-yuko { height: 2px; background-color: #38bdf8; box-shadow: 0 0 8px #38bdf8; margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-jpedro { height: 2px; background-color: #facc15; box-shadow: 0 0 8px #facc15; margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-wd { height: 2px; background-color: #38bdf8; box-shadow: 0 0 8px #38bdf8; margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-yuna { height: 2px; background-color: #ec4899; box-shadow: 0 0 8px #ec4899; margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-nyra { height: 2px; background-color: #ffffff; box-shadow: 0 0 8px #ffffff; margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-vanilla { height: 2px; background-color: #ef4444; box-shadow: 0 0 8px #ef4444; margin: 12px 0 14px 0; border-radius: 2px; }
 
         .team-card p {
             color: var(--text-muted);
@@ -260,91 +242,83 @@
         <div class="team-grid">
             
             <!-- Yuki -->
-            <div class="team-card-wrapper">
-                <div class="team-card">
-                    <div class="header-info">
-                        <span class="icon-yuki" style="font-size: 1.2rem;">☪</span>
-                        <h3 class="name-yuki">Yuki</h3>
-                    </div>
-                    <p>Fundador & Dev Principal<br>Responsável pelo código, comandos e projeto da Lyra.</p>
+            <div class="team-card">
+                <div class="header-info">
+                    <span class="icon-yuki">☪</span>
+                    <h3 class="base-font name-yuki">Yuki</h3>
                 </div>
+                <div class="bar-yuki"></div>
+                <p>Fundador & Dev Principal<br>Responsável pelo código, comandos e projeto da Lyra.</p>
             </div>
 
             <!-- Misa -->
-            <div class="team-card-wrapper">
-                <div class="team-card">
-                    <div class="header-info">
-                        <i class="fa-solid fa-star icon-misa"></i>
-                        <h3 class="name-misa">Misa</h3>
-                    </div>
-                    <p>Scripter / Dubladora / Designer<br>Co Owner da Comunidade da Lyra.</p>
+            <div class="team-card">
+                <div class="header-info">
+                    <i class="fa-solid fa-star icon-misa"></i>
+                    <h3 class="base-font name-misa">Misa</h3>
                 </div>
+                <div class="bar-misa"></div>
+                <p>Scripter / Dubladora / Designer<br>Co Owner da Comunidade da Lyra.</p>
             </div>
 
             <!-- Yuko -->
-            <div class="team-card-wrapper">
-                <div class="team-card">
-                    <div class="header-info">
-                        <i class="fa-solid fa-snowflake icon-yuko"></i>
-                        <h3 class="name-yuko">Yuko</h3>
-                    </div>
-                    <p>Dubladora / Designer<br>Lead Manager da Comunidade da Lyra.</p>
+            <div class="team-card">
+                <div class="header-info">
+                    <i class="fa-solid fa-snowflake icon-yuko"></i>
+                    <h3 class="base-font name-yuko">Yuko</h3>
                 </div>
+                <div class="bar-yuko"></div>
+                <p>Dubladora / Designer<br>Lead Manager da Comunidade da Lyra.</p>
             </div>
 
             <!-- Jpedro -->
-            <div class="team-card-wrapper">
-                <div class="team-card">
-                    <div class="header-info">
-                        <i class="fa-solid fa-sun icon-jpedro"></i>
-                        <h3 class="name-jpedro">Jpedro</h3>
-                    </div>
-                    <p>Modelador / Animador<br>Lead Manager da Comunidade da Lyra.</p>
+            <div class="team-card">
+                <div class="header-info">
+                    <i class="fa-solid fa-sun icon-jpedro"></i>
+                    <h3 class="base-font name-jpedro">Jpedro</h3>
                 </div>
+                <div class="bar-jpedro"></div>
+                <p>Modelador / Animador<br>Lead Manager da Comunidade da Lyra.</p>
             </div>
 
             <!-- Wdzintws -->
-            <div class="team-card-wrapper">
-                <div class="team-card">
-                    <div class="header-info">
-                        <i class="fa-solid fa-bolt icon-wd"></i>
-                        <h3 class="name-wd">Wdzintws</h3>
-                    </div>
-                    <p>Lead Manager da comunidade da Lyra.<br>Faz Todas as Funções.</p>
+            <div class="team-card">
+                <div class="header-info">
+                    <i class="fa-solid fa-bolt icon-wd"></i>
+                    <h3 class="base-font name-wd">Wdzintws</h3>
                 </div>
+                <div class="bar-wd"></div>
+                <p>Lead Manager da comunidade da Lyra.<br>Faz Todas as Funções.</p>
             </div>
 
             <!-- Yuna -->
-            <div class="team-card-wrapper">
-                <div class="team-card">
-                    <div class="header-info">
-                        <i class="fa-solid fa-crown icon-yuna"></i>
-                        <h3 class="name-yuna">Yuna</h3>
-                    </div>
-                    <p>Lead Manager da comunidade da Lyra.<br>Master e Scripter.</p>
+            <div class="team-card">
+                <div class="header-info">
+                    <i class="fa-solid fa-crown icon-yuna"></i>
+                    <h3 class="base-font name-yuna">Yuna</h3>
                 </div>
+                <div class="bar-yuna"></div>
+                <p>Lead Manager da comunidade da Lyra.<br>Master e Scripter.</p>
             </div>
 
             <!-- Nyra -->
-            <div class="team-card-wrapper">
-                <div class="team-card">
-                    <div class="header-info">
-                        <i class="fa-solid fa-cloud icon-nyra"></i>
-                        <h3 class="name-nyra">Nyra</h3>
-                    </div>
-                    <p>Lead Manager da comunidade da Lyra.<br>Scripter / Dubladora / Designer.</p>
+            <div class="team-card">
+                <div class="header-info">
+                    <i class="fa-solid fa-cloud icon-nyra"></i>
+                    <h3 class="base-font name-nyra">Nyra</h3>
                 </div>
+                <div class="bar-nyra"></div>
+                <p>Lead Manager da comunidade da Lyra.<br>Scripter / Dubladora / Designer.</p>
             </div>
 
             <!-- Vanilla -->
-            <div class="team-card-wrapper">
-                <div class="team-card">
-                    <div class="header-info">
-                        <i class="fa-solid fa-tree icon-vanilla"></i>
-                        <h3 class="name-vanilla">Vanilla</h3>
-                    </div>
-                    <p>Scripter<br>Nova integrante da equipe de devs da Lyra.</p>
+            <div class="team-card">
+                <div class="header-info">
+                    <i class="fa-solid fa-tree icon-vanilla"></i>
+                    <h3 class="base-font name-vanilla">Vanilla</h3>
                 </div>
+                <div class="bar-vanilla"></div>
+                <p>Scripter<br>Nova integrante da equipe de devs da Lyra.</p>
             </div>
 
         </div>
