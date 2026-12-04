@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lyra Light - Equipe e Configurações</title>
+    <link rel="icon" type="image/png" href="logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
@@ -27,18 +28,14 @@
             position: relative;
         }
 
-        .hero-banner-bg {
+        .bg-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            background-image: url('Lyra banner 1.jpg');
-            background-size: cover;
-            background-position: center;
-            opacity: 0.25;
+            background: radial-gradient(circle at 50% 30%, rgba(168, 85, 247, 0.12) 0%, rgba(5, 6, 11, 0.95) 70%);
             z-index: -2;
-            filter: brightness(0.8);
         }
 
         #particles-canvas {
@@ -51,7 +48,6 @@
             pointer-events: none;
         }
 
-        /* Navbar */
         nav {
             display: flex;
             justify-content: space-between;
@@ -108,10 +104,9 @@
             box-shadow: 0 6px 20px rgba(168, 85, 247, 0.6);
         }
 
-        /* Hero Section da Equipe */
         .hero {
             text-align: center;
-            padding: 60px 20px 30px 20px;
+            padding: 70px 20px 30px 20px;
         }
 
         .hero h1 {
@@ -123,10 +118,9 @@
             -webkit-text-fill-color: transparent;
         }
 
-        /* Team Section */
         .team-container {
             max-width: 1100px;
-            margin: 20px auto 60px auto;
+            margin: 20px auto 80px auto;
             padding: 0 20px;
         }
 
@@ -162,9 +156,7 @@
             font-size: 1.2rem;
         }
 
-        /* ESTILOS DE NOMES E LEDS */
         .base-font { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
-
         .name-yuki { color: #a855f7; text-shadow: 0 0 8px rgba(168, 85, 247, 0.6); }
         
         @keyframes ledRgb {
@@ -173,7 +165,7 @@
             66% { color: #ffff00; text-shadow: 0 0 10px #ffff00; }
             100% { color: #ff0055; text-shadow: 0 0 10px #ff0055; }
         }
-        .name-misa { animation: ledRgb 3s infinite; }
+        .name-misa, .icon-misa { animation: ledRgb 3s infinite; }
 
         .name-yuko { color: #38bdf8; text-shadow: 0 0 8px rgba(56, 189, 248, 0.6); }
         .name-jpedro { color: #facc15; text-shadow: 0 0 8px rgba(250, 204, 21, 0.6); }
@@ -182,13 +174,12 @@
 
         @keyframes ledNyra {
             0%, 100% { color: #ffffff; text-shadow: 0 0 10px #ffffff; }
-            50% { color: #000000; text-shadow: 0 0 10px rgba(255,255,255,0.2); }
+            50% { color: #05060b; text-shadow: 0 0 10px rgba(255,255,255,0.2); }
         }
-        .name-nyra { animation: ledNyra 2.5s infinite; }
+        .name-nyra, .icon-nyra { animation: ledNyra 2.5s infinite; }
 
         .name-vanilla { color: #ef4444; text-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
 
-        /* BARRAS DIVISÓRIAS */
         .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; }
         .bar-misa { height: 2px; background: linear-gradient(90deg, #ff0055, #00ffcc, #ffff00); box-shadow: 0 0 8px #00ffcc; margin: 12px 0 14px 0; border-radius: 2px; }
         .bar-yuko { height: 2px; background-color: #38bdf8; box-shadow: 0 0 8px #38bdf8; margin: 12px 0 14px 0; border-radius: 2px; }
@@ -205,18 +196,16 @@
         }
 
         .icon-yuki { color: #a855f7; }
-        .icon-misa { color: #ec4899; }
         .icon-yuko { color: #38bdf8; }
         .icon-jpedro { color: #facc15; }
         .icon-wd { color: #38bdf8; }
         .icon-yuna { color: #ec4899; }
-        .icon-nyra { color: #e2e8f0; }
         .icon-vanilla { color: #ef4444; }
     </style>
 </head>
 <body>
 
-    <div class="hero-banner-bg"></div>
+    <div class="bg-overlay"></div>
     <canvas id="particles-canvas"></canvas>
 
     <nav>
@@ -224,8 +213,8 @@
             <i class="fa-solid fa-gem"></i> Lyra Light
         </div>
         <div class="nav-links">
-            <a href="index.html" class="btn-back">Início</a>
-            <a href="https://discord.com" target="_blank" class="btn-primary">Adicionar Lyra</a>
+            <a href="index.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Início</a>
+            <a href="https://discord.com" target="_blank" class="btn-primary"><i class="fa-brands fa-discord"></i> Adicionar ao Discord</a>
         </div>
     </nav>
 
@@ -235,8 +224,6 @@
 
     <main class="team-container">
         <div class="team-grid">
-            
-            <!-- Yuki -->
             <div class="team-card">
                 <div class="header-info">
                     <span class="icon-yuki">☪</span>
@@ -246,7 +233,6 @@
                 <p>Fundador & Dev Principal<br>Responsável pelo código, comandos e projeto da Lyra.</p>
             </div>
 
-            <!-- Misa -->
             <div class="team-card">
                 <div class="header-info">
                     <i class="fa-solid fa-star icon-misa"></i>
@@ -256,7 +242,6 @@
                 <p>Scripter / Dubladora / Designer<br>Co Owner da Comunidade da Lyra.</p>
             </div>
 
-            <!-- Yuko -->
             <div class="team-card">
                 <div class="header-info">
                     <i class="fa-solid fa-snowflake icon-yuko"></i>
@@ -266,7 +251,6 @@
                 <p>Dubladora / Designer<br>Lead Manager da Comunidade da Lyra.</p>
             </div>
 
-            <!-- Jpedro -->
             <div class="team-card">
                 <div class="header-info">
                     <i class="fa-solid fa-sun icon-jpedro"></i>
@@ -276,7 +260,6 @@
                 <p>Modelador / Animador<br>Lead Manager da Comunidade da Lyra.</p>
             </div>
 
-            <!-- Wdzintws -->
             <div class="team-card">
                 <div class="header-info">
                     <i class="fa-solid fa-bolt icon-wd"></i>
@@ -286,7 +269,6 @@
                 <p>Lead Manager da comunidade da Lyra.<br>Faz Todas as Funções.</p>
             </div>
 
-            <!-- Yuna -->
             <div class="team-card">
                 <div class="header-info">
                     <i class="fa-solid fa-crown icon-yuna"></i>
@@ -296,7 +278,6 @@
                 <p>Lead Manager da comunidade da Lyra.<br>Master e Scripter.</p>
             </div>
 
-            <!-- Nyra -->
             <div class="team-card">
                 <div class="header-info">
                     <i class="fa-solid fa-cloud icon-nyra"></i>
@@ -306,7 +287,6 @@
                 <p>Lead Manager da comunidade da Lyra.<br>Scripter / Dubladora / Designer.</p>
             </div>
 
-            <!-- Vanilla -->
             <div class="team-card">
                 <div class="header-info">
                     <i class="fa-solid fa-tree icon-vanilla"></i>
@@ -315,14 +295,12 @@
                 <div class="bar-vanilla"></div>
                 <p>Scripter<br>Nova integrante da equipe de devs da Lyra.</p>
             </div>
-
         </div>
     </main>
 
     <script>
         const canvas = document.getElementById('particles-canvas');
         const ctx = canvas.getContext('2d');
-
         let width = canvas.width = window.innerWidth;
         let height = canvas.height = window.innerHeight;
 
@@ -332,9 +310,7 @@
         });
 
         const particles = [];
-        const numParticles = 60;
-
-        for (let i = 0; i < numParticles; i++) {
+        for (let i = 0; i < 60; i++) {
             particles.push({
                 x: Math.random() * width,
                 y: Math.random() * height,
@@ -347,28 +323,18 @@
 
         function animate() {
             ctx.clearRect(0, 0, width, height);
-
             particles.forEach(p => {
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
                 ctx.fillStyle = `rgba(0, 242, 254, ${p.opacity})`;
                 ctx.fill();
-
                 p.x += p.speedX;
                 p.y += p.speedY;
-
-                if (p.y > height) {
-                    p.y = 0;
-                    p.x = Math.random() * width;
-                }
-                if (p.x > width || p.x < 0) {
-                    p.x = Math.random() * width;
-                }
+                if (p.y > height) { p.y = 0; p.x = Math.random() * width; }
+                if (p.x > width || p.x < 0) { p.x = Math.random() * width; }
             });
-
             requestAnimationFrame(animate);
         }
-
         animate();
     </script>
 </body>
