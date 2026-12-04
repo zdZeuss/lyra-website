@@ -17,7 +17,7 @@
             --text-muted: #94a3b8;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; scroll-behavior: smooth; }
 
         body {
             background-color: var(--bg-dark);
@@ -27,7 +27,7 @@
             position: relative;
         }
 
-        /* BANNER ANIMADO DE FUNDO BASEADO NA LYRA */
+        /* BANNER DE FUNDO ESTELAR */
         .hero-banner-bg {
             position: fixed;
             top: 0;
@@ -37,18 +37,11 @@
             background-image: url('https://raw.githubusercontent.com/zdZeuss/lyra-website/main/Lyra%20banner%201.jpg');
             background-size: cover;
             background-position: center;
-            opacity: 0.35;
+            opacity: 0.3;
             z-index: -2;
             filter: brightness(0.8) contrast(1.1);
-            animation: bannerPulse 8s ease-in-out infinite alternate;
         }
 
-        @keyframes bannerPulse {
-            0% { transform: scale(1); filter: brightness(0.7) contrast(1.1); }
-            100% { transform: scale(1.03); filter: brightness(0.9) contrast(1.2); }
-        }
-
-        /* CAMADA DE PARTÍCULAS (ESTRELAS CADENTES) */
         #particles-canvas {
             position: fixed;
             top: 0;
@@ -66,7 +59,7 @@
             align-items: center;
             padding: 20px 8%;
             backdrop-filter: blur(12px);
-            background: rgba(5, 6, 11, 0.75);
+            background: rgba(5, 6, 11, 0.8);
             position: sticky;
             top: 0;
             z-index: 100;
@@ -118,50 +111,130 @@
             box-shadow: 0 6px 20px rgba(168, 85, 247, 0.6);
         }
 
-        /* Hero Section */
-        .hero {
-            text-align: center;
-            padding: 90px 20px 40px 20px;
+        /* HERO ESTILO LORITTA (APRESENTAÇÃO DA LYRA) */
+        .loritta-hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 40px 20px;
+            min-height: 75vh;
+            gap: 40px;
         }
 
-        .hero h1 {
+        .lyra-showcase-img {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        .lyra-showcase-img img {
+            max-width: 100%;
+            width: 480px;
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(0, 242, 254, 0.3);
+            border: 2px solid rgba(0, 242, 254, 0.2);
+            animation: floatImage 4s ease-in-out infinite;
+        }
+
+        @keyframes floatImage {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .loritta-content {
+            flex: 1.2;
+            text-align: left;
+        }
+
+        .loritta-content h2 {
+            font-size: 2.2rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .loritta-content h1 {
             font-family: 'Outfit', sans-serif;
-            font-size: 3rem;
-            margin-bottom: 20px;
-            background: linear-gradient(to right, #fff, var(--text-muted));
+            font-size: 4.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
             text-shadow: 0 0 30px rgba(0, 242, 254, 0.3);
         }
 
-        .hero-buttons {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-top: 30px;
+        .loritta-content p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 35px;
+            line-height: 1.6;
         }
 
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(5px);
+        .loritta-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-loritta-add {
+            background: linear-gradient(135deg, #ec4899, #f43f5e);
             color: white;
-            padding: 12px 24px;
+            padding: 14px 28px;
             border-radius: 50px;
             text-decoration: none;
-            font-weight: 600;
-            transition: background 0.3s;
+            font-weight: 700;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 20px rgba(236, 72, 153, 0.5);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.15);
+        .btn-loritta-add:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(236, 72, 153, 0.7);
+        }
+
+        .btn-loritta-more {
+            background: rgba(0, 242, 254, 0.1);
+            border: 2px solid rgba(0, 242, 254, 0.4);
+            color: #00f2fe;
+            padding: 14px 28px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: background 0.3s, transform 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-loritta-more:hover {
+            background: rgba(0, 242, 254, 0.2);
+            transform: translateY(-3px);
         }
 
         /* Team Section */
         .team-container {
             max-width: 1100px;
-            margin: 50px auto;
+            margin: 80px auto;
             padding: 0 20px 80px 20px;
+        }
+
+        .team-title {
+            text-align: center;
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            background: linear-gradient(to right, #fff, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .team-grid {
@@ -172,18 +245,17 @@
 
         .team-card {
             background: var(--card-bg);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 16px;
             padding: 24px;
             position: relative;
-            transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
-            backdrop-filter: blur(10px);
+            transition: transform 0.3s, border-color 0.3s;
+            backdrop-filter: blur(5px);
         }
 
         .team-card:hover {
-            transform: translateY(-6px);
-            border-color: rgba(0, 242, 254, 0.5);
-            box-shadow: 0 10px 30px rgba(0, 242, 254, 0.15);
+            transform: translateY(-5px);
+            border-color: rgba(168, 85, 247, 0.4);
         }
 
         .team-card .header-info {
@@ -200,7 +272,7 @@
         /* ESTILOS DE NOMES E LEDS */
         .base-font { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
 
-        .name-yuki { color: #a855f7; text-shadow: 0 0 10px rgba(168, 85, 247, 0.6); }
+        .name-yuki { color: #a855f7; text-shadow: 0 0 8px rgba(168, 85, 247, 0.6); }
         
         @keyframes ledRgb {
             0% { color: #ff0055; text-shadow: 0 0 10px #ff0055; }
@@ -210,18 +282,18 @@
         }
         .name-misa { animation: ledRgb 3s infinite; }
 
-        .name-yuko { color: #38bdf8; text-shadow: 0 0 10px rgba(56, 189, 248, 0.6); }
-        .name-jpedro { color: #facc15; text-shadow: 0 0 10px rgba(250, 204, 21, 0.6); }
-        .name-wd { color: #38bdf8; text-shadow: 0 0 10px rgba(56, 189, 248, 0.6); }
-        .name-yuna { color: #ec4899; text-shadow: 0 0 10px rgba(236, 72, 153, 0.6); }
+        .name-yuko { color: #38bdf8; text-shadow: 0 0 8px rgba(56, 189, 248, 0.6); }
+        .name-jpedro { color: #facc15; text-shadow: 0 0 8px rgba(250, 204, 21, 0.6); }
+        .name-wd { color: #38bdf8; text-shadow: 0 0 8px rgba(56, 189, 248, 0.6); }
+        .name-yuna { color: #ec4899; text-shadow: 0 0 8px rgba(236, 72, 153, 0.6); }
 
         @keyframes ledNyra {
-            0%, 100% { color: #ffffff; text-shadow: 0 0 12px #ffffff; }
-            50% { color: #05060b; text-shadow: 0 0 10px rgba(255,255,255,0.4); }
+            0%, 100% { color: #ffffff; text-shadow: 0 0 10px #ffffff; }
+            50% { color: #000000; text-shadow: 0 0 10px rgba(255,255,255,0.2); }
         }
         .name-nyra { animation: ledNyra 2.5s infinite; }
 
-        .name-vanilla { color: #ef4444; text-shadow: 0 0 10px rgba(239, 68, 68, 0.6); }
+        .name-vanilla { color: #ef4444; text-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
 
         /* BARRAS DIVISÓRIAS */
         .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; }
@@ -239,7 +311,6 @@
             line-height: 1.5;
         }
 
-        /* Cores dos ícones */
         .icon-yuki { color: #a855f7; }
         .icon-misa { color: #ec4899; }
         .icon-yuko { color: #38bdf8; }
@@ -248,14 +319,28 @@
         .icon-yuna { color: #ec4899; }
         .icon-nyra { color: #e2e8f0; }
         .icon-vanilla { color: #ef4444; }
+
+        @media (max-width: 900px) {
+            .loritta-hero {
+                flex-direction: column;
+                text-align: center;
+                padding-top: 20px;
+            }
+            .loritta-content {
+                text-align: center;
+            }
+            .loritta-buttons {
+                justify-content: center;
+            }
+            .loritta-content h1 {
+                font-size: 3.5rem;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <!-- Fundo animado com o Banner da Lyra -->
     <div class="hero-banner-bg"></div>
-    
-    <!-- Canvas de Partículas (Estrelas Cadentes) -->
     <canvas id="particles-canvas"></canvas>
 
     <nav>
@@ -263,20 +348,30 @@
             <i class="fa-solid fa-gem"></i> Lyra Light
         </div>
         <div class="nav-links">
-            <a href="#">Equipe</a>
+            <a href="#equipe">Equipe</a>
             <a href="https://discord.com" target="_blank" class="btn-primary">Adicionar Lyra</a>
         </div>
     </nav>
 
-    <header class="hero">
-        <h1><i class="fa-solid fa-code"></i> Nossa Equipe (8 Membros)</h1>
-        <div class="hero-buttons">
-            <a href="https://discord.com" target="_blank" class="btn-primary"><i class="fa-brands fa-discord"></i> Adicionar ao Discord</a>
-            <a href="#equipe" class="btn-secondary"><i class="fa-solid fa-users"></i> Conhecer a Equipe</a>
+    <!-- SEÇÃO PRINCIPAL ESTILO LORITTA -->
+    <section class="loritta-hero">
+        <div class="loritta-showcase-img">
+            <img src="https://raw.githubusercontent.com/zdZeuss/lyra-website/main/Lyra%20banner%201.jpg" alt="Lyra Light Character">
         </div>
-    </header>
+        <div class="loritta-content">
+            <h2>Olá, eu sou a</h2>
+            <h1>Lyra</h1>
+            <p>A bot definitiva para o seu servidor do Discord! Comandos avançados, música de alta qualidade e uma equipe incrível pronta para elevar sua comunidade a outro nível.</p>
+            <div class="loritta-buttons">
+                <a href="https://discord.com" target="_blank" class="btn-loritta-add"><i class="fa-solid fa-plus"></i> + Me adicione!</a>
+                <a href="#equipe" class="btn-loritta-more"><i class="fa-solid fa-users"></i> Conhecer a Equipe</a>
+            </div>
+        </div>
+    </section>
 
+    <!-- SEÇÃO DA EQUIPE -->
     <main class="team-container" id="equipe">
+        <h2 class="team-title"><i class="fa-solid fa-code"></i> Nossa Equipe (8 Membros)</h2>
         <div class="team-grid">
             
             <!-- Yuki -->
@@ -362,7 +457,6 @@
         </div>
     </main>
 
-    <!-- SCRIPT DE ESTRELAS CADENTES E PARTÍCULAS -->
     <script>
         const canvas = document.getElementById('particles-canvas');
         const ctx = canvas.getContext('2d');
