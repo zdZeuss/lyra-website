@@ -1,0 +1,12 @@
+{
+  "name": "lyra-website",
+  "version": "2.0.0",
+  "description": "Site oficial e Dashboard da Lyra Light",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
