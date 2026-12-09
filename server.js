@@ -9,10 +9,11 @@ app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     next();
 });
-app.use(express.static(__dirname));
 
 const DB_FILE = path.join(__dirname, 'database.json');
 const INDEX_FILE = path.join(__dirname, 'index.html');
+
+app.use(express.static(__dirname, { index: false }));
 
 function loadDB() {
     if (!fs.existsSync(DB_FILE)) {
@@ -56,10 +57,19 @@ async function notifyBotBridge(guildId, data) {
     }
 }
 
-// Rota principal explícita para evitar tela vazia na raiz
+// Rota principal explícita com anti-cache para evitar tela vazia
 app.get('/', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
     if (fs.existsSync(INDEX_FILE)) {
-        return res.sendFile(INDEX_FILE);
+        return res.sendFile(INDEX_FILE, (err) => {
+            if (err && !res.headersSent) {
+                console.error('Erro ao enviar index.html:', err);
+                res.status(500).send('Erro ao carregar a página inicial.');
+            }
+        });
     }
     res.status(200).send('Lyra Website online.');
 });
@@ -278,4 +288,7 @@ app.get('/api/bot/config/:guildId', (req, res) => {
 });
 
 const PORT = process.env.PORT || 10000;
-app.listen(PORT, '0.0.0.0', () => console.log(`[LYRA WEBSITE] Online na porta ${PORT}`));
+app.listen(PORT, '0.0.0.0', () => {
+    const size = fs.existsSync(INDEX_FILE) ? fs.statSync(INDEX_FILE).size : 0;
+    console.log(`[LYRA WEBSITE] Online na porta ${PORT} | index.html: ${size} bytes`);
+});
