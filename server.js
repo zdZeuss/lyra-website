@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -14,6 +14,78 @@ const DB_FILE = path.join(__dirname, 'database.json');
 const INDEX_FILE = path.join(__dirname, 'index.html');
 
 app.use(express.static(__dirname, { index: false }));
+
+function defaultGuildConfig() {
+    return {
+        autorole: { enabled: false, roleId: '' },
+        tickets: {
+            enabled: false,
+            panelMode: 'select', // 'button' | 'select'
+            panelChannelId: '',
+            categoryId: '',
+            logChannelId: '',
+            supportRoleId: '',
+            viewRoleIds: [],
+            panelTitle: 'Central de Atendimento',
+            panelDescription: 'Escolha uma opção abaixo para abrir um atendimento privado com a nossa equipe.',
+            panelColor: '#a855f7',
+            buttonLabel: 'Abrir Ticket',
+            controlTitle: 'Painel de Controle do Ticket',
+            controlDescription: 'Use os botões abaixo para transcrever ou fechar este atendimento quando finalizar.',
+            options: [
+                {
+                    id: 'denuncia',
+                    label: 'Fazer denúncia',
+                    description: 'Denuncie infrações, comportamentos inadequados ou problemas no servidor.',
+                    emoji: '🚨',
+                    channelPrefix: 'denuncia'
+                },
+                {
+                    id: 'content_creator',
+                    label: 'Pedir Content Creator',
+                    description: 'Solicite o cargo e benefícios de Content Creator para seu canal ou live.',
+                    emoji: '🎬',
+                    channelPrefix: 'creator'
+                }
+            ]
+        },
+        logs: {
+            enabled: false,
+            channels: {
+                messageDelete: '',
+                messageUpdate: '',
+                messageDeleteBulk: '',
+                memberJoin: '',
+                memberLeave: '',
+                memberUpdate: '',
+                voiceState: '',
+                presenceUpdate: '',
+                channelCreate: '',
+                channelUpdate: '',
+                channelDelete: '',
+                roleCreate: '',
+                roleUpdate: '',
+                roleDelete: '',
+                guildUpdate: '',
+                emojiUpdate: '',
+                stickerUpdate: '',
+                scheduledEventUpdate: '',
+                banAdd: '',
+                banRemove: '',
+                moderationAudit: '',
+                inviteCreate: '',
+                inviteDelete: '',
+                commandUsage: ''
+            }
+        },
+        leveling: {
+            enabled: false,
+            channelId: '',
+            xpPerMessage: 15,
+            levelUpMessage: 'Parabéns {user}! Você subiu para o **Nível {level}**! 🎉'
+        }
+    };
+}
 
 function loadDB() {
     if (!fs.existsSync(DB_FILE)) {
@@ -34,30 +106,45 @@ function getRedirectUri(req) {
     return `${protocol}://${req.get('host')}/auth/discord/callback`;
 }
 
-async function notifyBotBridge(guildId, data) {
+async function callBotBridge(endpoint, payload) {
     const bridgeUrl = process.env.BRIDGE_URL?.trim();
     const bridgeSecret = process.env.BRIDGE_SECRET?.trim();
-    if (!bridgeUrl || !bridgeSecret) return;
+    if (!bridgeUrl || !bridgeSecret) {
+        return { ok: false, error: 'BRIDGE_URL ou BRIDGE_SECRET não configurados no servidor web.' };
+    }
 
+    const cleanBase = bridgeUrl.replace(/\/$/, '');
+    const res = await fetch(`${cleanBase}${endpoint}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'x-bridge-secret': bridgeSecret
+        },
+        body: JSON.stringify(payload)
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        return { ok: false, error: data.error || `Falha na ponte com o bot (HTTP ${res.status}).` };
+    }
+    return { ok: true, data };
+}
+
+async function notifyBotBridge(guildId, data) {
     try {
-        await fetch(`${bridgeUrl.replace(/\/$/, '')}/api/bridge/sync`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'x-bridge-secret': bridgeSecret
-            },
-            body: JSON.stringify({
-                guildId,
-                module: 'dashboard',
-                data
-            })
+        const result = await callBotBridge('/api/bridge/sync', {
+            guildId,
+            module: 'dashboard',
+            data
         });
+        if (!result.ok) {
+            console.error('Aviso na ponte com o bot:', result.error);
+        }
     } catch (err) {
-        console.error('Aviso na ponte com o bot:', err.message);
+        console.error('Erro ao notificar bot bridge:', err.message);
     }
 }
 
-// Rota principal explícita com anti-cache para evitar tela vazia
 app.get('/', (req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.setHeader('Pragma', 'no-cache');
@@ -74,7 +161,6 @@ app.get('/', (req, res) => {
     res.status(200).send('Lyra Website online.');
 });
 
-// Iniciar login OAuth2 com Discord (escopos: identify + guilds)
 app.get('/auth/discord', (req, res) => {
     const clientId = process.env.LIGHT_CLIENT_ID;
     if (!clientId) return res.status(500).send('LIGHT_CLIENT_ID não configurado no servidor.');
@@ -82,7 +168,6 @@ app.get('/auth/discord', (req, res) => {
     res.redirect(`https://discord.com/api/oauth2/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=identify%20guilds`);
 });
 
-// Callback do Discord OAuth2
 app.get('/auth/discord/callback', async (req, res) => {
     const code = req.query.code;
     if (!code) return res.redirect('/?error=no_code');
@@ -128,7 +213,6 @@ app.get('/auth/discord/callback', async (req, res) => {
     }
 });
 
-// Retorna dados do usuário logado + link de convite da Lyra
 app.get('/api/me', (req, res) => {
     const token = req.headers['authorization']?.replace('Bearer ', '');
     const clientId = process.env.LIGHT_CLIENT_ID || '';
@@ -143,7 +227,6 @@ app.get('/api/me', (req, res) => {
     res.json({ authenticated: true, user: session.user, inviteUrl });
 });
 
-// Lista servidores onde o usuário tem permissão de Administrador / Gerenciar Servidor
 app.get('/api/guilds', async (req, res) => {
     const token = req.headers['authorization']?.replace('Bearer ', '');
     if (!token || !sessions.has(token)) return res.status(401).json({ error: 'Não autenticado' });
@@ -188,7 +271,6 @@ app.get('/api/guilds', async (req, res) => {
     }
 });
 
-// Busca canais e cargos reais de um servidor específico
 app.get('/api/guild/:guildId/resources', async (req, res) => {
     const { guildId } = req.params;
     const lightToken = process.env.LIGHT_TOKEN?.trim();
@@ -220,11 +302,27 @@ app.get('/api/guild/:guildId/resources', async (req, res) => {
             : [];
 
         const db = loadDB();
-        const config = db.guilds[guildId] || {
-            autorole: { enabled: false, roleId: '' },
-            tickets: { enabled: false, categoryId: '', logChannelId: '', supportRoleId: '', title: 'Central de Atendimento', description: 'Clique no botão abaixo para abrir um ticket com a nossa equipe.' },
-            logs: { enabled: false, messagesChannelId: '', membersChannelId: '', modChannelId: '' },
-            leveling: { enabled: false, channelId: '', xpPerMessage: 15, levelUpMessage: 'Parabéns {user}! Você subiu para o **Nível {level}**! 🎉' }
+        const saved = db.guilds[guildId] || {};
+        const base = defaultGuildConfig();
+
+        const config = {
+            ...base,
+            ...saved,
+            autorole: { ...base.autorole, ...(saved.autorole || {}) },
+            tickets: {
+                ...base.tickets,
+                ...(saved.tickets || {}),
+                viewRoleIds: Array.isArray(saved.tickets?.viewRoleIds) ? saved.tickets.viewRoleIds : [],
+                options: Array.isArray(saved.tickets?.options) && saved.tickets.options.length > 0
+                    ? saved.tickets.options
+                    : base.tickets.options
+            },
+            logs: {
+                ...base.logs,
+                ...(saved.logs || {}),
+                channels: { ...base.logs.channels, ...(saved.logs?.channels || {}) }
+            },
+            leveling: { ...base.leveling, ...(saved.leveling || {}) }
         };
 
         res.json({ textChannels, categories, roles, config });
@@ -233,7 +331,6 @@ app.get('/api/guild/:guildId/resources', async (req, res) => {
     }
 });
 
-// Salva configurações do servidor
 app.post('/api/guild/:guildId/config', async (req, res) => {
     const token = req.headers['authorization']?.replace('Bearer ', '');
     if (!token || !sessions.has(token)) return res.status(401).json({ error: 'Não autenticado' });
@@ -248,7 +345,102 @@ app.post('/api/guild/:guildId/config', async (req, res) => {
     res.json({ success: true, message: 'Configurações salvas com sucesso!' });
 });
 
-// Dispara Embed direto do painel público
+// Envia o painel de tickets para o canal escolhido via Bot Bridge ou direto na API do Discord
+app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
+    const token = req.headers['authorization']?.replace('Bearer ', '');
+    if (!token || !sessions.has(token)) return res.status(401).json({ error: 'Não autenticado' });
+
+    const { guildId } = req.params;
+    const { channelId, ticketConfig } = req.body;
+    if (!channelId) return res.status(400).json({ error: 'Escolha um canal para enviar o painel de tickets.' });
+
+    const db = loadDB();
+    const currentGuild = db.guilds[guildId] || defaultGuildConfig();
+    if (ticketConfig) {
+        currentGuild.tickets = { ...currentGuild.tickets, ...ticketConfig };
+        db.guilds[guildId] = currentGuild;
+        saveDB(db);
+        await notifyBotBridge(guildId, currentGuild);
+    }
+
+    const cfg = currentGuild.tickets;
+    const colorInt = cfg.panelColor ? parseInt(String(cfg.panelColor).replace('#', ''), 16) : 0xa855f7;
+    const options = Array.isArray(cfg.options) && cfg.options.length > 0
+        ? cfg.options.slice(0, 25)
+        : defaultGuildConfig().tickets.options;
+
+    let components = [];
+    if (cfg.panelMode === 'button') {
+        components = [{
+            type: 1,
+            components: options.slice(0, 5).map((opt, idx) => ({
+                type: 2,
+                style: idx === 0 ? 1 : 2,
+                custom_id: `lyra_ticket_open:${opt.id || idx}`,
+                label: (cfg.panelMode === 'button' && options.length === 1 && cfg.buttonLabel)
+                    ? String(cfg.buttonLabel).slice(0, 80)
+                    : String(opt.label || 'Abrir Ticket').slice(0, 80),
+                emoji: opt.emoji ? { name: String(opt.emoji).trim() } : undefined
+            }))
+        }];
+    } else {
+        components = [{
+            type: 1,
+            components: [{
+                type: 3,
+                custom_id: 'lyra_ticket_select',
+                placeholder: 'Selecione o motivo do seu ticket...',
+                min_values: 1,
+                max_values: 1,
+                options: options.map((opt, idx) => ({
+                    label: String(opt.label || `Opção ${idx + 1}`).slice(0, 100),
+                    value: String(opt.id || `opt_${idx}`).slice(0, 100),
+                    description: opt.description ? String(opt.description).slice(0, 100) : undefined,
+                    emoji: opt.emoji ? { name: String(opt.emoji).trim() } : undefined
+                }))
+            }]
+        }];
+    }
+
+    const bridgeResult = await callBotBridge('/api/bridge/tickets/send-panel', {
+        guildId,
+        channelId,
+        ticketConfig: cfg
+    });
+
+    if (bridgeResult.ok) {
+        return res.json({ success: true, message: 'Painel de tickets enviado com sucesso no canal!' });
+    }
+
+    const lightToken = process.env.LIGHT_TOKEN?.trim();
+    if (!lightToken) {
+        return res.status(400).json({ error: bridgeResult.error || 'Bot offline ou ponte não configurada.' });
+    }
+
+    try {
+        const discordRes = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
+            method: 'POST',
+            headers: { Authorization: `Bot ${lightToken}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                embeds: [{
+                    title: cfg.panelTitle || 'Central de Atendimento',
+                    description: cfg.panelDescription || 'Escolha uma opção abaixo para abrir um ticket.',
+                    color: Number.isNaN(colorInt) ? 0xa855f7 : colorInt,
+                    footer: { text: 'Lyra • Sistema de Tickets' }
+                }],
+                components
+            })
+        });
+
+        if (!discordRes.ok) {
+            return res.status(400).json({ error: 'Não foi possível enviar o painel no canal (verifique permissões da Lyra).' });
+        }
+        res.json({ success: true, message: 'Painel de tickets enviado no canal!' });
+    } catch (err) {
+        res.status(500).json({ error: 'Falha ao comunicar com o Discord.' });
+    }
+});
+
 app.post('/api/guild/:guildId/embed', async (req, res) => {
     const token = req.headers['authorization']?.replace('Bearer ', '');
     if (!token || !sessions.has(token)) return res.status(401).json({ error: 'Não autenticado' });
@@ -281,10 +473,9 @@ app.post('/api/guild/:guildId/embed', async (req, res) => {
     }
 });
 
-// API pública para o bot ler as configurações salvas de qualquer servidor
 app.get('/api/bot/config/:guildId', (req, res) => {
     const db = loadDB();
-    res.json(db.guilds[req.params.guildId] || {});
+    res.json(db.guilds[req.params.guildId] || defaultGuildConfig());
 });
 
 const PORT = process.env.PORT || 10000;
