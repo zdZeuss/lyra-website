@@ -3,6 +3,8 @@ const fs = require('fs');
 const path = require('path');
 
 const app = express();
+const PORT = process.env.PORT || 10000;
+
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use((req, res, next) => {
@@ -506,116 +508,49 @@ app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
         ticketConfig: cfg
     });
 
-    if (bridgeResult.ok) {
-        return res.json({ success: true, message: 'Painel de tickets enviado com sucesso no canal!' });
+    if (!bridgeResult.ok) {
+        return res.status(502).json({ error: bridgeResult.error || 'Falha ao enviar painel pelo bot.' });
     }
 
-    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || process.env.DISCORD_TOKEN || '').trim();
-    if (!lightToken) {
-        return res.status(400).json({ error: bridgeResult.error || 'Bot offline ou ponte não configurada.' });
-    }
-
-    const colorInt = cfg.panelColor ? parseInt(String(cfg.panelColor).replace('#', ''), 16) : 0xa855f7;
-    const options = Array.isArray(cfg.options) && cfg.options.length > 0
-        ? cfg.options.slice(0, 25)
-        : defaultGuildConfig().tickets.options;
-
-    let components = [];
-    if (cfg.panelMode === 'button') {
-        components = [{
-            type: 1,
-            components: options.slice(0, 5).map((opt, idx) => ({
-                type: 2,
-                style: idx === 0 ? 1 : 2,
-                custom_id: `lyra_ticket_open:${opt.id || idx}`,
-                label: (options.length === 1 && cfg.buttonLabel)
-                    ? String(cfg.buttonLabel).slice(0, 80)
-                    : String(opt.label || 'Abrir Ticket').slice(0, 80),
-                emoji: opt.emoji ? { name: String(opt.emoji).trim() } : undefined
-            }))
-        }];
-    } else {
-        components = [{
-            type: 1,
-            components: [{
-                type: 3,
-                custom_id: 'lyra_ticket_select',
-                placeholder: 'Selecione o motivo do seu ticket...',
-                min_values: 1,
-                max_values: 1,
-                options: options.map((opt, idx) => ({
-                    label: String(opt.label || `Opção ${idx + 1}`).slice(0, 100),
-                    value: String(opt.id || `opt_${idx}`).slice(0, 100),
-                    description: opt.description ? String(opt.description).slice(0, 100) : undefined,
-                    emoji: opt.emoji ? { name: String(opt.emoji).trim() } : undefined
-                }))
-            }]
-        }];
-    }
-
-    try {
-        const discordRes = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
-            method: 'POST',
-            headers: { Authorization: `Bot ${lightToken}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                embeds: [{
-                    title: cfg.panelTitle || 'Central de Atendimento',
-                    description: cfg.panelDescription || 'Escolha uma opção abaixo para abrir um ticket.',
-                    color: Number.isNaN(colorInt) ? 0xa855f7 : colorInt,
-                    footer: { text: cfg.panelFooter || 'Lyra • Sistema de Tickets' }
-                }],
-                components
-            })
-        });
-
-        if (!discordRes.ok) {
-            return res.status(400).json({ error: 'Não foi possível enviar o painel no canal (verifique permissões da Lyra).' });
-        }
-        res.json({ success: true, message: 'Painel de tickets enviado no canal!' });
-    } catch (err) {
-        res.status(500).json({ error: 'Falha ao comunicar com o Discord.' });
-    }
+    res.json({ ok: true, message: 'Painel de tickets enviado com sucesso no Discord!' });
 });
 
-app.post('/api/guild/:guildId/embed', async (req, res) => {
+app.post('/api/guild/:guildId/blackhole/send-notice', async (req, res) => {
     const sess = getSessionFromReq(req);
     if (!sess) return res.status(401).json({ error: 'Não autenticado' });
 
-    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || process.env.DISCORD_TOKEN || '').trim();
-    const { channelId, content, title, description, color, footer } = req.body;
-    if (!channelId) return res.status(400).json({ error: 'Selecione um canal.' });
+    const { guildId } = req.params;
+    const db = loadDB();
+    const currentGuild = normalizeGuildConfig(db.guilds[guildId] || {});
 
-    const payload = {};
-    if (content) payload.content = content;
-    if (title || description || footer) {
-        payload.embeds = [{
-            title: title || undefined,
-            description: description || undefined,
-            color: color ? parseInt(color.replace('#', ''), 16) : 0xa855f7,
-            footer: footer ? { text: footer } : undefined
-        }];
+    if (req.body?.blackHoleConfig) {
+        currentGuild.blackHole = normalizeGuildConfig({ blackHole: req.body.blackHoleConfig }).blackHole;
+        db.guilds[guildId] = currentGuild;
+        saveDB(db);
     }
 
-    try {
-        const discordRes = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
-            method: 'POST',
-            headers: { Authorization: `Bot ${lightToken}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-        if (!discordRes.ok) return res.status(400).json({ error: 'Erro ao enviar mensagem (verifique permissões da Lyra no canal).' });
-        res.json({ success: true, message: 'Embed enviado com sucesso!' });
-    } catch (err) {
-        res.status(500).json({ error: 'Falha de conexão com o Discord.' });
+    const bridgeResult = await callBotBridge('/api/bridge/blackhole/send-notice', {
+        guildId,
+        blackHoleConfig: currentGuild.blackHole
+    });
+
+    if (!bridgeResult.ok) {
+        return res.status(502).json({ error: bridgeResult.error || 'Falha ao enviar aviso do Buraco Negro.' });
     }
+
+    res.json({ ok: true, message: 'Aviso do Buraco Negro enviado com sucesso!' });
 });
 
 app.get('/api/bot/config/:guildId', (req, res) => {
+    const { guildId } = req.params;
     const db = loadDB();
-    res.json(normalizeGuildConfig(db.guilds[req.params.guildId] || {}));
+    res.json(normalizeGuildConfig(db.guilds[guildId] || {}));
 });
 
-const PORT = process.env.PORT || 10000;
-app.listen(PORT, '0.0.0.0', () => {
-    const size = fs.existsSync(INDEX_FILE) ? fs.statSync(INDEX_FILE).size : 0;
-    console.log(`[LYRA WEBSITE] Online na porta ${PORT} | index.html: ${size} bytes`);
+app.get('/health', (req, res) => {
+    res.json({ ok: true, service: 'lyra-website' });
+});
+
+app.listen(PORT, () => {
+    console.log(`[LYRA WEBSITE] Rodando na porta ${PORT}`);
 });
