@@ -1,0 +1,246 @@
+const express = require('express');
+const fs = require('fs');
+const path = require('path');
+
+const app = express();
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.static(__dirname));
+
+const DB_FILE = path.join(__dirname, 'database.json');
+
+function loadDB() {
+    if (!fs.existsSync(DB_FILE)) {
+        fs.writeFileSync(DB_FILE, JSON.stringify({ guilds: {} }, null, 2));
+    }
+    return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+}
+
+function saveDB(data) {
+    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+}
+
+// Armazena sessões simples em memória por token
+const sessions = new Map();
+
+function getRedirectUri(req) {
+    if (process.env.REDIRECT_URI) return process.env.REDIRECT_URI;
+    const protocol = req.headers['x-forwarded-proto'] || req.protocol;
+    return `${protocol}://${req.get('host')}/auth/discord/callback`;
+}
+
+// Iniciar login OAuth2 com Discord (escopos: identify + guilds)
+app.get('/auth/discord', (req, res) => {
+    const clientId = process.env.LIGHT_CLIENT_ID;
+    if (!clientId) return res.status(500).send('LIGHT_CLIENT_ID não configurado no servidor.');
+    const redirectUri = encodeURIComponent(getRedirectUri(req));
+    res.redirect(`https://discord.com/api/oauth2/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=identify%20guilds`);
+});
+
+// Callback do Discord OAuth2
+app.get('/auth/discord/callback', async (req, res) => {
+    const code = req.query.code;
+    if (!code) return res.redirect('/?error=no_code');
+
+    try {
+        const tokenRes = await fetch('https://discord.com/api/oauth2/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+                client_id: process.env.LIGHT_CLIENT_ID,
+                client_secret: process.env.LIGHT_CLIENT_SECRET,
+                grant_type: 'authorization_code',
+                code,
+                redirect_uri: getRedirectUri(req)
+            })
+        });
+
+        const tokens = await tokenRes.json();
+        if (!tokens.access_token) return res.redirect('/?error=token_failed');
+
+        const userRes = await fetch('https://discord.com/api/users/@me', {
+            headers: { Authorization: `Bearer ${tokens.access_token}` }
+        });
+        const user = await userRes.json();
+
+        const sessionToken = Math.random().toString(36).substring(2) + Date.now().toString(36);
+        sessions.set(sessionToken, {
+            accessToken: tokens.access_token,
+            user: {
+                id: user.id,
+                username: user.username,
+                globalName: user.global_name || user.username,
+                avatar: user.avatar
+                    ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`
+                    : 'https://cdn.discordapp.com/embed/avatars/0.png'
+            }
+        });
+
+        res.redirect(`/?session=${sessionToken}`);
+    } catch (err) {
+        console.error('Erro OAuth2:', err);
+        res.redirect('/?error=auth_failed');
+    }
+});
+
+// Retorna dados do usuário logado + link de convite da Lyra Light
+app.get('/api/me', (req, res) => {
+    const token = req.headers['authorization']?.replace('Bearer ', '');
+    const clientId = process.env.LIGHT_CLIENT_ID || '';
+    const inviteUrl = clientId
+        ? `https://discord.com/oauth2/authorize?client_id=${clientId}&permissions=8&scope=bot%20applications.commands`
+        : '#';
+
+    if (!token || !sessions.has(token)) {
+        return res.json({ authenticated: false, inviteUrl });
+    }
+    const session = sessions.get(token);
+    res.json({ authenticated: true, user: session.user, inviteUrl });
+});
+
+// Lista servidores onde o usuário tem permissão de Administrador / Gerenciar Servidor
+app.get('/api/guilds', async (req, res) => {
+    const token = req.headers['authorization']?.replace('Bearer ', '');
+    if (!token || !sessions.has(token)) return res.status(401).json({ error: 'Não autenticado' });
+
+    const session = sessions.get(token);
+    const lightToken = process.env.LIGHT_TOKEN?.trim();
+
+    try {
+        const userGuildsRes = await fetch('https://discord.com/api/v10/users/@me/guilds', {
+            headers: { Authorization: `Bearer ${session.accessToken}` }
+        });
+        const userGuilds = await userGuildsRes.json();
+        if (!Array.isArray(userGuilds)) return res.json([]);
+
+        // Busca servidores onde a Lyra Light já está
+        let botGuildIds = new Set();
+        if (lightToken) {
+            const botGuildsRes = await fetch('https://discord.com/api/v10/users/@me/guilds', {
+                headers: { Authorization: `Bot ${lightToken}` }
+            });
+            const botGuilds = await botGuildsRes.json();
+            if (Array.isArray(botGuilds)) {
+                botGuilds.forEach(g => botGuildIds.add(g.id));
+            }
+        }
+
+        // Filtra servidores onde o usuário tem permissão ADMINISTRATOR (0x8) ou MANAGE_GUILD (0x20)
+        const manageable = userGuilds.filter(g => {
+            const perms = BigInt(g.permissions || 0);
+            return g.owner || (perms & 0x8n) === 0x8n || (perms & 0x20n) === 0x20n;
+        }).map(g => ({
+            id: g.id,
+            name: g.name,
+            icon: g.icon
+                ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png`
+                : 'https://cdn.discordapp.com/embed/avatars/0.png',
+            botPresent: botGuildIds.has(g.id)
+        }));
+
+        res.json(manageable);
+    } catch (err) {
+        console.error('Erro ao buscar servidores:', err);
+        res.status(500).json({ error: 'Falha ao carregar servidores' });
+    }
+});
+
+// Busca canais e cargos reais de um servidor específico
+app.get('/api/guild/:guildId/resources', async (req, res) => {
+    const { guildId } = req.params;
+    const lightToken = process.env.LIGHT_TOKEN?.trim();
+    if (!lightToken) return res.status(500).json({ error: 'LIGHT_TOKEN não configurado.' });
+
+    try {
+        const [channelsRes, rolesRes] = await Promise.all([
+            fetch(`https://discord.com/api/v10/guilds/${guildId}/channels`, {
+                headers: { Authorization: `Bot ${lightToken}` }
+            }),
+            fetch(`https://discord.com/api/v10/guilds/${guildId}/roles`, {
+                headers: { Authorization: `Bot ${lightToken}` }
+            })
+        ]);
+
+        const channelsData = await channelsRes.json();
+        const rolesData = await rolesRes.json();
+
+        const textChannels = Array.isArray(channelsData)
+            ? channelsData.filter(c => c.type === 0 || c.type === 5).map(c => ({ id: c.id, name: c.name }))
+            : [];
+
+        const categories = Array.isArray(channelsData)
+            ? channelsData.filter(c => c.type === 4).map(c => ({ id: c.id, name: c.name }))
+            : [];
+
+        const roles = Array.isArray(rolesData)
+            ? rolesData.filter(r => r.name !== '@everyone' && !r.managed).map(r => ({ id: r.id, name: r.name }))
+            : [];
+
+        const db = loadDB();
+        const config = db.guilds[guildId] || {
+            autorole: { enabled: false, roleId: '' },
+            tickets: { enabled: false, categoryId: '', logChannelId: '', supportRoleId: '', title: 'Central de Atendimento', description: 'Clique no botão abaixo para abrir um ticket com a nossa equipe.' },
+            logs: { enabled: false, messagesChannelId: '', membersChannelId: '', modChannelId: '' },
+            leveling: { enabled: false, channelId: '', xpPerMessage: 15, levelUpMessage: 'Parabéns {user}! Você subiu para o **Nível {level}**! 🎉' }
+        };
+
+        res.json({ textChannels, categories, roles, config });
+    } catch (err) {
+        res.status(500).json({ error: 'Erro ao carregar dados do servidor.' });
+    }
+});
+
+// Salva configurações do servidor (Auto Role, Tickets, Logs, Leveling)
+app.post('/api/guild/:guildId/config', (req, res) => {
+    const token = req.headers['authorization']?.replace('Bearer ', '');
+    if (!token || !sessions.has(token)) return res.status(401).json({ error: 'Não autenticado' });
+
+    const { guildId } = req.params;
+    const db = loadDB();
+    db.guilds[guildId] = req.body;
+    saveDB(db);
+
+    res.json({ success: true, message: 'Configurações salvas com sucesso!' });
+});
+
+// Dispara Embed direto do painel público
+app.post('/api/guild/:guildId/embed', async (req, res) => {
+    const token = req.headers['authorization']?.replace('Bearer ', '');
+    if (!token || !sessions.has(token)) return res.status(401).json({ error: 'Não autenticado' });
+
+    const lightToken = process.env.LIGHT_TOKEN?.trim();
+    const { channelId, content, title, description, color, footer } = req.body;
+    if (!channelId) return res.status(400).json({ error: 'Selecione um canal.' });
+
+    const payload = {};
+    if (content) payload.content = content;
+    if (title || description || footer) {
+        payload.embeds = [{
+            title: title || undefined,
+            description: description || undefined,
+            color: color ? parseInt(color.replace('#', ''), 16) : 0xa855f7,
+            footer: footer ? { text: footer } : undefined
+        }];
+    }
+
+    try {
+        const discordRes = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
+            method: 'POST',
+            headers: { Authorization: `Bot ${lightToken}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!discordRes.ok) return res.status(400).json({ error: 'Erro ao enviar mensagem (verifique permissões da Lyra no canal).' });
+        res.json({ success: true, message: 'Embed enviado com sucesso!' });
+    } catch (err) {
+        res.status(500).json({ error: 'Falha de conexão com o Discord.' });
+    }
+});
+
+// API pública para o bot Lyra Light ler as configurações salvas de qualquer servidor
+app.get('/api/bot/config/:guildId', (req, res) => {
+    const db = loadDB();
+    res.json(db.guilds[req.params.guildId] || {});
+});
+
+const PORT = process.env.PORT || 10000;
+app.listen(PORT, '0.0.0.0', () => console.log(`[LYRA WEBSITE] Online na porta ${PORT}`));
