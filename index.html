@@ -10,7 +10,7 @@
     <style>
         :root {
             --bg-dark: #06080f;
-            --card-bg: rgba(15, 20, 34, 0.8);
+            --card-bg: rgba(15, 20, 34, 0.82);
             --accent-cyan: #00f2fe;
             --accent-purple: #a855f7;
             --accent-pink: #ec4899;
@@ -106,7 +106,7 @@
         }
 
         .semi-login-card {
-            background: rgba(12, 17, 30, 0.86);
+            background: rgba(12, 17, 30, 0.88);
             border: 1px solid rgba(0, 242, 254, 0.28);
             border-radius: 26px;
             padding: 36px 32px;
@@ -220,9 +220,36 @@
             inset: 0;
             z-index: -1;
             background:
-                radial-gradient(circle at 20% 25%, rgba(168, 85, 247, 0.16), transparent 45%),
-                radial-gradient(circle at 80% 75%, rgba(0, 242, 254, 0.16), transparent 45%);
+                radial-gradient(circle at 20% 25%, rgba(168, 85, 247, 0.18), transparent 45%),
+                radial-gradient(circle at 80% 75%, rgba(0, 242, 254, 0.18), transparent 45%);
+            animation: ambientShift 14s ease-in-out infinite alternate;
             pointer-events: none;
+        }
+
+        @keyframes ambientShift {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.06) translate(-1.5%, 1.5%); }
+        }
+
+        @keyframes fourPointReveal {
+            0% {
+                opacity: 0;
+                clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%);
+                transform: scale(0.95);
+            }
+            65% {
+                opacity: 0.9;
+                clip-path: polygon(10% 0%, 90% 0%, 100% 50%, 90% 100%, 10% 100%, 0% 50%);
+            }
+            100% {
+                opacity: 1;
+                clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 100% 100%, 100% 100%, 0% 100%, 0% 100%, 0% 0%);
+                transform: scale(1);
+            }
+        }
+
+        .four-point-anim {
+            animation: fourPointReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
         nav {
@@ -287,6 +314,8 @@
             transition: 0.25s;
         }
 
+        .btn-invite:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(168, 85, 247, 0.45); }
+
         .btn-discord-login {
             background: linear-gradient(135deg, #5865F2, #00f2fe);
             color: #fff;
@@ -350,7 +379,9 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 16px;
             padding: 24px;
+            transition: transform 0.25s ease, border-color 0.25s ease;
         }
+        .feature-card:hover { transform: translateY(-3px); border-color: rgba(0, 242, 254, 0.32); }
         .feature-icon {
             width: 46px;
             height: 46px;
@@ -427,9 +458,701 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            transition: 0.2s;
         }
+
+        .config-tab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.05); }
 
         .config-tab-btn.active {
             background: rgba(0, 242, 254, 0.12);
             color: var(--accent-cyan);
-            border-color: rgba(0, 242, 254, 0.35
+            border-color: rgba(0, 242, 254, 0.35);
+        }
+
+        .config-panel {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 26px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9rem; color: #e2e8f0; }
+        .form-control, .form-select, .form-textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(7, 10, 18, 0.85);
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.92rem;
+        }
+        .form-textarea { min-height: 90px; resize: vertical; }
+
+        .btn-save {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            color: #05070e;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1200;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--accent-cyan);
+            color: #fff;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+    <div class="cyber-overlay"></div>
+
+    <div id="openingCurtain">
+        <div class="curtain-half curtain-left"></div>
+        <div class="opening-drop-line"></div>
+        <div class="curtain-half curtain-right"></div>
+        <div class="opening-center">
+            <div class="semi-login-card">
+                <img src="logo.png" alt="Lyra" class="opening-logo" onerror="this.style.display='none'">
+                <div class="opening-title">LYRA</div>
+                <p class="opening-sub">Moderação inteligente, tickets, buraco negro e painel completo para o seu servidor.</p>
+                <div id="gateLoggedBox" class="logged-welcome-box" style="display:none;">
+                    <img id="gateAvatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Avatar">
+                    <div style="text-align:left;">
+                        <div style="font-size:0.75rem; color:var(--accent-cyan); font-weight:700;">SESSÃO ATIVA</div>
+                        <div id="gateUserName" style="font-weight:800;">Usuário</div>
+                    </div>
+                </div>
+                <div class="semi-actions">
+                    <a id="gateDiscordBtn" href="/auth/discord" class="btn-discord-hero">
+                        <i class="fa-brands fa-discord"></i> Entrar com Discord
+                    </a>
+                    <button id="gateEnterBtn" type="button" class="btn-enter-gate" onclick="dismissCurtain()">
+                        Continuar para o site
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav>
+        <div class="brand" onclick="showHome()">
+            <img src="logo.png" alt="Lyra" onerror="this.style.display='none'">
+            <span>LYRA</span>
+        </div>
+        <div class="nav-actions" id="navActions">
+            <a href="equipe.html" class="nav-link"><i class="fa-solid fa-users"></i> Equipe</a>
+            <a id="navInviteBtn" href="#" target="_blank" class="btn-invite"><i class="fa-solid fa-plus"></i> Adicionar Bot</a>
+            <div id="authArea">
+                <a href="/auth/discord" class="btn-discord-login"><i class="fa-brands fa-discord"></i> Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <div id="homeView">
+        <section class="hero four-point-anim">
+            <div class="hero-badge"><i class="fa-solid fa-sparkles"></i> UNIVERSO LYRA</div>
+            <h1>Controle total do seu servidor com <span>Lyra</span></h1>
+            <p>Configure tickets, boas-vindas, auto-moderação, canal armadilha e muito mais em um painel rápido e intuitivo.</p>
+            <div class="hero-buttons">
+                <button type="button" class="btn-save" onclick="openServersSection()">
+                    <i class="fa-solid fa-sliders"></i> Abrir Painel
+                </button>
+                <a id="heroInviteBtn" href="#" target="_blank" class="btn-invite">
+                    <i class="fa-brands fa-discord"></i> Convidar Lyra
+                </a>
+            </div>
+        </section>
+
+        <section class="features-section">
+            <h2 class="section-title">Recursos Principais</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-ticket"></i></div>
+                    <h3>Sistema de Tickets</h3>
+                    <p style="color:var(--text-sub); margin-top:8px; line-height:1.5;">Painéis com menu ou botão, categorias automáticas, transcrição e controle de suporte.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h3>Auto-Moderação</h3>
+                    <p style="color:var(--text-sub); margin-top:8px; line-height:1.5;">Proteção contra spam, links/convites, excesso de menções ou caps e palavras bloqueadas.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-black-hole"></i></div>
+                    <h3>Buraco Negro</h3>
+                    <p style="color:var(--text-sub); margin-top:8px; line-height:1.5;">Canal armadilha para detectar contas comprometidas ou bots de spam automaticamente.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-door-open"></i></div>
+                    <h3>Boas-Vindas & Níveis</h3>
+                    <p style="color:var(--text-sub); margin-top:8px; line-height:1.5;">Mensagens personalizadas de entrada, convites e evolução de nível no servidor.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="dashboardView" class="dashboard-area" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
+            <div>
+                <h2 id="dashHeading" style="font-family:'Orbitron',sans-serif;">Seus Servidores</h2>
+                <p id="dashSubheading" style="color:var(--text-sub); margin-top:4px;">Selecione um servidor onde você tenha permissão de gerenciar.</p>
+            </div>
+            <button type="button" class="btn-secondary" onclick="showHome()"><i class="fa-solid fa-arrow-left"></i> Início</button>
+        </div>
+
+        <div id="guildsGrid" class="guilds-grid"></div>
+
+        <div id="guildConfigBox" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+                <h3 id="selectedGuildTitle" style="font-family:'Orbitron',sans-serif;">Servidor</h3>
+                <button type="button" class="btn-secondary" onclick="backToGuilds()"><i class="fa-solid fa-layer-group"></i> Trocar Servidor</button>
+            </div>
+
+            <div class="config-layout">
+                <div class="config-menu">
+                    <button type="button" class="config-tab-btn active" data-tab="autorole" onclick="selectConfigTab('autorole')"><i class="fa-solid fa-user-plus"></i> Autorole</button>
+                    <button type="button" class="config-tab-btn" data-tab="tickets" onclick="selectConfigTab('tickets')"><i class="fa-solid fa-ticket"></i> Tickets</button>
+                    <button type="button" class="config-tab-btn" data-tab="blackHole" onclick="selectConfigTab('blackHole')"><i class="fa-solid fa-skull-crossbones"></i> Buraco Negro</button>
+                    <button type="button" class="config-tab-btn" data-tab="welcome" onclick="selectConfigTab('welcome')"><i class="fa-solid fa-hand-sparkles"></i> Boas-Vindas</button>
+                    <button type="button" class="config-tab-btn" data-tab="automod" onclick="selectConfigTab('automod')"><i class="fa-solid fa-robot"></i> AutoMod</button>
+                    <button type="button" class="config-tab-btn" data-tab="leveling" onclick="selectConfigTab('leveling')"><i class="fa-solid fa-chart-line"></i> Níveis</button>
+                </div>
+
+                <div class="config-panel">
+                    <div id="panel-autorole" class="cfg-pane">
+                        <h3 style="margin-bottom:16px;">Autorole</h3>
+                        <div class="form-group">
+                            <label><input type="checkbox" id="autoroleEnabled"> Ativar cargo automático ao entrar</label>
+                        </div>
+                        <div class="form-group">
+                            <label>Cargo inicial</label>
+                            <select id="autoroleRoleId" class="form-select"></select>
+                        </div>
+                    </div>
+
+                    <div id="panel-tickets" class="cfg-pane" style="display:none;">
+                        <h3 style="margin-bottom:16px;">Tickets</h3>
+                        <div class="form-group">
+                            <label><input type="checkbox" id="ticketsEnabled"> Ativar sistema de tickets</label>
+                        </div>
+                        <div class="form-group">
+                            <label>Canal do painel de tickets</label>
+                            <select id="ticketsPanelChannelId" class="form-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Categoria dos tickets</label>
+                            <select id="ticketsCategoryId" class="form-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Cargo de suporte</label>
+                            <select id="ticketsSupportRoleId" class="form-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Título do painel</label>
+                            <input type="text" id="ticketsPanelTitle" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Descrição do painel</label>
+                            <textarea id="ticketsPanelDescription" class="form-textarea"></textarea>
+                        </div>
+                        <button type="button" class="btn-secondary" onclick="sendTicketPanelNow()" style="margin-bottom:16px;">
+                            <i class="fa-solid fa-paper-plane"></i> Enviar Painel no Canal
+                        </button>
+                    </div>
+
+                    <div id="panel-blackHole" class="cfg-pane" style="display:none;">
+                        <h3 style="margin-bottom:16px;">Canal Armadilha (Buraco Negro)</h3>
+                        <div class="form-group">
+                            <label><input type="checkbox" id="blackHoleEnabled"> Ativar Buraco Negro</label>
+                        </div>
+                        <div class="form-group">
+                            <label>Canal armadilha</label>
+                            <select id="blackHoleChannelId" class="form-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Canal de logs</label>
+                            <select id="blackHoleLogChannelId" class="form-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Punição</label>
+                            <select id="blackHolePunishment" class="form-select">
+                                <option value="softban">Softban (Banir e desbanir limpando mensagens)</option>
+                                <option value="ban">Banimento permanente</option>
+                                <option value="kick">Expulsar</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mensagem de aviso no canal</label>
+                            <textarea id="blackHoleTrapMessage" class="form-textarea"></textarea>
+                        </div>
+                        <button type="button" class="btn-secondary" onclick="sendBlackHoleNoticeNow()" style="margin-bottom:16px;">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Enviar Aviso no Canal
+                        </button>
+                    </div>
+
+                    <div id="panel-welcome" class="cfg-pane" style="display:none;">
+                        <h3 style="margin-bottom:16px;">Boas-Vindas</h3>
+                        <div class="form-group">
+                            <label><input type="checkbox" id="welcomeEnabled"> Ativar mensagem de boas-vindas</label>
+                        </div>
+                        <div class="form-group">
+                            <label>Canal de boas-vindas</label>
+                            <select id="welcomeChannelId" class="form-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Título</label>
+                            <input type="text" id="welcomeTitle" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Mensagem ({user}, {server}, {memberCount}, {inviter}, {invites})</label>
+                            <textarea id="welcomeMessage" class="form-textarea"></textarea>
+                        </div>
+                    </div>
+
+                    <div id="panel-automod" class="cfg-pane" style="display:none;">
+                        <h3 style="margin-bottom:16px;">Auto-Moderação</h3>
+                        <div class="form-group">
+                            <label><input type="checkbox" id="automodEnabled"> Ativar AutoMod</label>
+                        </div>
+                        <div class="form-group">
+                            <label><input type="checkbox" id="automodAntiInvite"> Bloquear convites de servidores</label>
+                        </div>
+                        <div class="form-group">
+                            <label><input type="checkbox" id="automodAntiLink"> Bloquear links externos</label>
+                        </div>
+                        <div class="form-group">
+                            <label><input type="checkbox" id="automodAntiSpam"> Ativar anti-spam</label>
+                        </div>
+                        <div class="form-group">
+                            <label>Canal de logs do AutoMod</label>
+                            <select id="automodLogChannelId" class="form-select"></select>
+                        </div>
+                    </div>
+
+                    <div id="panel-leveling" class="cfg-pane" style="display:none;">
+                        <h3 style="margin-bottom:16px;">Sistema de Níveis</h3>
+                        <div class="form-group">
+                            <label><input type="checkbox" id="levelingEnabled"> Ativar níveis por mensagem</label>
+                        </div>
+                        <div class="form-group">
+                            <label>Canal de avisos de level up (vazio = no próprio canal)</label>
+                            <select id="levelingChannelId" class="form-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>XP por mensagem</label>
+                            <input type="number" id="levelingXpPerMessage" class="form-control" min="1" max="500">
+                        </div>
+                        <div class="form-group">
+                            <label>Mensagem ao subir de nível ({user}, {level})</label>
+                            <input type="text" id="levelingMessage" class="form-control">
+                        </div>
+                    </div>
+
+                    <div style="margin-top:20px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08);">
+                        <button type="button" class="btn-save" onclick="saveCurrentGuildConfig()">
+                            <i class="fa-solid fa-floppy-disk"></i> Salvar Configurações
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let currentUser = null;
+        let currentSessionToken = '';
+        let currentGuildId = '';
+        let currentGuildName = '';
+        let guildConfigState = null;
+        let inviteUrlGlobal = '#';
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.style.display = 'block';
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+        }
+
+        function dismissCurtain() {
+            const curtain = document.getElementById('openingCurtain');
+            if (!curtain || curtain.classList.contains('opened')) return;
+            curtain.classList.add('line-dropping');
+            setTimeout(() => curtain.classList.add('opened'), 140);
+        }
+
+        function setInviteLinks(url) {
+            inviteUrlGlobal = url || '#';
+            ['navInviteBtn', 'heroInviteBtn'].forEach(id => {
+                const a = document.getElementById(id);
+                if (a) a.href = inviteUrlGlobal;
+            });
+        }
+
+        function renderAuthUI() {
+            const authArea = document.getElementById('authArea');
+            const gateBox = document.getElementById('gateLoggedBox');
+            const gateDiscordBtn = document.getElementById('gateDiscordBtn');
+            const gateEnterBtn = document.getElementById('gateEnterBtn');
+
+            if (currentUser) {
+                const displayName = currentUser.globalName || currentUser.username || 'Usuário';
+                const badgeHtml = currentUser.roleLabel
+                    ? `<span class="role-badge ${currentUser.roleClass || 'badge-dev'}">${currentUser.roleLabel}</span>`
+                    : '';
+
+                authArea.innerHTML = `
+                    <div class="user-pill">
+                        <img src="${currentUser.avatar}" alt="Avatar">
+                        <span style="font-weight:700; font-size:0.88rem;">${displayName}</span>
+                        ${badgeHtml}
+                        <button type="button" class="nav-link" onclick="logoutUser()" title="Sair"><i class="fa-solid fa-right-from-bracket"></i></button>
+                    </div>
+                `;
+
+                if (gateBox) gateBox.style.display = 'flex';
+                if (document.getElementById('gateAvatar')) document.getElementById('gateAvatar').src = currentUser.avatar;
+                if (document.getElementById('gateUserName')) document.getElementById('gateUserName').textContent = displayName;
+                if (gateDiscordBtn) gateDiscordBtn.style.display = 'none';
+                if (gateEnterBtn) {
+                    gateEnterBtn.textContent = 'Entrar no Painel';
+                    gateEnterBtn.classList.add('primary-logged');
+                }
+            } else {
+                authArea.innerHTML = `<a href="/auth/discord" class="btn-discord-login"><i class="fa-brands fa-discord"></i> Login</a>`;
+                if (gateBox) gateBox.style.display = 'none';
+                if (gateDiscordBtn) gateDiscordBtn.style.display = 'flex';
+                if (gateEnterBtn) {
+                    gateEnterBtn.textContent = 'Continuar para o site';
+                    gateEnterBtn.classList.remove('primary-logged');
+                }
+            }
+        }
+
+        function apiHeaders(extra = {}) {
+            const h = { ...extra };
+            if (currentSessionToken) h['Authorization'] = `Bearer ${currentSessionToken}`;
+            return h;
+        }
+
+        async function checkAuth() {
+            const params = new URLSearchParams(window.location.search);
+            const urlSession = params.get('session');
+            if (urlSession) {
+                currentSessionToken = urlSession;
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+
+            try {
+                const res = await fetch('/api/me', { headers: apiHeaders() });
+                const data = await res.json();
+                setInviteLinks(data.inviteUrl);
+                if (data.authenticated && data.user) {
+                    currentUser = data.user;
+                    currentSessionToken = data.sessionToken || currentSessionToken;
+                } else {
+                    currentUser = null;
+                }
+            } catch (_) {
+                currentUser = null;
+            }
+            renderAuthUI();
+        }
+
+        async function logoutUser() {
+            await fetch('/auth/logout', { method: 'POST', headers: apiHeaders() }).catch(() => {});
+            currentUser = null;
+            currentSessionToken = '';
+            renderAuthUI();
+            showHome();
+            showToast('Sessão encerrada.');
+        }
+
+        function showHome() {
+            document.getElementById('homeView').style.display = 'block';
+            document.getElementById('dashboardView').style.display = 'none';
+        }
+
+        async function openServersSection() {
+            if (!currentUser) {
+                window.location.href = '/auth/discord';
+                return;
+            }
+            document.getElementById('homeView').style.display = 'none';
+            const dash = document.getElementById('dashboardView');
+            dash.style.display = 'block';
+            dash.classList.remove('four-point-anim');
+            void dash.offsetWidth;
+            dash.classList.add('four-point-anim');
+
+            document.getElementById('guildConfigBox').style.display = 'none';
+            const grid = document.getElementById('guildsGrid');
+            grid.style.display = 'grid';
+            grid.innerHTML = '<p style="color:var(--text-sub);">Carregando seus servidores...</p>';
+
+            try {
+                const res = await fetch('/api/guilds', { headers: apiHeaders() });
+                if (!res.ok) {
+                    grid.innerHTML = '<p style="color:#f87171;">Faça login novamente para ver seus servidores.</p>';
+                    return;
+                }
+                const guilds = await res.json();
+                if (!Array.isArray(guilds) || guilds.length === 0) {
+                    grid.innerHTML = '<p style="color:var(--text-sub);">Nenhum servidor gerenciável encontrado.</p>';
+                    return;
+                }
+
+                grid.innerHTML = guilds.map(g => `
+                    <div class="guild-card">
+                        <img src="${g.icon}" alt="${g.name}">
+                        <strong style="font-size:1rem;">${g.name}</strong>
+                        ${g.botPresent
+                            ? `<button type="button" class="btn-manage" onclick="openGuildConfig('${g.id}', '${String(g.name).replace(/'/g, "\\'")}')">Configurar</button>`
+                            : `<a href="${g.inviteUrl || inviteUrlGlobal}" target="_blank" class="btn-add-bot"><i class="fa-solid fa-plus"></i> Adicionar Lyra</a>`
+                        }
+                    </div>
+                `).join('');
+            } catch (_) {
+                grid.innerHTML = '<p style="color:#f87171;">Erro ao carregar servidores.</p>';
+            }
+        }
+
+        function backToGuilds() {
+            document.getElementById('guildConfigBox').style.display = 'none';
+            document.getElementById('guildsGrid').style.display = 'grid';
+        }
+
+        function selectConfigTab(tabKey) {
+            document.querySelectorAll('.config-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabKey);
+            });
+            document.querySelectorAll('.cfg-pane').forEach(pane => {
+                pane.style.display = pane.id === `panel-${tabKey}` ? 'block' : 'none';
+            });
+        }
+
+        function fillSelect(selectId, items, selectedValue, placeholder = 'Selecione...') {
+            const sel = document.getElementById(selectId);
+            if (!sel) return;
+            const opts = [`<option value="">${placeholder}</option>`].concat(
+                (items || []).map(i => `<option value="${i.id}">${i.name}</option>`)
+            );
+            sel.innerHTML = opts.join('');
+            if (selectedValue) sel.value = selectedValue;
+        }
+
+        async function openGuildConfig(guildId, guildName) {
+            currentGuildId = guildId;
+            currentGuildName = guildName;
+            document.getElementById('guildsGrid').style.display = 'none';
+            const box = document.getElementById('guildConfigBox');
+            box.style.display = 'block';
+            document.getElementById('selectedGuildTitle').textContent = guildName;
+            selectConfigTab('autorole');
+
+            try {
+                const res = await fetch(`/api/guild/${guildId}/resources`, { headers: apiHeaders() });
+                const data = await res.json();
+                guildConfigState = data.config || {};
+
+                fillSelect('autoroleRoleId', data.roles, guildConfigState.autorole?.roleId, 'Escolha um cargo');
+                fillSelect('ticketsPanelChannelId', data.textChannels, guildConfigState.tickets?.panelChannelId, 'Escolha um canal');
+                fillSelect('ticketsCategoryId', data.categories, guildConfigState.tickets?.categoryId, 'Escolha uma categoria');
+                fillSelect('ticketsSupportRoleId', data.roles, guildConfigState.tickets?.supportRoleId, 'Escolha um cargo');
+                fillSelect('blackHoleChannelId', data.textChannels, guildConfigState.blackHole?.channelId, 'Escolha o canal armadilha');
+                fillSelect('blackHoleLogChannelId', data.textChannels, guildConfigState.blackHole?.logChannelId, 'Escolha o canal de logs');
+                fillSelect('welcomeChannelId', data.textChannels, guildConfigState.welcome?.channelId, 'Escolha um canal');
+                fillSelect('automodLogChannelId', data.textChannels, guildConfigState.automod?.logChannelId, 'Escolha um canal');
+                fillSelect('levelingChannelId', data.textChannels, guildConfigState.leveling?.channelId, 'Mesmo canal da mensagem');
+
+                document.getElementById('autoroleEnabled').checked = Boolean(guildConfigState.autorole?.enabled);
+                document.getElementById('ticketsEnabled').checked = Boolean(guildConfigState.tickets?.enabled);
+                document.getElementById('ticketsPanelTitle').value = guildConfigState.tickets?.panelTitle || '';
+                document.getElementById('ticketsPanelDescription').value = guildConfigState.tickets?.panelDescription || '';
+
+                document.getElementById('blackHoleEnabled').checked = Boolean(guildConfigState.blackHole?.enabled);
+                document.getElementById('blackHolePunishment').value = guildConfigState.blackHole?.punishment || 'softban';
+                document.getElementById('blackHoleTrapMessage').value = guildConfigState.blackHole?.trapMessage || '';
+
+                document.getElementById('welcomeEnabled').checked = Boolean(guildConfigState.welcome?.enabled);
+                document.getElementById('welcomeTitle').value = guildConfigState.welcome?.title || '';
+                document.getElementById('welcomeMessage').value = guildConfigState.welcome?.message || '';
+
+                document.getElementById('automodEnabled').checked = Boolean(guildConfigState.automod?.enabled);
+                document.getElementById('automodAntiInvite').checked = Boolean(guildConfigState.automod?.antiInvite);
+                document.getElementById('automodAntiLink').checked = Boolean(guildConfigState.automod?.antiLink);
+                document.getElementById('automodAntiSpam').checked = Boolean(guildConfigState.automod?.antiSpam);
+
+                document.getElementById('levelingEnabled').checked = Boolean(guildConfigState.leveling?.enabled);
+                document.getElementById('levelingXpPerMessage').value = guildConfigState.leveling?.xpPerMessage || 15;
+                document.getElementById('levelingMessage').value = guildConfigState.leveling?.levelUpMessage || '';
+            } catch (_) {
+                showToast('Erro ao carregar configurações do servidor.');
+            }
+        }
+
+        function collectGuildPayload() {
+            const base = guildConfigState || {};
+            return {
+                ...base,
+                autorole: {
+                    ...(base.autorole || {}),
+                    enabled: document.getElementById('autoroleEnabled').checked,
+                    roleId: document.getElementById('autoroleRoleId').value
+                },
+                tickets: {
+                    ...(base.tickets || {}),
+                    enabled: document.getElementById('ticketsEnabled').checked,
+                    panelChannelId: document.getElementById('ticketsPanelChannelId').value,
+                    categoryId: document.getElementById('ticketsCategoryId').value,
+                    supportRoleId: document.getElementById('ticketsSupportRoleId').value,
+                    panelTitle: document.getElementById('ticketsPanelTitle').value,
+                    panelDescription: document.getElementById('ticketsPanelDescription').value
+                },
+                blackHole: {
+                    ...(base.blackHole || {}),
+                    enabled: document.getElementById('blackHoleEnabled').checked,
+                    channelId: document.getElementById('blackHoleChannelId').value,
+                    logChannelId: document.getElementById('blackHoleLogChannelId').value,
+                    punishment: document.getElementById('blackHolePunishment').value,
+                    trapMessage: document.getElementById('blackHoleTrapMessage').value
+                },
+                welcome: {
+                    ...(base.welcome || {}),
+                    enabled: document.getElementById('welcomeEnabled').checked,
+                    channelId: document.getElementById('welcomeChannelId').value,
+                    title: document.getElementById('welcomeTitle').value,
+                    message: document.getElementById('welcomeMessage').value
+                },
+                automod: {
+                    ...(base.automod || {}),
+                    enabled: document.getElementById('automodEnabled').checked,
+                    antiInvite: document.getElementById('automodAntiInvite').checked,
+                    antiLink: document.getElementById('automodAntiLink').checked,
+                    antiSpam: document.getElementById('automodAntiSpam').checked,
+                    logChannelId: document.getElementById('automodLogChannelId').value
+                },
+                leveling: {
+                    ...(base.leveling || {}),
+                    enabled: document.getElementById('levelingEnabled').checked,
+                    channelId: document.getElementById('levelingChannelId').value,
+                    xpPerMessage: Number(document.getElementById('levelingXpPerMessage').value) || 15,
+                    levelUpMessage: document.getElementById('levelingMessage').value
+                }
+            };
+        }
+
+        async function saveCurrentGuildConfig() {
+            if (!currentGuildId) return;
+            const payload = collectGuildPayload();
+            const res = await fetch(`/api/guild/${currentGuildId}/config`, {
+                method: 'POST',
+                headers: apiHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                guildConfigState = payload;
+                showToast('Configurações salvas!');
+            } else {
+                showToast(data.error || 'Erro ao salvar configurações.');
+            }
+        }
+
+        async function sendTicketPanelNow() {
+            const payload = collectGuildPayload();
+            const channelId = payload.tickets?.panelChannelId;
+            if (!channelId) return showToast('Escolha o canal do painel de tickets primeiro.');
+            const res = await fetch(`/api/guild/${currentGuildId}/tickets/send-panel`, {
+                method: 'POST',
+                headers: apiHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify({ channelId, ticketConfig: payload.tickets })
+            });
+            const data = await res.json();
+            showToast(data.ok ? (data.message || 'Painel enviado!') : (data.error || 'Falha ao enviar painel.'));
+        }
+
+        async function sendBlackHoleNoticeNow() {
+            const payload = collectGuildPayload();
+            const res = await fetch(`/api/guild/${currentGuildId}/blackhole/send-notice`, {
+                method: 'POST',
+                headers: apiHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify({ blackHoleConfig: payload.blackHole })
+            });
+            const data = await res.json();
+            showToast(data.ok ? (data.message || 'Aviso enviado!') : (data.error || 'Falha ao enviar aviso.'));
+        }
+
+        (function initStarfield() {
+            const canvas = document.getElementById('starfield');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                stars = Array.from({ length: 70 }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.6 + 0.4,
+                    s: Math.random() * 0.35 + 0.1
+                }));
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.65)';
+                for (const st of stars) {
+                    ctx.beginPath();
+                    ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    st.y += st.s;
+                    if (st.y > canvas.height) {
+                        st.y = 0;
+                        st.x = Math.random() * canvas.width;
+                    }
+                }
+                requestAnimationFrame(draw);
+            }
+
+            resize();
+            window.addEventListener('resize', resize);
+            draw();
+        })();
+
+        checkAuth();
+    </script>
+</body>
+</html>
