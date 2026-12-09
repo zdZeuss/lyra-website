@@ -315,7 +315,7 @@ app.get('/api/guilds', async (req, res) => {
     const sess = getSessionFromReq(req);
     if (!sess) return res.status(401).json({ error: 'Não autenticado' });
 
-    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || '').trim();
+    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || process.env.DISCORD_TOKEN || '').trim();
     const inviteUrl = getInviteUrl();
 
     try {
@@ -360,7 +360,7 @@ app.get('/api/guilds', async (req, res) => {
 
 app.get('/api/guild/:guildId/resources', async (req, res) => {
     const { guildId } = req.params;
-    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || '').trim();
+    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || process.env.DISCORD_TOKEN || '').trim();
     if (!lightToken) return res.status(500).json({ error: 'LIGHT_TOKEN não configurado.' });
 
     try {
@@ -440,7 +440,7 @@ app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
         return res.json({ success: true, message: 'Painel de tickets enviado com sucesso no canal!' });
     }
 
-    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || '').trim();
+    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || process.env.DISCORD_TOKEN || '').trim();
     if (!lightToken) {
         return res.status(400).json({ error: bridgeResult.error || 'Bot offline ou ponte não configurada.' });
     }
@@ -511,7 +511,7 @@ app.post('/api/guild/:guildId/embed', async (req, res) => {
     const sess = getSessionFromReq(req);
     if (!sess) return res.status(401).json({ error: 'Não autenticado' });
 
-    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || '').trim();
+    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || process.env.DISCORD_TOKEN || '').trim();
     const { channelId, content, title, description, color, footer } = req.body;
     if (!channelId) return res.status(400).json({ error: 'Selecione um canal.' });
 
