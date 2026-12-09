@@ -12,6 +12,7 @@ app.use((req, res, next) => {
 app.use(express.static(__dirname));
 
 const DB_FILE = path.join(__dirname, 'database.json');
+const INDEX_FILE = path.join(__dirname, 'index.html');
 
 function loadDB() {
     if (!fs.existsSync(DB_FILE)) {
@@ -24,7 +25,6 @@ function saveDB(data) {
     fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
 }
 
-// Armazena sessões simples em memória por token
 const sessions = new Map();
 
 function getRedirectUri(req) {
@@ -55,6 +55,14 @@ async function notifyBotBridge(guildId, data) {
         console.error('Aviso na ponte com o bot:', err.message);
     }
 }
+
+// Rota principal explícita para evitar tela vazia na raiz
+app.get('/', (req, res) => {
+    if (fs.existsSync(INDEX_FILE)) {
+        return res.sendFile(INDEX_FILE);
+    }
+    res.status(200).send('Lyra Website online.');
+});
 
 // Iniciar login OAuth2 com Discord (escopos: identify + guilds)
 app.get('/auth/discord', (req, res) => {
@@ -140,7 +148,6 @@ app.get('/api/guilds', async (req, res) => {
         const userGuilds = await userGuildsRes.json();
         if (!Array.isArray(userGuilds)) return res.json([]);
 
-        // Busca servidores onde a Lyra já está
         let botGuildIds = new Set();
         if (lightToken) {
             const botGuildsRes = await fetch('https://discord.com/api/v10/users/@me/guilds', {
@@ -152,7 +159,6 @@ app.get('/api/guilds', async (req, res) => {
             }
         }
 
-        // Filtra servidores onde o usuário tem permissão ADMINISTRATOR (0x8) ou MANAGE_GUILD (0x20)
         const manageable = userGuilds.filter(g => {
             const perms = BigInt(g.permissions || 0);
             return g.owner || (perms & 0x8n) === 0x8n || (perms & 0x20n) === 0x20n;
@@ -217,7 +223,7 @@ app.get('/api/guild/:guildId/resources', async (req, res) => {
     }
 });
 
-// Salva configurações do servidor (Auto Role, Tickets, Logs, Leveling)
+// Salva configurações do servidor
 app.post('/api/guild/:guildId/config', async (req, res) => {
     const token = req.headers['authorization']?.replace('Bearer ', '');
     if (!token || !sessions.has(token)) return res.status(401).json({ error: 'Não autenticado' });
