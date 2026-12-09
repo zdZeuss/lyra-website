@@ -14,6 +14,11 @@ const DB_FILE = path.join(__dirname, 'database.json');
 const SESSIONS_FILE = path.join(__dirname, 'sessions.json');
 const INDEX_FILE = path.join(__dirname, 'index.html');
 
+const DEFAULT_BLACKHOLE_NOTICE =
+    '⚠️ **Canal Armadilha (Buraco Negro)**\n' +
+    'Este canal existe para detectar bots de spam e contas comprometidas. **Não envie mensagens aqui.**\n' +
+    'Qualquer mensagem enviada neste canal resulta em punição automática.';
+
 app.use(express.static(__dirname, { index: false }));
 
 const ADMIN_BADGES = {
@@ -63,7 +68,9 @@ function defaultGuildConfig() {
             channelId: '',
             logChannelId: '',
             punishment: 'softban',
-            exemptRoleIds: []
+            exemptRoleIds: [],
+            trapMessage: DEFAULT_BLACKHOLE_NOTICE,
+            sendNoticeOnEnable: true
         },
         welcome: {
             enabled: false,
@@ -156,7 +163,9 @@ function normalizeGuildConfig(saved = {}) {
             punishment: ['softban', 'ban', 'kick'].includes(saved.blackHole?.punishment)
                 ? saved.blackHole.punishment
                 : base.blackHole.punishment,
-            exemptRoleIds: Array.isArray(saved.blackHole?.exemptRoleIds) ? saved.blackHole.exemptRoleIds : []
+            exemptRoleIds: Array.isArray(saved.blackHole?.exemptRoleIds) ? saved.blackHole.exemptRoleIds : [],
+            trapMessage: String(saved.blackHole?.trapMessage || '').trim() || DEFAULT_BLACKHOLE_NOTICE,
+            sendNoticeOnEnable: saved.blackHole?.sendNoticeOnEnable !== false
         },
         welcome: { ...base.welcome, ...(saved.welcome || {}) },
         invites: { ...base.invites, ...(saved.invites || {}) },
@@ -271,9 +280,9 @@ async function callBotBridge(endpoint, payload) {
     return { ok: true, data };
 }
 
-async function notifyBotBridge(guildId, data) {
+async function notifyBotBridge(guildId, data, extra = {}) {
     try {
-        await callBotBridge('/api/bridge/sync', { guildId, module: 'dashboard', data });
+        await callBotBridge('/api/bridge/sync', { guildId, module: 'dashboard', data, ...extra });
     } catch (err) {
         console.error('Erro ao notificar bot bridge:', err.message);
     }
@@ -462,12 +471,13 @@ app.post('/api/guild/:guildId/config', async (req, res) => {
     if (!sess) return res.status(401).json({ error: 'Não autenticado' });
 
     const { guildId } = req.params;
+    const sendBlackHoleNow = Boolean(req.body?.sendBlackHoleNow);
     const normalized = normalizeGuildConfig(req.body);
     const db = loadDB();
     db.guilds[guildId] = normalized;
     saveDB(db);
 
-    await notifyBotBridge(guildId, normalized);
+    await notifyBotBridge(guildId, normalized, { sendBlackHoleNow });
 
     res.json({ success: true, message: 'Configurações salvas com sucesso!' });
 });
@@ -559,53 +569,4 @@ app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
         });
 
         if (!discordRes.ok) {
-            return res.status(400).json({ error: 'Não foi possível enviar o painel no canal (verifique permissões da Lyra).' });
-        }
-        res.json({ success: true, message: 'Painel de tickets enviado no canal!' });
-    } catch (err) {
-        res.status(500).json({ error: 'Falha ao comunicar com o Discord.' });
-    }
-});
-
-app.post('/api/guild/:guildId/embed', async (req, res) => {
-    const sess = getSessionFromReq(req);
-    if (!sess) return res.status(401).json({ error: 'Não autenticado' });
-
-    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || process.env.DISCORD_TOKEN || '').trim();
-    const { channelId, content, title, description, color, footer } = req.body;
-    if (!channelId) return res.status(400).json({ error: 'Selecione um canal.' });
-
-    const payload = {};
-    if (content) payload.content = content;
-    if (title || description || footer) {
-        payload.embeds = [{
-            title: title || undefined,
-            description: description || undefined,
-            color: color ? parseInt(color.replace('#', ''), 16) : 0xa855f7,
-            footer: footer ? { text: footer } : undefined
-        }];
-    }
-
-    try {
-        const discordRes = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
-            method: 'POST',
-            headers: { Authorization: `Bot ${lightToken}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-        if (!discordRes.ok) return res.status(400).json({ error: 'Erro ao enviar mensagem (verifique permissões da Lyra no canal).' });
-        res.json({ success: true, message: 'Embed enviado com sucesso!' });
-    } catch (err) {
-        res.status(500).json({ error: 'Falha de conexão com o Discord.' });
-    }
-});
-
-app.get('/api/bot/config/:guildId', (req, res) => {
-    const db = loadDB();
-    res.json(normalizeGuildConfig(db.guilds[req.params.guildId] || {}));
-});
-
-const PORT = process.env.PORT || 10000;
-app.listen(PORT, '0.0.0.0', () => {
-    const size = fs.existsSync(INDEX_FILE) ? fs.statSync(INDEX_FILE).size : 0;
-    console.log(`[LYRA WEBSITE] Online na porta ${PORT} | index.html: ${size} bytes`);
-});
+            return res.status(400).json({ error: 'Não foi possível enviar o painel
