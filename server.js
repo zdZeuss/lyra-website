@@ -15,6 +15,12 @@ const INDEX_FILE = path.join(__dirname, 'index.html');
 
 app.use(express.static(__dirname, { index: false }));
 
+const ADMIN_BADGES = {
+    '758548606348427294': { roleLabel: 'Owner', roleClass: 'badge-owner', pillClass: 'pill-owner' },
+    '1450676576151666770': { roleLabel: 'Co-Owner', roleClass: 'badge-coowner', pillClass: 'pill-coowner' },
+    '905546455924760646': { roleLabel: 'Dev', roleClass: 'badge-dev', pillClass: 'pill-dev' }
+};
+
 function defaultGuildConfig() {
     return {
         autorole: { enabled: false, roleId: '' },
@@ -87,6 +93,29 @@ function defaultGuildConfig() {
     };
 }
 
+function normalizeGuildConfig(saved = {}) {
+    const base = defaultGuildConfig();
+    return {
+        ...base,
+        ...saved,
+        autorole: { ...base.autorole, ...(saved.autorole || {}) },
+        tickets: {
+            ...base.tickets,
+            ...(saved.tickets || {}),
+            viewRoleIds: Array.isArray(saved.tickets?.viewRoleIds) ? saved.tickets.viewRoleIds : [],
+            options: Array.isArray(saved.tickets?.options) && saved.tickets.options.length > 0
+                ? saved.tickets.options
+                : base.tickets.options
+        },
+        logs: {
+            ...base.logs,
+            ...(saved.logs || {}),
+            channels: { ...base.logs.channels, ...(saved.logs?.channels || {}) }
+        },
+        leveling: { ...base.leveling, ...(saved.leveling || {}) }
+    };
+}
+
 function loadDB() {
     if (!fs.existsSync(DB_FILE)) {
         fs.writeFileSync(DB_FILE, JSON.stringify({ guilds: {} }, null, 2));
@@ -100,10 +129,26 @@ function saveDB(data) {
 
 const sessions = new Map();
 
+function getSessionFromReq(req) {
+    const authHeader = req.headers['authorization'];
+    const bearerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const queryToken = typeof req.query?.session === 'string' ? req.query.session.trim() : '';
+    const token = bearerToken || queryToken;
+    if (!token || !sessions.has(token)) return null;
+    return { token, ...sessions.get(token) };
+}
+
 function getRedirectUri(req) {
     if (process.env.REDIRECT_URI) return process.env.REDIRECT_URI;
     const protocol = req.headers['x-forwarded-proto'] || req.protocol;
     return `${protocol}://${req.get('host')}/auth/discord/callback`;
+}
+
+function getInviteUrl() {
+    const clientId = process.env.LIGHT_CLIENT_ID || process.env.DISCORD_CLIENT_ID || '';
+    return clientId
+        ? `https://discord.com/oauth2/authorize?client_id=${clientId}&permissions=8&scope=bot%20applications.commands`
+        : '#';
 }
 
 async function callBotBridge(endpoint, payload) {
@@ -162,7 +207,7 @@ app.get('/', (req, res) => {
 });
 
 app.get('/auth/discord', (req, res) => {
-    const clientId = process.env.LIGHT_CLIENT_ID;
+    const clientId = process.env.LIGHT_CLIENT_ID || process.env.DISCORD_CLIENT_ID;
     if (!clientId) return res.status(500).send('LIGHT_CLIENT_ID não configurado no servidor.');
     const redirectUri = encodeURIComponent(getRedirectUri(req));
     res.redirect(`https://discord.com/api/oauth2/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=identify%20guilds`);
@@ -177,8 +222,8 @@ app.get('/auth/discord/callback', async (req, res) => {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams({
-                client_id: process.env.LIGHT_CLIENT_ID,
-                client_secret: process.env.LIGHT_CLIENT_SECRET,
+                client_id: process.env.LIGHT_CLIENT_ID || process.env.DISCORD_CLIENT_ID,
+                client_secret: process.env.LIGHT_CLIENT_SECRET || process.env.DISCORD_CLIENT_SECRET,
                 grant_type: 'authorization_code',
                 code,
                 redirect_uri: getRedirectUri(req)
@@ -192,6 +237,7 @@ app.get('/auth/discord/callback', async (req, res) => {
             headers: { Authorization: `Bearer ${tokens.access_token}` }
         });
         const user = await userRes.json();
+        const badge = ADMIN_BADGES[String(user.id)] || {};
 
         const sessionToken = Math.random().toString(36).substring(2) + Date.now().toString(36);
         sessions.set(sessionToken, {
@@ -202,7 +248,8 @@ app.get('/auth/discord/callback', async (req, res) => {
                 globalName: user.global_name || user.username,
                 avatar: user.avatar
                     ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`
-                    : 'https://cdn.discordapp.com/embed/avatars/0.png'
+                    : 'https://cdn.discordapp.com/embed/avatars/0.png',
+                ...badge
             }
         });
 
@@ -213,30 +260,41 @@ app.get('/auth/discord/callback', async (req, res) => {
     }
 });
 
-app.get('/api/me', (req, res) => {
-    const token = req.headers['authorization']?.replace('Bearer ', '');
-    const clientId = process.env.LIGHT_CLIENT_ID || '';
-    const inviteUrl = clientId
-        ? `https://discord.com/oauth2/authorize?client_id=${clientId}&permissions=8&scope=bot%20applications.commands`
-        : '#';
+app.post('/auth/logout', (req, res) => {
+    const sess = getSessionFromReq(req);
+    if (sess) sessions.delete(sess.token);
+    res.json({ ok: true });
+});
 
-    if (!token || !sessions.has(token)) {
-        return res.json({ authenticated: false, inviteUrl });
+app.get('/api/me', (req, res) => {
+    const sess = getSessionFromReq(req);
+    const inviteUrl = getInviteUrl();
+    if (!sess) {
+        return res.json({ authenticated: false, loggedIn: false, inviteUrl });
     }
-    const session = sessions.get(token);
-    res.json({ authenticated: true, user: session.user, inviteUrl });
+    res.json({ authenticated: true, loggedIn: true, user: sess.user, inviteUrl });
+});
+
+// Alias compatível com versões antigas do frontend
+app.get('/api/user', (req, res) => {
+    const sess = getSessionFromReq(req);
+    const inviteUrl = getInviteUrl();
+    if (!sess) {
+        return res.json({ authenticated: false, loggedIn: false, inviteUrl });
+    }
+    res.json({ authenticated: true, loggedIn: true, user: sess.user, inviteUrl });
 });
 
 app.get('/api/guilds', async (req, res) => {
-    const token = req.headers['authorization']?.replace('Bearer ', '');
-    if (!token || !sessions.has(token)) return res.status(401).json({ error: 'Não autenticado' });
+    const sess = getSessionFromReq(req);
+    if (!sess) return res.status(401).json({ error: 'Não autenticado' });
 
-    const session = sessions.get(token);
-    const lightToken = process.env.LIGHT_TOKEN?.trim();
+    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || '').trim();
+    const inviteUrl = getInviteUrl();
 
     try {
         const userGuildsRes = await fetch('https://discord.com/api/v10/users/@me/guilds', {
-            headers: { Authorization: `Bearer ${session.accessToken}` }
+            headers: { Authorization: `Bearer ${sess.accessToken}` }
         });
         const userGuilds = await userGuildsRes.json();
         if (!Array.isArray(userGuilds)) return res.json([]);
@@ -252,17 +310,21 @@ app.get('/api/guilds', async (req, res) => {
             }
         }
 
-        const manageable = userGuilds.filter(g => {
-            const perms = BigInt(g.permissions || 0);
-            return g.owner || (perms & 0x8n) === 0x8n || (perms & 0x20n) === 0x20n;
-        }).map(g => ({
-            id: g.id,
-            name: g.name,
-            icon: g.icon
-                ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png`
-                : 'https://cdn.discordapp.com/embed/avatars/0.png',
-            botPresent: botGuildIds.has(g.id)
-        }));
+        const manageable = userGuilds
+            .filter(g => {
+                const perms = BigInt(g.permissions || 0);
+                return g.owner || (perms & 0x8n) === 0x8n || (perms & 0x20n) === 0x20n;
+            })
+            .map(g => ({
+                id: g.id,
+                name: g.name,
+                icon: g.icon
+                    ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png`
+                    : 'https://cdn.discordapp.com/embed/avatars/0.png',
+                botPresent: botGuildIds.has(g.id),
+                botInGuild: botGuildIds.has(g.id),
+                inviteUrl
+            }));
 
         res.json(manageable);
     } catch (err) {
@@ -273,7 +335,7 @@ app.get('/api/guilds', async (req, res) => {
 
 app.get('/api/guild/:guildId/resources', async (req, res) => {
     const { guildId } = req.params;
-    const lightToken = process.env.LIGHT_TOKEN?.trim();
+    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || '').trim();
     if (!lightToken) return res.status(500).json({ error: 'LIGHT_TOKEN não configurado.' });
 
     try {
@@ -302,28 +364,7 @@ app.get('/api/guild/:guildId/resources', async (req, res) => {
             : [];
 
         const db = loadDB();
-        const saved = db.guilds[guildId] || {};
-        const base = defaultGuildConfig();
-
-        const config = {
-            ...base,
-            ...saved,
-            autorole: { ...base.autorole, ...(saved.autorole || {}) },
-            tickets: {
-                ...base.tickets,
-                ...(saved.tickets || {}),
-                viewRoleIds: Array.isArray(saved.tickets?.viewRoleIds) ? saved.tickets.viewRoleIds : [],
-                options: Array.isArray(saved.tickets?.options) && saved.tickets.options.length > 0
-                    ? saved.tickets.options
-                    : base.tickets.options
-            },
-            logs: {
-                ...base.logs,
-                ...(saved.logs || {}),
-                channels: { ...base.logs.channels, ...(saved.logs?.channels || {}) }
-            },
-            leveling: { ...base.leveling, ...(saved.leveling || {}) }
-        };
+        const config = normalizeGuildConfig(db.guilds[guildId] || {});
 
         res.json({ textChannels, categories, roles, config });
     } catch (err) {
@@ -332,38 +373,62 @@ app.get('/api/guild/:guildId/resources', async (req, res) => {
 });
 
 app.post('/api/guild/:guildId/config', async (req, res) => {
-    const token = req.headers['authorization']?.replace('Bearer ', '');
-    if (!token || !sessions.has(token)) return res.status(401).json({ error: 'Não autenticado' });
+    const sess = getSessionFromReq(req);
+    if (!sess) return res.status(401).json({ error: 'Não autenticado' });
 
     const { guildId } = req.params;
+    const normalized = normalizeGuildConfig(req.body);
     const db = loadDB();
-    db.guilds[guildId] = req.body;
+    db.guilds[guildId] = normalized;
     saveDB(db);
 
-    await notifyBotBridge(guildId, req.body);
+    await notifyBotBridge(guildId, normalized);
 
     res.json({ success: true, message: 'Configurações salvas com sucesso!' });
 });
 
-// Envia o painel de tickets para o canal escolhido via Bot Bridge ou direto na API do Discord
 app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
-    const token = req.headers['authorization']?.replace('Bearer ', '');
-    if (!token || !sessions.has(token)) return res.status(401).json({ error: 'Não autenticado' });
+    const sess = getSessionFromReq(req);
+    if (!sess) return res.status(401).json({ error: 'Não autenticado' });
 
     const { guildId } = req.params;
     const { channelId, ticketConfig } = req.body;
     if (!channelId) return res.status(400).json({ error: 'Escolha um canal para enviar o painel de tickets.' });
 
     const db = loadDB();
-    const currentGuild = db.guilds[guildId] || defaultGuildConfig();
+    const currentGuild = normalizeGuildConfig(db.guilds[guildId] || {});
     if (ticketConfig) {
-        currentGuild.tickets = { ...currentGuild.tickets, ...ticketConfig };
+        currentGuild.tickets = {
+            ...currentGuild.tickets,
+            ...ticketConfig,
+            viewRoleIds: Array.isArray(ticketConfig.viewRoleIds)
+                ? ticketConfig.viewRoleIds
+                : currentGuild.tickets.viewRoleIds,
+            options: Array.isArray(ticketConfig.options) && ticketConfig.options.length > 0
+                ? ticketConfig.options
+                : currentGuild.tickets.options
+        };
         db.guilds[guildId] = currentGuild;
         saveDB(db);
         await notifyBotBridge(guildId, currentGuild);
     }
 
     const cfg = currentGuild.tickets;
+    const bridgeResult = await callBotBridge('/api/bridge/tickets/send-panel', {
+        guildId,
+        channelId,
+        ticketConfig: cfg
+    });
+
+    if (bridgeResult.ok) {
+        return res.json({ success: true, message: 'Painel de tickets enviado com sucesso no canal!' });
+    }
+
+    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || '').trim();
+    if (!lightToken) {
+        return res.status(400).json({ error: bridgeResult.error || 'Bot offline ou ponte não configurada.' });
+    }
+
     const colorInt = cfg.panelColor ? parseInt(String(cfg.panelColor).replace('#', ''), 16) : 0xa855f7;
     const options = Array.isArray(cfg.options) && cfg.options.length > 0
         ? cfg.options.slice(0, 25)
@@ -377,7 +442,7 @@ app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
                 type: 2,
                 style: idx === 0 ? 1 : 2,
                 custom_id: `lyra_ticket_open:${opt.id || idx}`,
-                label: (cfg.panelMode === 'button' && options.length === 1 && cfg.buttonLabel)
+                label: (options.length === 1 && cfg.buttonLabel)
                     ? String(cfg.buttonLabel).slice(0, 80)
                     : String(opt.label || 'Abrir Ticket').slice(0, 80),
                 emoji: opt.emoji ? { name: String(opt.emoji).trim() } : undefined
@@ -400,21 +465,6 @@ app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
                 }))
             }]
         }];
-    }
-
-    const bridgeResult = await callBotBridge('/api/bridge/tickets/send-panel', {
-        guildId,
-        channelId,
-        ticketConfig: cfg
-    });
-
-    if (bridgeResult.ok) {
-        return res.json({ success: true, message: 'Painel de tickets enviado com sucesso no canal!' });
-    }
-
-    const lightToken = process.env.LIGHT_TOKEN?.trim();
-    if (!lightToken) {
-        return res.status(400).json({ error: bridgeResult.error || 'Bot offline ou ponte não configurada.' });
     }
 
     try {
@@ -442,10 +492,10 @@ app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
 });
 
 app.post('/api/guild/:guildId/embed', async (req, res) => {
-    const token = req.headers['authorization']?.replace('Bearer ', '');
-    if (!token || !sessions.has(token)) return res.status(401).json({ error: 'Não autenticado' });
+    const sess = getSessionFromReq(req);
+    if (!sess) return res.status(401).json({ error: 'Não autenticado' });
 
-    const lightToken = process.env.LIGHT_TOKEN?.trim();
+    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || '').trim();
     const { channelId, content, title, description, color, footer } = req.body;
     if (!channelId) return res.status(400).json({ error: 'Selecione um canal.' });
 
@@ -475,7 +525,7 @@ app.post('/api/guild/:guildId/embed', async (req, res) => {
 
 app.get('/api/bot/config/:guildId', (req, res) => {
     const db = loadDB();
-    res.json(db.guilds[req.params.guildId] || defaultGuildConfig());
+    res.json(normalizeGuildConfig(db.guilds[req.params.guildId] || {}));
 });
 
 const PORT = process.env.PORT || 10000;
