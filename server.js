@@ -11,6 +11,7 @@ app.use((req, res, next) => {
 });
 
 const DB_FILE = path.join(__dirname, 'database.json');
+const SESSIONS_FILE = path.join(__dirname, 'sessions.json');
 const INDEX_FILE = path.join(__dirname, 'index.html');
 
 app.use(express.static(__dirname, { index: false }));
@@ -26,7 +27,7 @@ function defaultGuildConfig() {
         autorole: { enabled: false, roleId: '' },
         tickets: {
             enabled: false,
-            panelMode: 'select', // 'button' | 'select'
+            panelMode: 'select',
             panelChannelId: '',
             categoryId: '',
             logChannelId: '',
@@ -34,10 +35,12 @@ function defaultGuildConfig() {
             viewRoleIds: [],
             panelTitle: 'Central de Atendimento',
             panelDescription: 'Escolha uma opção abaixo para abrir um atendimento privado com a nossa equipe.',
+            panelFooter: 'Lyra • Sistema de Tickets',
             panelColor: '#a855f7',
             buttonLabel: 'Abrir Ticket',
             controlTitle: 'Painel de Controle do Ticket',
             controlDescription: 'Use os botões abaixo para transcrever ou fechar este atendimento quando finalizar.',
+            controlFooter: 'Lyra • Atendimento Privado',
             options: [
                 {
                     id: 'denuncia',
@@ -127,13 +130,46 @@ function saveDB(data) {
     fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
 }
 
-const sessions = new Map();
+function loadSessions() {
+    try {
+        if (!fs.existsSync(SESSIONS_FILE)) {
+            fs.writeFileSync(SESSIONS_FILE, JSON.stringify({}, null, 2));
+            return new Map();
+        }
+        const raw = JSON.parse(fs.readFileSync(SESSIONS_FILE, 'utf8'));
+        return new Map(Object.entries(raw || {}));
+    } catch {
+        return new Map();
+    }
+}
+
+function persistSessions(map) {
+    try {
+        const obj = Object.fromEntries(map.entries());
+        fs.writeFileSync(SESSIONS_FILE, JSON.stringify(obj, null, 2));
+    } catch (err) {
+        console.error('Erro ao salvar sessões em disco:', err.message);
+    }
+}
+
+const sessions = loadSessions();
+
+function parseCookies(req) {
+    const header = req.headers?.cookie || '';
+    const out = {};
+    header.split(';').forEach(part => {
+        const [k, ...v] = part.trim().split('=');
+        if (k) out[k] = decodeURIComponent(v.join('='));
+    });
+    return out;
+}
 
 function getSessionFromReq(req) {
     const authHeader = req.headers['authorization'];
     const bearerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
     const queryToken = typeof req.query?.session === 'string' ? req.query.session.trim() : '';
-    const token = bearerToken || queryToken;
+    const cookieToken = parseCookies(req)['lyra_session'] || '';
+    const token = bearerToken || cookieToken || queryToken;
     if (!token || !sessions.has(token)) return null;
     return { token, ...sessions.get(token) };
 }
@@ -177,14 +213,7 @@ async function callBotBridge(endpoint, payload) {
 
 async function notifyBotBridge(guildId, data) {
     try {
-        const result = await callBotBridge('/api/bridge/sync', {
-            guildId,
-            module: 'dashboard',
-            data
-        });
-        if (!result.ok) {
-            console.error('Aviso na ponte com o bot:', result.error);
-        }
+        await callBotBridge('/api/bridge/sync', { guildId, module: 'dashboard', data });
     } catch (err) {
         console.error('Erro ao notificar bot bridge:', err.message);
     }
@@ -196,12 +225,7 @@ app.get('/', (req, res) => {
     res.setHeader('Expires', '0');
 
     if (fs.existsSync(INDEX_FILE)) {
-        return res.sendFile(INDEX_FILE, (err) => {
-            if (err && !res.headersSent) {
-                console.error('Erro ao enviar index.html:', err);
-                res.status(500).send('Erro ao carregar a página inicial.');
-            }
-        });
+        return res.sendFile(INDEX_FILE);
     }
     res.status(200).send('Lyra Website online.');
 });
@@ -239,9 +263,11 @@ app.get('/auth/discord/callback', async (req, res) => {
         const user = await userRes.json();
         const badge = ADMIN_BADGES[String(user.id)] || {};
 
-        const sessionToken = Math.random().toString(36).substring(2) + Date.now().toString(36);
+        const sessionToken = Math.random().toString(36).substring(2) + Date.now().toString(36) + Math.random().toString(36).substring(2);
         sessions.set(sessionToken, {
             accessToken: tokens.access_token,
+            refreshToken: tokens.refresh_token || '',
+            createdAt: Date.now(),
             user: {
                 id: user.id,
                 username: user.username,
@@ -252,7 +278,13 @@ app.get('/auth/discord/callback', async (req, res) => {
                 ...badge
             }
         });
+        persistSessions(sessions);
 
+        res.cookie('lyra_session', sessionToken, {
+            maxAge: 30 * 24 * 60 * 60 * 1000,
+            sameSite: 'lax',
+            path: '/'
+        });
         res.redirect(`/?session=${sessionToken}`);
     } catch (err) {
         console.error('Erro OAuth2:', err);
@@ -262,7 +294,11 @@ app.get('/auth/discord/callback', async (req, res) => {
 
 app.post('/auth/logout', (req, res) => {
     const sess = getSessionFromReq(req);
-    if (sess) sessions.delete(sess.token);
+    if (sess) {
+        sessions.delete(sess.token);
+        persistSessions(sessions);
+    }
+    res.clearCookie('lyra_session', { path: '/' });
     res.json({ ok: true });
 });
 
@@ -272,17 +308,7 @@ app.get('/api/me', (req, res) => {
     if (!sess) {
         return res.json({ authenticated: false, loggedIn: false, inviteUrl });
     }
-    res.json({ authenticated: true, loggedIn: true, user: sess.user, inviteUrl });
-});
-
-// Alias compatível com versões antigas do frontend
-app.get('/api/user', (req, res) => {
-    const sess = getSessionFromReq(req);
-    const inviteUrl = getInviteUrl();
-    if (!sess) {
-        return res.json({ authenticated: false, loggedIn: false, inviteUrl });
-    }
-    res.json({ authenticated: true, loggedIn: true, user: sess.user, inviteUrl });
+    res.json({ authenticated: true, loggedIn: true, sessionToken: sess.token, user: sess.user, inviteUrl });
 });
 
 app.get('/api/guilds', async (req, res) => {
@@ -322,7 +348,6 @@ app.get('/api/guilds', async (req, res) => {
                     ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png`
                     : 'https://cdn.discordapp.com/embed/avatars/0.png',
                 botPresent: botGuildIds.has(g.id),
-                botInGuild: botGuildIds.has(g.id),
                 inviteUrl
             }));
 
@@ -398,16 +423,7 @@ app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
     const db = loadDB();
     const currentGuild = normalizeGuildConfig(db.guilds[guildId] || {});
     if (ticketConfig) {
-        currentGuild.tickets = {
-            ...currentGuild.tickets,
-            ...ticketConfig,
-            viewRoleIds: Array.isArray(ticketConfig.viewRoleIds)
-                ? ticketConfig.viewRoleIds
-                : currentGuild.tickets.viewRoleIds,
-            options: Array.isArray(ticketConfig.options) && ticketConfig.options.length > 0
-                ? ticketConfig.options
-                : currentGuild.tickets.options
-        };
+        currentGuild.tickets = normalizeGuildConfig({ tickets: ticketConfig }).tickets;
         db.guilds[guildId] = currentGuild;
         saveDB(db);
         await notifyBotBridge(guildId, currentGuild);
@@ -476,7 +492,7 @@ app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
                     title: cfg.panelTitle || 'Central de Atendimento',
                     description: cfg.panelDescription || 'Escolha uma opção abaixo para abrir um ticket.',
                     color: Number.isNaN(colorInt) ? 0xa855f7 : colorInt,
-                    footer: { text: 'Lyra • Sistema de Tickets' }
+                    footer: { text: cfg.panelFooter || 'Lyra • Sistema de Tickets' }
                 }],
                 components
             })
