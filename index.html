@@ -401,7 +401,7 @@
             font-size: 0.9rem;
         }
 
-        .config-layout { display: grid; grid-template-columns: 230px 1fr; gap: 24px; margin-top: 20px; }
+        .config-layout { display: grid; grid-template-columns: 240px 1fr; gap: 24px; margin-top: 20px; }
         @media(max-width: 850px) { .config-layout { grid-template-columns: 1fr; } }
 
         .config-menu {
@@ -441,6 +441,19 @@
             padding: 26px;
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
+
+        .info-callout {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            font-size: 0.88rem;
+            line-height: 1.55;
+            color: #e2e8f0;
+        }
+
+        .info-callout strong { color: var(--accent-cyan); }
 
         .step-card {
             background: rgba(8, 12, 23, 0.72);
@@ -527,7 +540,7 @@
             background: rgba(0, 242, 254, 0.06);
             border: 1px solid rgba(0, 242, 254, 0.2);
             border-radius: 12px;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
             gap: 12px;
         }
 
@@ -598,6 +611,14 @@
         .embed-preview-title { font-weight: 700; margin-bottom: 6px; }
         .embed-preview-desc { color: var(--text-sub); font-size: 0.9rem; white-space: pre-line; }
         .embed-preview-footer { margin-top: 10px; font-size: 0.78rem; color: #94a3b8; }
+        .embed-preview-media {
+            margin-top: 12px;
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 10px;
+            object-fit: cover;
+            display: none;
+        }
 
         #toastContainer { position: fixed; bottom: 24px; right: 24px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
         .toast {
@@ -622,7 +643,7 @@
             <div class="semi-login-card">
                 <img src="logo.png" alt="Lyra" class="opening-logo" onerror="this.style.display='none'">
                 <div class="opening-title">LYRA</div>
-                <p class="opening-sub">Conecte sua conta do Discord para gerenciar seus servidores, tickets, logs e automações.</p>
+                <p class="opening-sub">Conecte sua conta do Discord para gerenciar seus servidores, tickets, buraco negro, boas-vindas, invites, automod e logs.</p>
 
                 <div id="curtainLoggedOut" class="semi-actions">
                     <a href="/auth/discord" class="btn-discord-hero">
@@ -685,7 +706,7 @@
         <section class="hero">
             <div class="hero-badge"><i class="fa-solid fa-sparkles"></i> UNIVERSO LYRA • PAINEL WEB</div>
             <h1>Bem-vindo(a) ao universo da <span>Lyra</span></h1>
-            <p>Configure Auto Role, Tickets personalizados, Logs detalhadas, Embeds e Leveling direto pelo painel web com sessão salva.</p>
+            <p>Configure Buraco Negro, AutoMod, Boas-vindas com imagem ou GIF, Invites, Tickets, Auto Role e Logs direto pelo painel web.</p>
             <div class="hero-buttons">
                 <a href="#" id="heroInviteBtn" target="_blank" class="btn-invite" style="padding: 14px 28px; font-size: 1rem;">
                     <i class="fa-brands fa-discord"></i> Adicionar Lyra ao Servidor
@@ -700,24 +721,24 @@
             <h2 class="section-title">Tudo o que o seu servidor precisa em um só lugar</h2>
             <div class="features-grid">
                 <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-user-tag"></i></div>
-                    <h3>Auto Role Inteligente</h3>
-                    <p>Entregue cargos automaticamente assim que novos membros entrarem na sua comunidade.</p>
+                    <div class="feature-icon"><i class="fa-solid fa-circle-dot"></i></div>
+                    <h3>Buraco Negro</h3>
+                    <p>Canal-armadilha contra bots de spam com punição escolhida no site (softban, ban ou kick).</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h3>AutoMod</h3>
+                    <p>Filtros de convites, links, spam, palavras bloqueadas, menções e CAPS com logs.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-door-open"></i></div>
+                    <h3>Boas-vindas & Invites</h3>
+                    <p>Mensagem personalizada com imagem ou GIF e rastreamento de quem convidou quem.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon"><i class="fa-solid fa-ticket"></i></div>
-                    <h3>Sistema de Tickets</h3>
-                    <p>Painel fácil de configurar com botões ou menu, cargos clicáveis, rodapé e transcrições.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-clipboard-list"></i></div>
-                    <h3>Logs Completas</h3>
-                    <p>Registre mensagens, membros, voz, presença, cargos, canais, convites, banimentos e comandos.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-ranking-star"></i></div>
-                    <h3>Level & XP</h3>
-                    <p>Engaje os membros com ganho de experiência e avisos personalizados de nível.</p>
+                    <h3>Tickets & Logs</h3>
+                    <p>Painéis de atendimento, transcrições e registro de eventos do servidor.</p>
                 </div>
             </div>
         </section>
@@ -748,7 +769,11 @@
 
         <div class="config-layout">
             <div class="config-menu">
-                <button class="config-tab-btn active" onclick="switchModule('autorole', this)"><i class="fa-solid fa-user-tag"></i> Auto Role</button>
+                <button class="config-tab-btn active" onclick="switchModule('blackhole', this)"><i class="fa-solid fa-circle-dot"></i> Buraco Negro</button>
+                <button class="config-tab-btn" onclick="switchModule('automod', this)"><i class="fa-solid fa-shield-halved"></i> AutoMod</button>
+                <button class="config-tab-btn" onclick="switchModule('welcome', this)"><i class="fa-solid fa-door-open"></i> Boas-vindas</button>
+                <button class="config-tab-btn" onclick="switchModule('invites', this)"><i class="fa-solid fa-envelope-open-text"></i> Invites</button>
+                <button class="config-tab-btn" onclick="switchModule('autorole', this)"><i class="fa-solid fa-user-tag"></i> Auto Role</button>
                 <button class="config-tab-btn" onclick="switchModule('tickets', this)"><i class="fa-solid fa-ticket"></i> Tickets</button>
                 <button class="config-tab-btn" onclick="switchModule('logs', this)"><i class="fa-solid fa-clipboard-list"></i> Logs</button>
                 <button class="config-tab-btn" onclick="switchModule('leveling', this)"><i class="fa-solid fa-ranking-star"></i> Level & XP</button>
@@ -756,7 +781,213 @@
             </div>
 
             <div class="config-panel">
-                <div id="mod-autorole" class="module-box">
+                <!-- BURACO NEGRO -->
+                <div id="mod-blackhole" class="module-box">
+                    <h3 style="margin-bottom: 12px; color: var(--accent-cyan);">🕳️ Buraco Negro</h3>
+
+                    <div class="info-callout">
+                        <strong>O que faz:</strong> cria um canal-armadilha onde ninguém comum deveria escrever. Qualquer mensagem enviada ali aciona automaticamente a punição escolhida para conter bots de spam ou contas comprometidas.<br>
+                        <strong>Como funciona:</strong> a Lyra apaga a mensagem suspeita, ignora bots e cargos isentos (para ninguém da equipe se punir por acidente) e envia o registro no canal de logs escolhido.
+                    </div>
+
+                    <div class="toggle-row">
+                        <span>Ativar sistema do Buraco Negro</span>
+                        <input type="checkbox" id="bhEnabled" style="width: 20px; height: 20px;">
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Canal Armadilha (Buraco Negro)</label>
+                            <select id="bhChannelSelect"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Punição aplicada ao enviar mensagem</label>
+                            <select id="bhPunishmentSelect">
+                                <option value="softban">Softban (bane e desbane limpando mensagens recentes)</option>
+                                <option value="ban">Banimento permanente</option>
+                                <option value="kick">Expulsão (Kick)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Canal de Logs do Buraco Negro</label>
+                        <select id="bhLogChannelSelect"></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Cargos isentos (não sofrem punição no canal)</label>
+                        <div id="bhExemptRolesChips" class="role-chips-wrap"></div>
+                    </div>
+
+                    <div class="action-row">
+                        <button class="btn-save" onclick="saveGuildConfig()"><i class="fa-solid fa-floppy-disk"></i> Salvar Configurações</button>
+                    </div>
+                </div>
+
+                <!-- AUTOMOD -->
+                <div id="mod-automod" class="module-box" style="display: none;">
+                    <h3 style="margin-bottom: 12px; color: var(--accent-cyan);">🛡️ AutoMod</h3>
+
+                    <div class="info-callout">
+                        <strong>Como funciona:</strong> aplica filtros em tempo real nas mensagens do servidor (anti-convite, anti-link com whitelist, anti-spam com timeout, palavras bloqueadas, excesso de menções e CAPS) e pode sincronizar palavras bloqueadas com o AutoMod nativo do Discord.
+                    </div>
+
+                    <div class="toggle-row">
+                        <span>Ativar AutoMod da Lyra</span>
+                        <input type="checkbox" id="amEnabled" style="width: 20px; height: 20px;">
+                    </div>
+
+                    <div class="toggle-row">
+                        <span>Sincronizar palavras bloqueadas com o AutoMod nativo do Discord</span>
+                        <input type="checkbox" id="amSyncDiscord" style="width: 20px; height: 20px;">
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Canal de Logs do AutoMod</label>
+                            <select id="amLogChannelSelect"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Limite máximo de menções por mensagem</label>
+                            <input type="number" id="amMaxMentions" min="1" max="30" value="5">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="toggle-row" style="margin-bottom: 0;">
+                            <span>Bloquear convites do Discord (discord.gg)</span>
+                            <input type="checkbox" id="amAntiInvite" style="width: 20px; height: 20px;">
+                        </div>
+                        <div class="toggle-row" style="margin-bottom: 0;">
+                            <span>Bloquear links externos (exceto permitidos)</span>
+                            <input type="checkbox" id="amAntiLink" style="width: 20px; height: 20px;">
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 14px;">
+                        <label>Domínios permitidos na whitelist (separados por vírgula)</label>
+                        <input type="text" id="amAllowedDomains" placeholder="discord.com, youtube.com, youtu.be, twitch.tv">
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="toggle-row" style="margin-bottom: 0;">
+                            <span>Ativar Anti-Spam / Flood</span>
+                            <input type="checkbox" id="amAntiSpam" style="width: 20px; height: 20px;">
+                        </div>
+                        <div class="toggle-row" style="margin-bottom: 0;">
+                            <span>Bloquear excesso de CAPS LOCK</span>
+                            <input type="checkbox" id="amAntiCaps" style="width: 20px; height: 20px;">
+                        </div>
+                    </div>
+
+                    <div class="grid-2" style="margin-top: 14px;">
+                        <div class="form-group">
+                            <label>Mensagens para disparar anti-spam</label>
+                            <input type="number" id="amSpamMax" min="2" max="20" value="5">
+                        </div>
+                        <div class="form-group">
+                            <label>Janela de tempo (segundos) / Timeout (segundos)</label>
+                            <div class="grid-2" style="gap: 8px;">
+                                <input type="number" id="amSpamWindow" min="2" max="60" value="6" title="Janela em segundos">
+                                <input type="number" id="amSpamTimeout" min="10" max="86400" value="300" title="Timeout em segundos">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Palavras bloqueadas (separadas por vírgula)</label>
+                        <textarea id="amBlockedWords" rows="2" placeholder="palavra1, palavra2, link suspeito"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Cargos ignorados pelo AutoMod</label>
+                        <div id="amExemptRolesChips" class="role-chips-wrap"></div>
+                    </div>
+
+                    <div class="action-row">
+                        <button class="btn-save" onclick="saveGuildConfig()"><i class="fa-solid fa-floppy-disk"></i> Salvar Configurações</button>
+                    </div>
+                </div>
+
+                <!-- BOAS-VINDAS -->
+                <div id="mod-welcome" class="module-box" style="display: none;">
+                    <h3 style="margin-bottom: 14px; color: var(--accent-cyan);">✨ Boas-vindas com Imagem ou GIF</h3>
+
+                    <div class="toggle-row">
+                        <span>Ativar mensagem de boas-vindas ao entrar</span>
+                        <input type="checkbox" id="wlEnabled" style="width: 20px; height: 20px;">
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Canal de Boas-vindas</label>
+                            <select id="wlChannelSelect"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Cor do Embed</label>
+                            <input type="color" id="wlColor" value="#a855f7" oninput="updateWelcomePreview()">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>URL de Imagem ou GIF (opcional — link direto https://...)</label>
+                        <input type="text" id="wlImageUrl" placeholder="https://media.giphy.com/... ou link de imagem/GIF" oninput="updateWelcomePreview()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Título da Boas-vindas</label>
+                        <input type="text" id="wlTitle" placeholder="✨ Bem-vindo(a) ao {server}!" oninput="updateWelcomePreview()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mensagem (variáveis: {user}, {username}, {server}, {memberCount}, {inviter}, {invites})</label>
+                        <textarea id="wlMessage" rows="3" placeholder="Olá {user}! Você é o membro **#{memberCount}**." oninput="updateWelcomePreview()"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Rodapé</label>
+                        <input type="text" id="wlFooter" placeholder="Lyra • Boas-vindas" oninput="updateWelcomePreview()">
+                    </div>
+
+                    <div class="embed-preview-box" id="wlPreviewBox">
+                        <div style="font-size: 0.72rem; color: var(--accent-cyan); margin-bottom: 6px; text-transform: uppercase;">Prévia de Boas-vindas</div>
+                        <div class="embed-preview-title" id="wlPrevTitle">✨ Bem-vindo(a)!</div>
+                        <div class="embed-preview-desc" id="wlPrevDesc">Olá @membro!</div>
+                        <img id="wlPrevImg" class="embed-preview-media" alt="Prévia da mídia" onerror="this.style.display='none'">
+                        <div class="embed-preview-footer" id="wlPrevFooter">Lyra • Boas-vindas</div>
+                    </div>
+
+                    <div class="action-row">
+                        <button class="btn-save" onclick="saveGuildConfig()"><i class="fa-solid fa-floppy-disk"></i> Salvar Configurações</button>
+                    </div>
+                </div>
+
+                <!-- INVITES -->
+                <div id="mod-invites" class="module-box" style="display: none;">
+                    <h3 style="margin-bottom: 14px; color: var(--accent-cyan);">📨 Rastreamento de Invites</h3>
+
+                    <div class="info-callout">
+                        <strong>Como funciona:</strong> a Lyra acompanha os convites do servidor para identificar quem convidou cada novo membro e quantos convites a pessoa acumula. Entradas por OAuth, descoberta ou convite sem código rastreável são sinalizadas automaticamente.
+                    </div>
+
+                    <div class="toggle-row">
+                        <span>Ativar rastreamento de convites</span>
+                        <input type="checkbox" id="invEnabled" style="width: 20px; height: 20px;">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Canal de registro de Invites</label>
+                        <select id="invLogChannelSelect"></select>
+                    </div>
+
+                    <div class="action-row">
+                        <button class="btn-save" onclick="saveGuildConfig()"><i class="fa-solid fa-floppy-disk"></i> Salvar Configurações</button>
+                    </div>
+                </div>
+
+                <!-- AUTO ROLE -->
+                <div id="mod-autorole" class="module-box" style="display: none;">
                     <h3 style="margin-bottom: 16px; color: var(--accent-cyan);">Configuração de Auto Role</h3>
                     <div class="toggle-row">
                         <span>Ativar cargo automático ao entrar no servidor</span>
@@ -771,6 +1002,7 @@
                     </div>
                 </div>
 
+                <!-- TICKETS -->
                 <div id="mod-tickets" class="module-box" style="display: none;">
                     <h3 style="margin-bottom: 14px; color: var(--accent-cyan);">Sistema de Tickets</h3>
 
@@ -900,6 +1132,7 @@
                     </div>
                 </div>
 
+                <!-- LOGS -->
                 <div id="mod-logs" class="module-box" style="display: none;">
                     <h3 style="margin-bottom: 16px; color: var(--accent-cyan);">Canais de Logs do Servidor</h3>
                     <div class="toggle-row">
@@ -912,6 +1145,7 @@
                     </div>
                 </div>
 
+                <!-- LEVELING -->
                 <div id="mod-leveling" class="module-box" style="display: none;">
                     <h3 style="margin-bottom: 16px; color: var(--accent-cyan);">Sistema de Level & XP</h3>
                     <div class="toggle-row">
@@ -937,6 +1171,7 @@
                     </div>
                 </div>
 
+                <!-- EMBEDS -->
                 <div id="mod-embeds" class="module-box" style="display: none;">
                     <h3 style="margin-bottom: 16px; color: var(--accent-cyan);">Criador & Disparador de Embeds</h3>
                     <div class="form-group">
@@ -1077,10 +1312,13 @@
 
         let currentUser = null;
         let currentGuildId = null;
+        let currentGuildName = 'Servidor';
         let guildTextChannels = [];
         let guildCategories = [];
         let guildRoles = [];
         let selectedViewRoleIds = new Set();
+        let selectedBhExemptRoleIds = new Set();
+        let selectedAmExemptRoleIds = new Set();
         let currentTicketOptions = [];
 
         function hideAllViews() {
@@ -1116,6 +1354,35 @@
             document.getElementById('tkPreviewBox').style.borderLeftColor = document.getElementById('tkPanelColor').value || '#a855f7';
         }
 
+        function updateWelcomePreview() {
+            const rawTitle = document.getElementById('wlTitle').value.trim() || '✨ Bem-vindo(a) ao {server}!';
+            const rawDesc = document.getElementById('wlMessage').value.trim() || 'Olá {user}! Você é o membro **#{memberCount}**.';
+            const rawFooter = document.getElementById('wlFooter').value.trim() || 'Lyra • Boas-vindas';
+            const imgUrl = document.getElementById('wlImageUrl').value.trim();
+
+            const replaceVars = (txt) => txt
+                .replace(/\{user\}/g, '@Membro')
+                .replace(/\{username\}/g, 'Membro')
+                .replace(/\{server\}/g, currentGuildName)
+                .replace(/\{memberCount\}/g, '42')
+                .replace(/\{inviter\}/g, '@Convidante')
+                .replace(/\{invites\}/g, '5');
+
+            document.getElementById('wlPrevTitle').textContent = replaceVars(rawTitle);
+            document.getElementById('wlPrevDesc').textContent = replaceVars(rawDesc);
+            document.getElementById('wlPrevFooter').textContent = replaceVars(rawFooter);
+            document.getElementById('wlPreviewBox').style.borderLeftColor = document.getElementById('wlColor').value || '#a855f7';
+
+            const imgEl = document.getElementById('wlPrevImg');
+            if (/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(imgUrl)) {
+                imgEl.src = imgUrl;
+                imgEl.style.display = 'block';
+            } else {
+                imgEl.removeAttribute('src');
+                imgEl.style.display = 'none';
+            }
+        }
+
         function updateEmbedPreview() {
             document.getElementById('prevTitle').textContent = document.getElementById('embTitle').value.trim() || 'Título do anúncio';
             document.getElementById('prevDesc').textContent = document.getElementById('embDesc').value.trim() || 'Escreva aqui o conteúdo...';
@@ -1135,21 +1402,21 @@
             }
         }
 
-        function renderRoleChips() {
-            const wrap = document.getElementById('tkViewRolesChips');
+        function renderChipGroup(containerId, targetSet) {
+            const wrap = document.getElementById(containerId);
             wrap.innerHTML = '';
             if (!guildRoles.length) {
-                wrap.innerHTML = '<span style="color: var(--text-sub); font-size: 0.85rem;">Nenhum cargo extra encontrado.</span>';
+                wrap.innerHTML = '<span style="color: var(--text-sub); font-size: 0.85rem;">Nenhum cargo encontrado.</span>';
                 return;
             }
             for (const r of guildRoles) {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `role-chip-toggle ${selectedViewRoleIds.has(r.id) ? 'selected' : ''}`;
+                btn.className = `role-chip-toggle ${targetSet.has(r.id) ? 'selected' : ''}`;
                 btn.textContent = `@${r.name}`;
                 btn.onclick = () => {
-                    if (selectedViewRoleIds.has(r.id)) selectedViewRoleIds.delete(r.id);
-                    else selectedViewRoleIds.add(r.id);
+                    if (targetSet.has(r.id)) targetSet.delete(r.id);
+                    else targetSet.add(r.id);
                     btn.classList.toggle('selected');
                 };
                 wrap.appendChild(btn);
@@ -1285,12 +1552,62 @@
         }
 
         function collectFullGuildConfig() {
+            const allowedDomains = document.getElementById('amAllowedDomains').value
+                .split(',')
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            const blockedWords = document.getElementById('amBlockedWords').value
+                .split(',')
+                .map(s => s.trim())
+                .filter(Boolean);
+
             return {
                 autorole: {
                     enabled: document.getElementById('arEnabled').checked,
                     roleId: document.getElementById('arRoleSelect').value || ''
                 },
                 tickets: collectTicketConfig(),
+                blackHole: {
+                    enabled: document.getElementById('bhEnabled').checked,
+                    channelId: document.getElementById('bhChannelSelect').value || '',
+                    logChannelId: document.getElementById('bhLogChannelSelect').value || '',
+                    punishment: document.getElementById('bhPunishmentSelect').value || 'softban',
+                    exemptRoleIds: Array.from(selectedBhExemptRoleIds)
+                },
+                welcome: {
+                    enabled: document.getElementById('wlEnabled').checked,
+                    channelId: document.getElementById('wlChannelSelect').value || '',
+                    title: document.getElementById('wlTitle').value.trim() || '✨ Bem-vindo(a) ao {server}!',
+                    message: document.getElementById('wlMessage').value.trim() || 'Olá {user}! Você é o membro **#{memberCount}**.',
+                    imageUrl: document.getElementById('wlImageUrl').value.trim(),
+                    color: document.getElementById('wlColor').value || '#a855f7',
+                    footer: document.getElementById('wlFooter').value.trim() || 'Lyra • Boas-vindas'
+                },
+                invites: {
+                    enabled: document.getElementById('invEnabled').checked,
+                    logChannelId: document.getElementById('invLogChannelSelect').value || '',
+                    announceInChannel: true
+                },
+                automod: {
+                    enabled: document.getElementById('amEnabled').checked,
+                    syncDiscordRules: document.getElementById('amSyncDiscord').checked,
+                    logChannelId: document.getElementById('amLogChannelSelect').value || '',
+                    antiInvite: document.getElementById('amAntiInvite').checked,
+                    antiLink: document.getElementById('amAntiLink').checked,
+                    allowedDomains,
+                    antiSpam: document.getElementById('amAntiSpam').checked,
+                    spamMaxMessages: Number(document.getElementById('amSpamMax').value) || 5,
+                    spamWindowSeconds: Number(document.getElementById('amSpamWindow').value) || 6,
+                    spamTimeoutSeconds: Number(document.getElementById('amSpamTimeout').value) || 300,
+                    blockedWords,
+                    maxMentions: Number(document.getElementById('amMaxMentions').value) || 5,
+                    antiCaps: document.getElementById('amAntiCaps').checked,
+                    capsMinLength: 10,
+                    capsRatioPercent: 75,
+                    exemptRoleIds: Array.from(selectedAmExemptRoleIds),
+                    exemptChannelIds: []
+                },
                 logs: {
                     enabled: document.getElementById('lgEnabled').checked,
                     channels: collectLogsChannels()
@@ -1384,9 +1701,10 @@
 
         async function openGuildConfig(guildId, guildName, iconUrl) {
             currentGuildId = guildId;
+            currentGuildName = guildName || 'Servidor';
             hideAllViews();
             document.getElementById('guildConfigView').style.display = 'block';
-            document.getElementById('activeGuildName').textContent = guildName;
+            document.getElementById('activeGuildName').textContent = currentGuildName;
             document.getElementById('activeGuildIcon').src = iconUrl || 'logo.png';
 
             try {
@@ -1402,6 +1720,11 @@
                 const catItems = guildCategories.map(c => ({ id: c.id, label: c.name }));
                 const roleItems = guildRoles.map(r => ({ id: r.id, label: `@${r.name}` }));
 
+                populateSelect('bhChannelSelect', textItems, 'Escolha o canal armadilha...');
+                populateSelect('bhLogChannelSelect', textItems, 'Escolha o canal de logs...');
+                populateSelect('amLogChannelSelect', textItems, 'Escolha o canal de logs...');
+                populateSelect('wlChannelSelect', textItems, 'Escolha o canal de boas-vindas...');
+                populateSelect('invLogChannelSelect', textItems, 'Escolha o canal de invites...');
                 populateSelect('arRoleSelect', roleItems, 'Escolha um cargo...');
                 populateSelect('tkPanelChannelSelect', textItems, 'Escolha o canal do painel...');
                 populateSelect('tkCategorySelect', catItems.length ? catItems : textItems, 'Escolha uma categoria...');
@@ -1412,9 +1735,54 @@
 
                 const cfg = data.config || {};
 
+                // Buraco Negro
+                const bh = cfg.blackHole || {};
+                document.getElementById('bhEnabled').checked = !!bh.enabled;
+                document.getElementById('bhChannelSelect').value = bh.channelId || '';
+                document.getElementById('bhLogChannelSelect').value = bh.logChannelId || '';
+                document.getElementById('bhPunishmentSelect').value = bh.punishment || 'softban';
+                selectedBhExemptRoleIds = new Set(Array.isArray(bh.exemptRoleIds) ? bh.exemptRoleIds : []);
+                renderChipGroup('bhExemptRolesChips', selectedBhExemptRoleIds);
+
+                // AutoMod
+                const am = cfg.automod || {};
+                document.getElementById('amEnabled').checked = !!am.enabled;
+                document.getElementById('amSyncDiscord').checked = am.syncDiscordRules !== false;
+                document.getElementById('amLogChannelSelect').value = am.logChannelId || '';
+                document.getElementById('amMaxMentions').value = am.maxMentions ?? 5;
+                document.getElementById('amAntiInvite').checked = am.antiInvite !== false;
+                document.getElementById('amAntiLink').checked = !!am.antiLink;
+                document.getElementById('amAllowedDomains').value = Array.isArray(am.allowedDomains) ? am.allowedDomains.join(', ') : '';
+                document.getElementById('amAntiSpam').checked = am.antiSpam !== false;
+                document.getElementById('amAntiCaps').checked = !!am.antiCaps;
+                document.getElementById('amSpamMax').value = am.spamMaxMessages ?? 5;
+                document.getElementById('amSpamWindow').value = am.spamWindowSeconds ?? 6;
+                document.getElementById('amSpamTimeout').value = am.spamTimeoutSeconds ?? 300;
+                document.getElementById('amBlockedWords').value = Array.isArray(am.blockedWords) ? am.blockedWords.join(', ') : '';
+                selectedAmExemptRoleIds = new Set(Array.isArray(am.exemptRoleIds) ? am.exemptRoleIds : []);
+                renderChipGroup('amExemptRolesChips', selectedAmExemptRoleIds);
+
+                // Boas-vindas
+                const wl = cfg.welcome || {};
+                document.getElementById('wlEnabled').checked = !!wl.enabled;
+                document.getElementById('wlChannelSelect').value = wl.channelId || '';
+                document.getElementById('wlTitle').value = wl.title || '✨ Bem-vindo(a) ao {server}!';
+                document.getElementById('wlMessage').value = wl.message || 'Olá {user}! Você é o membro **#{memberCount}**.';
+                document.getElementById('wlImageUrl').value = wl.imageUrl || '';
+                document.getElementById('wlColor').value = wl.color || '#a855f7';
+                document.getElementById('wlFooter').value = wl.footer || 'Lyra • Boas-vindas';
+                updateWelcomePreview();
+
+                // Invites
+                const inv = cfg.invites || {};
+                document.getElementById('invEnabled').checked = !!inv.enabled;
+                document.getElementById('invLogChannelSelect').value = inv.logChannelId || '';
+
+                // Auto Role
                 document.getElementById('arEnabled').checked = !!cfg.autorole?.enabled;
                 document.getElementById('arRoleSelect').value = cfg.autorole?.roleId || '';
 
+                // Tickets
                 const tk = cfg.tickets || {};
                 document.getElementById('tkEnabled').checked = !!tk.enabled;
                 document.getElementById('tkPanelMode').value = tk.panelMode || 'select';
@@ -1432,7 +1800,7 @@
                 document.getElementById('tkControlDescription').value = tk.controlDescription || 'Use os botões abaixo para transcrever ou fechar este atendimento quando finalizar.';
 
                 selectedViewRoleIds = new Set(Array.isArray(tk.viewRoleIds) ? tk.viewRoleIds : []);
-                renderRoleChips();
+                renderChipGroup('tkViewRolesChips', selectedViewRoleIds);
 
                 currentTicketOptions = Array.isArray(tk.options) && tk.options.length > 0
                     ? tk.options.map((o, i) => ({
@@ -1446,9 +1814,11 @@
                 renderTicketOptions();
                 updateTicketPreview();
 
+                // Logs
                 document.getElementById('lgEnabled').checked = !!cfg.logs?.enabled;
                 renderLogsFields(cfg.logs?.channels || {});
 
+                // Leveling
                 document.getElementById('lvEnabled').checked = !!cfg.leveling?.enabled;
                 document.getElementById('lvChannelSelect').value = cfg.leveling?.channelId || '';
                 document.getElementById('lvXpPerMessage').value = cfg.leveling?.xpPerMessage ?? 15;
