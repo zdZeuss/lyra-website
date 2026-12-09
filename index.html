@@ -42,39 +42,39 @@
         .light-blob {
             position: absolute;
             border-radius: 50%;
-            filter: blur(88px);
-            opacity: 0.62;
+            filter: blur(76px);
+            opacity: 0.72;
             will-change: transform;
         }
 
         .blob-purple {
-            width: 390px;
-            height: 390px;
-            top: -70px;
-            left: 8%;
-            background: radial-gradient(circle, rgba(168, 85, 247, 0.95), rgba(126, 34, 206, 0.35) 68%, transparent);
-            animation: orbitPurpleBlob 13s ease-in-out infinite alternate;
+            width: 410px;
+            height: 410px;
+            top: 8%;
+            left: 10%;
+            background: radial-gradient(circle, rgba(168, 85, 247, 1), rgba(126, 34, 206, 0.42) 68%, transparent);
+            animation: orbitPurpleBlob 12s ease-in-out infinite alternate;
         }
 
         .blob-cyan-blue {
-            width: 430px;
-            height: 430px;
-            bottom: -90px;
-            right: 8%;
-            background: radial-gradient(circle, rgba(0, 242, 254, 0.88), rgba(37, 99, 235, 0.45) 68%, transparent);
-            animation: orbitBlueBlob 15s ease-in-out infinite alternate;
+            width: 440px;
+            height: 440px;
+            bottom: 8%;
+            right: 10%;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.95), rgba(37, 99, 235, 0.5) 68%, transparent);
+            animation: orbitBlueBlob 14s ease-in-out infinite alternate;
         }
 
         @keyframes orbitPurpleBlob {
             0% { transform: translate(0vw, 0vh) scale(1) rotate(0deg); }
-            50% { transform: translate(42vw, 28vh) scale(1.22) rotate(120deg); }
-            100% { transform: translate(22vw, 54vh) scale(0.92) rotate(240deg); }
+            50% { transform: translate(38vw, 26vh) scale(1.2) rotate(120deg); }
+            100% { transform: translate(18vw, 48vh) scale(0.95) rotate(240deg); }
         }
 
         @keyframes orbitBlueBlob {
             0% { transform: translate(0vw, 0vh) scale(1) rotate(0deg); }
-            50% { transform: translate(-40vw, -28vh) scale(1.24) rotate(-120deg); }
-            100% { transform: translate(-18vw, -50vh) scale(0.9) rotate(-240deg); }
+            50% { transform: translate(-38vw, -26vh) scale(1.22) rotate(-120deg); }
+            100% { transform: translate(-16vw, -46vh) scale(0.92) rotate(-240deg); }
         }
 
         #openingCurtain {
@@ -95,8 +95,8 @@
         .curtain-half {
             width: 50%;
             height: 100%;
-            background: radial-gradient(circle at center, rgba(168, 85, 247, 0.24), rgba(6, 8, 15, 0.96) 72%);
-            backdrop-filter: blur(18px);
+            background: radial-gradient(circle at center, rgba(168, 85, 247, 0.2), rgba(6, 8, 15, 0.94) 74%);
+            backdrop-filter: blur(16px);
             transition: transform 0.95s cubic-bezier(0.77, 0, 0.175, 1) 0.28s;
         }
 
@@ -154,7 +154,7 @@
 
         .semi-login-card {
             position: relative;
-            background: rgba(12, 17, 30, 0.86);
+            background: rgba(12, 17, 30, 0.88);
             border: 1px solid rgba(0, 242, 254, 0.32);
             border-radius: 26px;
             padding: 36px 32px;
@@ -171,20 +171,17 @@
             50% { transform: translateY(-6px); box-shadow: 0 28px 68px rgba(0, 0, 0, 0.72), 0 0 48px rgba(0, 242, 254, 0.28); }
         }
 
+        /* LOGO NO MEIO SEM ANIMAÇÃO (PARADA) */
         .opening-logo {
             width: 84px;
             height: 84px;
             border-radius: 22px;
             object-fit: cover;
             border: 2px solid var(--accent-cyan);
-            box-shadow: 0 0 30px rgba(0, 242, 254, 0.45);
+            box-shadow: 0 0 24px rgba(0, 242, 254, 0.35);
             margin-bottom: 14px;
-            animation: logoSpinPulse 3.6s ease-in-out infinite;
-        }
-
-        @keyframes logoSpinPulse {
-            0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
-            50% { transform: translateY(-4px) scale(1.05) rotate(3deg); }
+            animation: none !important;
+            transform: none !important;
         }
 
         .opening-title {
@@ -707,7 +704,7 @@
             <a href="equipe.html" class="nav-link"><i class="fa-solid fa-users"></i> Equipe</a>
             <a id="navInviteBtn" href="#" target="_blank" class="btn-invite"><i class="fa-solid fa-plus"></i> Adicionar Bot</a>
             <div id="authArea">
-                <a href="/auth/discord" class="btn-discord-login"><i class="fa-brands fa-discord"></i> Login</a>
+                <a href="/auth/discord" class="btn-discord-login"><i class="fa-brands fa-discord"></i> Entrar com Discord</a>
             </div>
         </div>
     </nav>
@@ -960,6 +957,8 @@
             const gateDiscordBtn = document.getElementById('gateDiscordBtn');
             const gateEnterBtn = document.getElementById('gateEnterBtn');
 
+            if (gateDiscordBtn) gateDiscordBtn.style.display = 'flex';
+
             if (currentUser) {
                 const displayName = currentUser.globalName || currentUser.username || 'Usuário';
                 const badgeHtml = currentUser.roleLabel
@@ -971,6 +970,7 @@
                         <img src="${currentUser.avatar}" alt="Avatar">
                         <span style="font-weight:700; font-size:0.88rem;">${displayName}</span>
                         ${badgeHtml}
+                        <a href="/auth/discord" class="nav-link" title="Trocar conta Discord"><i class="fa-brands fa-discord"></i></a>
                         <button type="button" class="nav-link" onclick="logoutUser()" title="Sair"><i class="fa-solid fa-right-from-bracket"></i></button>
                     </div>
                 `;
@@ -978,15 +978,19 @@
                 if (gateBox) gateBox.style.display = 'flex';
                 if (document.getElementById('gateAvatar')) document.getElementById('gateAvatar').src = currentUser.avatar;
                 if (document.getElementById('gateUserName')) document.getElementById('gateUserName').textContent = displayName;
-                if (gateDiscordBtn) gateDiscordBtn.style.display = 'none';
+                if (gateDiscordBtn) {
+                    gateDiscordBtn.innerHTML = '<i class="fa-brands fa-discord"></i> Reconectar / Trocar Discord';
+                }
                 if (gateEnterBtn) {
                     gateEnterBtn.textContent = 'Entrar no Painel';
                     gateEnterBtn.classList.add('primary-logged');
                 }
             } else {
-                authArea.innerHTML = `<a href="/auth/discord" class="btn-discord-login"><i class="fa-brands fa-discord"></i> Login</a>`;
+                authArea.innerHTML = `<a href="/auth/discord" class="btn-discord-login"><i class="fa-brands fa-discord"></i> Entrar com Discord</a>`;
                 if (gateBox) gateBox.style.display = 'none';
-                if (gateDiscordBtn) gateDiscordBtn.style.display = 'flex';
+                if (gateDiscordBtn) {
+                    gateDiscordBtn.innerHTML = '<i class="fa-brands fa-discord"></i> Entrar com Discord';
+                }
                 if (gateEnterBtn) {
                     gateEnterBtn.textContent = 'Continuar para o site';
                     gateEnterBtn.classList.remove('primary-logged');
@@ -1002,6 +1006,10 @@
 
         async function checkAuth() {
             const params = new URLSearchParams(window.location.search);
+            const authError = params.get('error');
+            if (authError) {
+                showToast(`Erro no login Discord (${authError}). Tente novamente.`);
+            }
             const urlSession = params.get('session');
             if (urlSession) {
                 currentSessionToken = urlSession;
