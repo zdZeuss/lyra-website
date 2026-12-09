@@ -30,7 +30,6 @@
             overflow-x: hidden;
         }
 
-        /* SEMI-TELA INICIAL DE ENTRADA E LOGIN */
         #openingCurtain {
             position: fixed;
             inset: 0;
@@ -443,7 +442,6 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        /* BLOCOS CLAROS PARA TICKETS */
         .step-card {
             background: rgba(8, 12, 23, 0.72);
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -616,7 +614,6 @@
 </head>
 <body>
 
-    <!-- SEMI-TELA INICIAL COM LOGIN DISCORD + ENTRADA -->
     <div id="openingCurtain">
         <div class="curtain-half curtain-left"></div>
         <div class="curtain-half curtain-right"></div>
@@ -627,7 +624,6 @@
                 <div class="opening-title">LYRA</div>
                 <p class="opening-sub">Conecte sua conta do Discord para gerenciar seus servidores, tickets, logs e automações.</p>
 
-                <!-- Estado Deslogado -->
                 <div id="curtainLoggedOut" class="semi-actions">
                     <a href="/auth/discord" class="btn-discord-hero">
                         <i class="fa-brands fa-discord"></i> Entrar com Discord
@@ -637,7 +633,6 @@
                     </button>
                 </div>
 
-                <!-- Estado Logado (Sessão Salva) -->
                 <div id="curtainLoggedIn" style="display: none;">
                     <div class="logged-welcome-box">
                         <img id="curtainUserAvatar" src="" alt="Avatar">
@@ -686,7 +681,6 @@
         </div>
     </nav>
 
-    <!-- LANDING -->
     <div id="landingView">
         <section class="hero">
             <div class="hero-badge"><i class="fa-solid fa-sparkles"></i> UNIVERSO LYRA • PAINEL WEB</div>
@@ -729,7 +723,6 @@
         </section>
     </div>
 
-    <!-- SELETOR DE SERVIDORES -->
     <div id="serversView" class="dashboard-area" style="display: none;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
             <div>
@@ -741,7 +734,6 @@
         <div id="guildsGrid" class="guilds-grid">Carregando seus servidores...</div>
     </div>
 
-    <!-- CONFIGURAÇÃO DO SERVIDOR -->
     <div id="guildConfigView" class="dashboard-area" style="display: none;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
             <div style="display: flex; align-items: center; gap: 14px;">
@@ -764,7 +756,6 @@
             </div>
 
             <div class="config-panel">
-                <!-- AUTO ROLE -->
                 <div id="mod-autorole" class="module-box">
                     <h3 style="margin-bottom: 16px; color: var(--accent-cyan);">Configuração de Auto Role</h3>
                     <div class="toggle-row">
@@ -780,7 +771,6 @@
                     </div>
                 </div>
 
-                <!-- TICKETS SIMPLIFICADO E COMPLETO -->
                 <div id="mod-tickets" class="module-box" style="display: none;">
                     <h3 style="margin-bottom: 14px; color: var(--accent-cyan);">Sistema de Tickets</h3>
 
@@ -792,7 +782,6 @@
                         <input type="checkbox" id="tkEnabled" style="width: 22px; height: 22px;">
                     </div>
 
-                    <!-- PASSO 1 -->
                     <div class="step-card">
                         <div class="step-card-header">
                             <span class="step-num">1</span>
@@ -815,7 +804,6 @@
                         </div>
                     </div>
 
-                    <!-- PASSO 2 -->
                     <div class="step-card">
                         <div class="step-card-header">
                             <span class="step-num">2</span>
@@ -832,7 +820,6 @@
                         </div>
                     </div>
 
-                    <!-- PASSO 3 -->
                     <div class="step-card">
                         <div class="step-card-header">
                             <span class="step-num">3</span>
@@ -895,7 +882,6 @@
                         </div>
                     </div>
 
-                    <!-- PASSO 4 -->
                     <div class="step-card">
                         <div class="step-card-header" style="justify-content: space-between; flex-wrap: wrap;">
                             <div style="display: flex; align-items: center; gap: 10px;">
@@ -914,7 +900,6 @@
                     </div>
                 </div>
 
-                <!-- LOGS -->
                 <div id="mod-logs" class="module-box" style="display: none;">
                     <h3 style="margin-bottom: 16px; color: var(--accent-cyan);">Canais de Logs do Servidor</h3>
                     <div class="toggle-row">
@@ -927,7 +912,6 @@
                     </div>
                 </div>
 
-                <!-- LEVELING -->
                 <div id="mod-leveling" class="module-box" style="display: none;">
                     <h3 style="margin-bottom: 16px; color: var(--accent-cyan);">Sistema de Level & XP</h3>
                     <div class="toggle-row">
@@ -953,7 +937,6 @@
                     </div>
                 </div>
 
-                <!-- EMBEDS -->
                 <div id="mod-embeds" class="module-box" style="display: none;">
                     <h3 style="margin-bottom: 16px; color: var(--accent-cyan);">Criador & Disparador de Embeds</h3>
                     <div class="form-group">
@@ -1350,7 +1333,6 @@
                         badge.className = `role-badge ${data.user.roleClass || ''}`;
                     }
 
-                    // Atualiza a semi-tela inicial para o modo conectado
                     document.getElementById('curtainLoggedOut').style.display = 'none';
                     document.getElementById('curtainLoggedIn').style.display = 'block';
                     document.getElementById('curtainUserAvatar').src = data.user.avatar || 'logo.png';
