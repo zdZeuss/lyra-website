@@ -569,4 +569,53 @@ app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
         });
 
         if (!discordRes.ok) {
-            return res.status(400).json({ error: 'Não foi possível enviar o painel
+            return res.status(400).json({ error: 'Não foi possível enviar o painel no canal (verifique permissões da Lyra).' });
+        }
+        res.json({ success: true, message: 'Painel de tickets enviado no canal!' });
+    } catch (err) {
+        res.status(500).json({ error: 'Falha ao comunicar com o Discord.' });
+    }
+});
+
+app.post('/api/guild/:guildId/embed', async (req, res) => {
+    const sess = getSessionFromReq(req);
+    if (!sess) return res.status(401).json({ error: 'Não autenticado' });
+
+    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || process.env.DISCORD_TOKEN || '').trim();
+    const { channelId, content, title, description, color, footer } = req.body;
+    if (!channelId) return res.status(400).json({ error: 'Selecione um canal.' });
+
+    const payload = {};
+    if (content) payload.content = content;
+    if (title || description || footer) {
+        payload.embeds = [{
+            title: title || undefined,
+            description: description || undefined,
+            color: color ? parseInt(color.replace('#', ''), 16) : 0xa855f7,
+            footer: footer ? { text: footer } : undefined
+        }];
+    }
+
+    try {
+        const discordRes = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
+            method: 'POST',
+            headers: { Authorization: `Bot ${lightToken}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!discordRes.ok) return res.status(400).json({ error: 'Erro ao enviar mensagem (verifique permissões da Lyra no canal).' });
+        res.json({ success: true, message: 'Embed enviado com sucesso!' });
+    } catch (err) {
+        res.status(500).json({ error: 'Falha de conexão com o Discord.' });
+    }
+});
+
+app.get('/api/bot/config/:guildId', (req, res) => {
+    const db = loadDB();
+    res.json(normalizeGuildConfig(db.guilds[req.params.guildId] || {}));
+});
+
+const PORT = process.env.PORT || 10000;
+app.listen(PORT, '0.0.0.0', () => {
+    const size = fs.existsSync(INDEX_FILE) ? fs.statSync(INDEX_FILE).size : 0;
+    console.log(`[LYRA WEBSITE] Online na porta ${PORT} | index.html: ${size} bytes`);
+});
