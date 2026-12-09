@@ -10,7 +10,7 @@
     <style>
         :root {
             --bg-dark: #06080f;
-            --card-bg: rgba(15, 20, 34, 0.78);
+            --card-bg: rgba(15, 20, 34, 0.8);
             --accent-cyan: #00f2fe;
             --accent-purple: #a855f7;
             --accent-pink: #ec4899;
@@ -20,11 +20,7 @@
             --border-glow: rgba(0, 242, 254, 0.25);
         }
 
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -34,7 +30,7 @@
             overflow-x: hidden;
         }
 
-        /* TELA DE ABERTURA */
+        /* SEMI-TELA INICIAL DE ENTRADA E LOGIN */
         #openingCurtain {
             position: fixed;
             inset: 0;
@@ -53,9 +49,8 @@
         .curtain-half {
             width: 50%;
             height: 100%;
-            background: radial-gradient(circle at center, rgba(168, 85, 247, 0.22), rgba(6, 8, 15, 0.98) 72%);
-            backdrop-filter: blur(18px);
-            border: none;
+            background: radial-gradient(circle at center, rgba(168, 85, 247, 0.24), rgba(6, 8, 15, 0.98) 72%);
+            backdrop-filter: blur(20px);
             transition: transform 0.95s cubic-bezier(0.77, 0, 0.175, 1) 0.28s;
         }
 
@@ -107,65 +102,120 @@
         #openingCurtain.line-dropping .opening-center,
         #openingCurtain.opened .opening-center {
             opacity: 0;
-            transform: scale(1.08);
+            transform: scale(1.06);
             pointer-events: none;
         }
 
+        .semi-login-card {
+            background: rgba(12, 17, 30, 0.86);
+            border: 1px solid rgba(0, 242, 254, 0.28);
+            border-radius: 26px;
+            padding: 36px 32px;
+            max-width: 460px;
+            width: 100%;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(168, 85, 247, 0.18);
+            backdrop-filter: blur(20px);
+        }
+
         .opening-logo {
-            width: 96px;
-            height: 96px;
-            border-radius: 24px;
+            width: 84px;
+            height: 84px;
+            border-radius: 22px;
             object-fit: cover;
             border: 2px solid var(--accent-cyan);
-            box-shadow: 0 0 35px rgba(0, 242, 254, 0.45), 0 0 60px rgba(168, 85, 247, 0.3);
-            margin-bottom: 18px;
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.4);
+            margin-bottom: 14px;
         }
 
         .opening-title {
             font-family: 'Orbitron', sans-serif;
-            font-size: clamp(2.4rem, 6vw, 4rem);
+            font-size: clamp(2rem, 5vw, 3rem);
             font-weight: 800;
-            letter-spacing: 6px;
+            letter-spacing: 5px;
             background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .opening-sub {
             color: var(--text-sub);
-            font-size: 1rem;
-            max-width: 440px;
-            margin-bottom: 28px;
+            font-size: 0.96rem;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .semi-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .btn-discord-hero {
+            background: linear-gradient(135deg, #5865F2, #00f2fe);
+            color: #fff;
+            text-decoration: none;
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 0.96rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 8px 28px rgba(88, 101, 242, 0.45);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-discord-hero:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 34px rgba(0, 242, 254, 0.55);
         }
 
         .btn-enter-gate {
+            background: rgba(255, 255, 255, 0.06);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 13px 24px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .btn-enter-gate.primary-logged {
             background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
             color: #05070e;
             border: none;
-            padding: 14px 34px;
-            border-radius: 999px;
             font-family: 'Orbitron', sans-serif;
             font-weight: 800;
-            font-size: 0.95rem;
-            letter-spacing: 1.5px;
-            cursor: pointer;
-            box-shadow: 0 0 28px rgba(0, 242, 254, 0.45);
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
 
-        .btn-enter-gate:hover {
-            transform: translateY(-2px) scale(1.03);
-            box-shadow: 0 0 40px rgba(168, 85, 247, 0.65);
+        .btn-enter-gate:hover { background: rgba(255, 255, 255, 0.11); }
+        .btn-enter-gate.primary-logged:hover { transform: translateY(-2px); }
+
+        .logged-welcome-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: rgba(0, 242, 254, 0.08);
+            border: 1px solid rgba(0, 242, 254, 0.28);
+            padding: 10px 16px;
+            border-radius: 14px;
+            margin-bottom: 16px;
         }
 
-        #starfield {
-            position: fixed;
-            inset: 0;
-            z-index: -2;
-            pointer-events: none;
+        .logged-welcome-box img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-cyan);
         }
 
+        #starfield { position: fixed; inset: 0; z-index: -2; pointer-events: none; }
         .cyber-overlay {
             position: fixed;
             inset: 0;
@@ -184,7 +234,7 @@
             align-items: center;
             justify-content: space-between;
             padding: 15px 6%;
-            background: rgba(8, 11, 20, 0.78);
+            background: rgba(8, 11, 20, 0.82);
             backdrop-filter: blur(16px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             gap: 12px;
@@ -203,20 +253,8 @@
             cursor: pointer;
         }
 
-        .brand img {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            object-fit: cover;
-            box-shadow: 0 0 15px rgba(0, 242, 254, 0.45);
-        }
-
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
+        .brand img { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; }
+        .nav-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
         .nav-link {
             color: var(--text-sub);
@@ -234,10 +272,7 @@
             gap: 7px;
         }
 
-        .nav-link:hover {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.06);
-        }
+        .nav-link:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
 
         .btn-invite {
             background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
@@ -250,13 +285,7 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
             transition: 0.25s;
-        }
-
-        .btn-invite:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 28px rgba(236, 72, 153, 0.65);
         }
 
         .btn-discord-login {
@@ -272,13 +301,6 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            box-shadow: 0 0 20px rgba(88, 101, 242, 0.4);
-            transition: 0.25s;
-        }
-
-        .btn-discord-login:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 28px rgba(0, 242, 254, 0.6);
         }
 
         .user-pill {
@@ -289,43 +311,15 @@
             border: 1px solid var(--border-glow);
             padding: 5px 14px 5px 6px;
             border-radius: 999px;
-            transition: 0.25s;
         }
 
-        .user-pill img {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid var(--accent-cyan);
-        }
-
-        .role-badge {
-            font-size: 0.72rem;
-            font-weight: 800;
-            padding: 2px 8px;
-            border-radius: 999px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
+        .user-pill img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-cyan); }
+        .role-badge { font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; }
         .badge-owner { background: rgba(255, 215, 0, 0.16); color: var(--accent-gold); border: 1px solid rgba(255, 215, 0, 0.45); }
         .badge-coowner { background: rgba(236, 72, 153, 0.18); color: #ff85c2; border: 1px solid rgba(236, 72, 153, 0.45); }
         .badge-dev { background: rgba(0, 242, 254, 0.16); color: var(--accent-cyan); border: 1px solid rgba(0, 242, 254, 0.45); }
 
-        .hero {
-            text-align: center;
-            padding: 86px 6% 56px;
-            max-width: 960px;
-            margin: 0 auto;
-            animation: fadeUp 0.8s ease;
-        }
-
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(22px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
+        .hero { text-align: center; padding: 76px 6% 48px; max-width: 960px; margin: 0 auto; }
         .hero-badge {
             display: inline-flex;
             align-items: center;
@@ -337,104 +331,45 @@
             color: var(--accent-cyan);
             font-size: 0.82rem;
             font-weight: 700;
-            margin-bottom: 22px;
+            margin-bottom: 20px;
         }
 
-        .hero h1 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: clamp(2.2rem, 5vw, 3.8rem);
-            line-height: 1.15;
-            margin-bottom: 18px;
-        }
-
+        .hero h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(2.1rem, 5vw, 3.6rem); line-height: 1.15; margin-bottom: 16px; }
         .hero h1 span {
             background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
+        .hero p { color: var(--text-sub); font-size: 1.08rem; max-width: 650px; margin: 0 auto 30px; line-height: 1.6; }
+        .hero-buttons { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
 
-        .hero p {
-            color: var(--text-sub);
-            font-size: 1.1rem;
-            max-width: 650px;
-            margin: 0 auto 34px;
-            line-height: 1.6;
-        }
-
-        .hero-buttons {
-            display: flex;
-            justify-content: center;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        .features-section {
-            max-width: 1180px;
-            margin: 20px auto 80px;
-            padding: 0 6%;
-        }
-
-        .section-title {
-            text-align: center;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.7rem;
-            margin-bottom: 36px;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 22px;
-        }
-
+        .features-section { max-width: 1180px; margin: 20px auto 80px; padding: 0 6%; }
+        .section-title { text-align: center; font-family: 'Orbitron', sans-serif; font-size: 1.6rem; margin-bottom: 32px; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
         .feature-card {
             background: var(--card-bg);
-            backdrop-filter: blur(14px);
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 16px;
-            padding: 26px;
-            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            padding: 24px;
         }
-
-        .feature-card:hover {
-            transform: translateY(-6px);
-            border-color: var(--accent-cyan);
-            box-shadow: 0 12px 35px rgba(0, 242, 254, 0.14);
-        }
-
         .feature-icon {
-            width: 48px;
-            height: 48px;
+            width: 46px;
+            height: 46px;
             border-radius: 12px;
             background: linear-gradient(135deg, rgba(0, 242, 254, 0.15), rgba(168, 85, 247, 0.15));
             border: 1px solid rgba(0, 242, 254, 0.3);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.3rem;
+            font-size: 1.25rem;
             color: var(--accent-cyan);
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
-        .feature-card h3 { font-size: 1.1rem; margin-bottom: 8px; }
-        .feature-card p { color: var(--text-sub); font-size: 0.9rem; line-height: 1.5; }
-
-        .dashboard-area {
-            max-width: 1180px;
-            margin: 30px auto 80px;
-            padding: 0 6%;
-            animation: fadeUp 0.5s ease;
-        }
-
-        .guilds-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 20px;
-        }
-
+        .dashboard-area { max-width: 1180px; margin: 30px auto 80px; padding: 0 6%; }
+        .guilds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
         .guild-card {
             background: var(--card-bg);
-            backdrop-filter: blur(14px);
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 16px;
             padding: 22px;
@@ -443,22 +378,8 @@
             align-items: center;
             text-align: center;
             gap: 14px;
-            transition: 0.25s;
         }
-
-        .guild-card:hover {
-            border-color: var(--accent-purple);
-            transform: translateY(-4px);
-        }
-
-        .guild-card img {
-            width: 68px;
-            height: 68px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid var(--accent-cyan);
-        }
-
+        .guild-card img { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-cyan); }
         .btn-manage {
             width: 100%;
             padding: 10px;
@@ -468,9 +389,7 @@
             color: #04070d;
             font-weight: 700;
             cursor: pointer;
-            transition: 0.2s;
         }
-
         .btn-add-bot {
             width: 100%;
             padding: 10px;
@@ -481,19 +400,10 @@
             text-decoration: none;
             font-weight: 700;
             font-size: 0.9rem;
-            transition: 0.2s;
         }
 
-        .config-layout {
-            display: grid;
-            grid-template-columns: 240px 1fr;
-            gap: 24px;
-            margin-top: 20px;
-        }
-
-        @media(max-width: 850px) {
-            .config-layout { grid-template-columns: 1fr; }
-        }
+        .config-layout { display: grid; grid-template-columns: 230px 1fr; gap: 24px; margin-top: 20px; }
+        @media(max-width: 850px) { .config-layout { grid-template-columns: 1fr; } }
 
         .config-menu {
             background: var(--card-bg);
@@ -518,7 +428,6 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            transition: 0.2s;
         }
 
         .config-tab-btn.active {
@@ -529,49 +438,98 @@
 
         .config-panel {
             background: var(--card-bg);
-            backdrop-filter: blur(16px);
             border-radius: 16px;
-            padding: 28px;
+            padding: 26px;
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        .grid-2 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 16px;
+        /* BLOCOS CLAROS PARA TICKETS */
+        .step-card {
+            background: rgba(8, 12, 23, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 18px;
         }
 
-        .form-group { margin-bottom: 18px; }
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: var(--text-sub);
-            font-size: 0.88rem;
-            font-weight: 600;
+        .step-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
         }
+
+        .step-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            color: #05070e;
+            font-weight: 800;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-card-title { font-weight: 700; font-size: 1.02rem; color: #fff; }
+        .step-card-hint { color: var(--text-sub); font-size: 0.84rem; margin-bottom: 14px; }
+
+        .role-chips-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(6, 8, 15, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .role-chip-toggle {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.04);
+            color: #cbd5e1;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .role-chip-toggle.selected {
+            background: rgba(0, 242, 254, 0.18);
+            border-color: var(--accent-cyan);
+            color: #fff;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; margin-bottom: 6px; color: var(--text-sub); font-size: 0.86rem; font-weight: 600; }
 
         select, input[type="text"], input[type="number"], textarea, input[type="color"] {
             width: 100%;
-            padding: 12px;
+            padding: 11px 12px;
             border-radius: 10px;
             border: 1px solid rgba(255, 255, 255, 0.12);
-            background: rgba(6, 8, 15, 0.85);
+            background: rgba(6, 8, 15, 0.9);
             color: #fff;
             font-family: inherit;
         }
 
-        select[multiple] {
-            min-height: 110px;
-        }
+        input[type="color"] { height: 44px; padding: 4px; cursor: pointer; }
 
         .toggle-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 14px;
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 10px;
-            margin-bottom: 20px;
+            padding: 14px 16px;
+            background: rgba(0, 242, 254, 0.06);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            border-radius: 12px;
+            margin-bottom: 18px;
             gap: 12px;
         }
 
@@ -583,118 +541,121 @@
             border-radius: 10px;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 0 20px rgba(0, 242, 254, 0.3);
-            transition: 0.2s;
             display: inline-flex;
             align-items: center;
             gap: 8px;
         }
 
-        .btn-save:hover { transform: translateY(-2px); }
-
         .btn-secondary-action {
-            background: rgba(168, 85, 247, 0.18);
+            background: rgba(168, 85, 247, 0.2);
             color: #fff;
-            border: 1px solid rgba(168, 85, 247, 0.5);
+            border: 1px solid rgba(168, 85, 247, 0.55);
             padding: 12px 20px;
             border-radius: 10px;
             font-weight: 700;
             cursor: pointer;
-            transition: 0.2s;
             display: inline-flex;
             align-items: center;
             gap: 8px;
-        }
-
-        .btn-secondary-action:hover {
-            background: rgba(168, 85, 247, 0.3);
         }
 
         .btn-danger-sm {
             background: rgba(255, 59, 107, 0.16);
             color: #ff7a98;
             border: 1px solid rgba(255, 59, 107, 0.4);
-            padding: 6px 12px;
+            padding: 5px 10px;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             font-weight: 700;
         }
 
-        .action-row {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-top: 12px;
-        }
+        .action-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
 
         .ticket-option-card {
-            background: rgba(9, 13, 24, 0.85);
+            background: rgba(15, 21, 37, 0.9);
             border: 1px solid rgba(255, 255, 255, 0.09);
             border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
         }
 
         .ticket-option-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             font-weight: 700;
             color: var(--accent-cyan);
         }
 
         .embed-preview-box {
-            margin-top: 22px;
+            margin-top: 14px;
             padding: 16px;
             border-radius: 12px;
-            background: rgba(9, 13, 24, 0.9);
+            background: rgba(9, 13, 24, 0.95);
             border-left: 4px solid var(--accent-purple);
         }
 
         .embed-preview-title { font-weight: 700; margin-bottom: 6px; }
-        .embed-preview-desc { color: var(--text-sub); font-size: 0.92rem; white-space: pre-line; }
-        .embed-preview-footer { margin-top: 10px; font-size: 0.78rem; color: #64748b; }
+        .embed-preview-desc { color: var(--text-sub); font-size: 0.9rem; white-space: pre-line; }
+        .embed-preview-footer { margin-top: 10px; font-size: 0.78rem; color: #94a3b8; }
 
-        #toastContainer {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            z-index: 2000;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
+        #toastContainer { position: fixed; bottom: 24px; right: 24px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
         .toast {
-            background: rgba(15, 20, 34, 0.95);
+            background: rgba(15, 20, 34, 0.96);
             border: 1px solid var(--accent-cyan);
             color: #fff;
             padding: 14px 18px;
             border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
             font-size: 0.9rem;
             font-weight: 600;
-            animation: fadeUp 0.25s ease;
         }
-
         .toast.error { border-color: #ff5e7e; }
     </style>
 </head>
 <body>
 
+    <!-- SEMI-TELA INICIAL COM LOGIN DISCORD + ENTRADA -->
     <div id="openingCurtain">
         <div class="curtain-half curtain-left"></div>
         <div class="curtain-half curtain-right"></div>
         <div class="opening-drop-line"></div>
         <div class="opening-center">
-            <img src="logo.png" alt="Lyra" class="opening-logo" onerror="this.style.display='none'">
-            <div class="opening-title">LYRA</div>
-            <p class="opening-sub">Central de gestão, automação e comunidade para servidores do Discord.</p>
-            <button class="btn-enter-gate" onclick="enterSite()">
-                <i class="fa-solid fa-door-open"></i> ENTRAR NO UNIVERSO
-            </button>
+            <div class="semi-login-card">
+                <img src="logo.png" alt="Lyra" class="opening-logo" onerror="this.style.display='none'">
+                <div class="opening-title">LYRA</div>
+                <p class="opening-sub">Conecte sua conta do Discord para gerenciar seus servidores, tickets, logs e automações.</p>
+
+                <!-- Estado Deslogado -->
+                <div id="curtainLoggedOut" class="semi-actions">
+                    <a href="/auth/discord" class="btn-discord-hero">
+                        <i class="fa-brands fa-discord"></i> Entrar com Discord
+                    </a>
+                    <button type="button" class="btn-enter-gate" onclick="enterSite()">
+                        Explorar o Site sem Logar
+                    </button>
+                </div>
+
+                <!-- Estado Logado (Sessão Salva) -->
+                <div id="curtainLoggedIn" style="display: none;">
+                    <div class="logged-welcome-box">
+                        <img id="curtainUserAvatar" src="" alt="Avatar">
+                        <div style="text-align: left;">
+                            <div style="font-size: 0.78rem; color: var(--accent-cyan);">Sessão conectada</div>
+                            <div id="curtainUserName" style="font-weight: 700;"></div>
+                        </div>
+                    </div>
+                    <div class="semi-actions">
+                        <button type="button" class="btn-enter-gate primary-logged" onclick="enterAndOpenServers()">
+                            <i class="fa-solid fa-sliders"></i> ABRIR MEUS SERVIDORES
+                        </button>
+                        <button type="button" class="btn-enter-gate" onclick="enterSite()">
+                            Ir para a Página Inicial
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -713,7 +674,7 @@
             <a href="equipe.html" class="nav-link"><i class="fa-solid fa-users"></i> Nossa Equipe</a>
             <a href="#" id="navInviteBtn" target="_blank" class="btn-invite"><i class="fa-brands fa-discord"></i> Adicionar ao Discord</a>
 
-            <a href="/auth/discord" id="navLoginBtn" class="btn-discord-login"><i class="fa-solid fa-right-to-bracket"></i> Painel / Login</a>
+            <a href="/auth/discord" id="navLoginBtn" class="btn-discord-login"><i class="fa-solid fa-right-to-bracket"></i> Login com Discord</a>
 
             <div id="navUserBox" class="user-pill" style="display: none;">
                 <img id="navUserAvatar" src="" alt="User">
@@ -730,7 +691,7 @@
         <section class="hero">
             <div class="hero-badge"><i class="fa-solid fa-sparkles"></i> UNIVERSO LYRA • PAINEL WEB</div>
             <h1>Bem-vindo(a) ao universo da <span>Lyra</span></h1>
-            <p>A bot definitiva para transformar o seu servidor do Discord. Configure Auto Role, Tickets, Logs detalhados, Embeds personalizados e Sistema de Level direto pelo painel web.</p>
+            <p>Configure Auto Role, Tickets personalizados, Logs detalhadas, Embeds e Leveling direto pelo painel web com sessão salva.</p>
             <div class="hero-buttons">
                 <a href="#" id="heroInviteBtn" target="_blank" class="btn-invite" style="padding: 14px 28px; font-size: 1rem;">
                     <i class="fa-brands fa-discord"></i> Adicionar Lyra ao Servidor
@@ -752,22 +713,17 @@
                 <div class="feature-card">
                     <div class="feature-icon"><i class="fa-solid fa-ticket"></i></div>
                     <h3>Sistema de Tickets</h3>
-                    <p>Atendimento organizado com painéis por botão ou lista de opções, transcrições e cargos extras.</p>
+                    <p>Painel fácil de configurar com botões ou menu, cargos clicáveis, rodapé e transcrições.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon"><i class="fa-solid fa-clipboard-list"></i></div>
-                    <h3>Logs Completos</h3>
-                    <p>Monitore mensagens, membros, moderação, cargos, canais, voz, presença, convites e mais.</p>
+                    <h3>Logs Completas</h3>
+                    <p>Registre mensagens, membros, voz, presença, cargos, canais, convites, banimentos e comandos.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon"><i class="fa-solid fa-ranking-star"></i></div>
-                    <h3>Level & XP por Mensagem</h3>
-                    <p>Engaje os membros com ganho de experiência, avisos personalizados de nível e recompensas.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-                    <h3>Criador de Embeds</h3>
-                    <p>Envie anúncios, regras e comunicados profissionais com cores, rodapés e prévia ao vivo.</p>
+                    <h3>Level & XP</h3>
+                    <p>Engaje os membros com ganho de experiência e avisos personalizados de nível.</p>
                 </div>
             </div>
         </section>
@@ -778,14 +734,14 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
             <div>
                 <h2 style="font-family: 'Orbitron', sans-serif;">Selecione um Servidor</h2>
-                <p style="color: var(--text-sub); font-size: 0.92rem;">Mostrando servidores onde você possui permissão de gerenciamento ou administração.</p>
+                <p style="color: var(--text-sub); font-size: 0.92rem;">Escolha um servidor abaixo para configurar a Lyra.</p>
             </div>
             <button onclick="showLanding()" class="nav-link" style="border: 1px solid rgba(255,255,255,0.12);"><i class="fa-solid fa-arrow-left"></i> Voltar ao Início</button>
         </div>
         <div id="guildsGrid" class="guilds-grid">Carregando seus servidores...</div>
     </div>
 
-    <!-- PAINEL DE CONFIGURAÇÃO DO SERVIDOR -->
+    <!-- CONFIGURAÇÃO DO SERVIDOR -->
     <div id="guildConfigView" class="dashboard-area" style="display: none;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
             <div style="display: flex; align-items: center; gap: 14px;">
@@ -824,93 +780,137 @@
                     </div>
                 </div>
 
-                <!-- TICKETS -->
+                <!-- TICKETS SIMPLIFICADO E COMPLETO -->
                 <div id="mod-tickets" class="module-box" style="display: none;">
-                    <h3 style="margin-bottom: 16px; color: var(--accent-cyan);">Sistema de Tickets</h3>
+                    <h3 style="margin-bottom: 14px; color: var(--accent-cyan);">Sistema de Tickets</h3>
+
                     <div class="toggle-row">
-                        <span>Ativar sistema de atendimento por tickets</span>
-                        <input type="checkbox" id="tkEnabled" style="width: 20px; height: 20px;">
+                        <div>
+                            <strong>Ativar Sistema de Tickets</strong>
+                            <div style="font-size: 0.82rem; color: var(--text-sub);">Permite que membros abram canais privados de suporte.</div>
+                        </div>
+                        <input type="checkbox" id="tkEnabled" style="width: 22px; height: 22px;">
                     </div>
 
-                    <div class="grid-2">
-                        <div class="form-group">
-                            <label>Modo do Painel</label>
-                            <select id="tkPanelMode">
-                                <option value="select">Lista de opções (Select Menu)</option>
-                                <option value="button">Botão (Buttons)</option>
-                            </select>
+                    <!-- PASSO 1 -->
+                    <div class="step-card">
+                        <div class="step-card-header">
+                            <span class="step-num">1</span>
+                            <span class="step-card-title">Onde o painel fica e onde os tickets abrem</span>
                         </div>
-                        <div class="form-group">
-                            <label>Canal onde o painel será enviado</label>
-                            <select id="tkPanelChannelSelect"></select>
+                        <p class="step-card-hint">Escolha o canal público onde ficará a mensagem de abrir ticket, a categoria dos tickets abertos e o canal de logs/transcrições.</p>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Canal do Painel Público</label>
+                                <select id="tkPanelChannelSelect"></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Categoria onde os tickets abrem</label>
+                                <select id="tkCategorySelect"></select>
+                            </div>
                         </div>
-                    </div>
-
-                    <div class="grid-2">
-                        <div class="form-group">
-                            <label>Categoria onde os tickets serão abertos</label>
-                            <select id="tkCategorySelect"></select>
-                        </div>
-                        <div class="form-group">
-                            <label>Canal de Registro / Transcripts de Tickets</label>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Canal de Transcrições / Registro</label>
                             <select id="tkLogChannelSelect"></select>
                         </div>
                     </div>
 
-                    <div class="grid-2">
+                    <!-- PASSO 2 -->
+                    <div class="step-card">
+                        <div class="step-card-header">
+                            <span class="step-num">2</span>
+                            <span class="step-card-title">Quem atende e quem pode ver os tickets</span>
+                        </div>
+                        <p class="step-card-hint">Selecione o cargo principal da equipe (que será marcado) e clique nos cargos extras que podem visualizar o ticket.</p>
                         <div class="form-group">
-                            <label>Cargo da Equipe de Suporte (Staff a marcar)</label>
+                            <label>Cargo Principal da Staff (recebe ping ao abrir)</label>
                             <select id="tkSupportRoleSelect"></select>
                         </div>
-                        <div class="form-group">
-                            <label>Cargos extras que podem ver os tickets (Ctrl/Cmd para vários)</label>
-                            <select id="tkViewRolesSelect" multiple></select>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Cargos extras com permissão de ver o ticket (clique para marcar/desmarcar)</label>
+                            <div id="tkViewRolesChips" class="role-chips-wrap"></div>
                         </div>
                     </div>
 
-                    <div class="grid-2">
-                        <div class="form-group">
-                            <label>Título do Painel de Ticket</label>
-                            <input type="text" id="tkPanelTitle" placeholder="Central de Atendimento">
+                    <!-- PASSO 3 -->
+                    <div class="step-card">
+                        <div class="step-card-header">
+                            <span class="step-num">3</span>
+                            <span class="step-card-title">Textos, Cores e Rodapés (Embeds)</span>
+                        </div>
+                        <p class="step-card-hint">Personalize títulos, descrições e rodapés tanto do painel público quanto da mensagem dentro do ticket.</p>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Modo de Abertura</label>
+                                <select id="tkPanelMode">
+                                    <option value="select">Menu de Seleção (Lista)</option>
+                                    <option value="button">Botão Clicável</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Cor dos Embeds</label>
+                                <input type="color" id="tkPanelColor" value="#a855f7" oninput="updateTicketPreview()">
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Título do Painel Público</label>
+                                <input type="text" id="tkPanelTitle" placeholder="Central de Atendimento" oninput="updateTicketPreview()">
+                            </div>
+                            <div class="form-group">
+                                <label>Rodapé do Painel Público</label>
+                                <input type="text" id="tkPanelFooter" placeholder="Lyra • Sistema de Tickets" oninput="updateTicketPreview()">
+                            </div>
                         </div>
                         <div class="form-group">
-                            <label>Cor do Embed do Painel (Hex)</label>
-                            <input type="color" id="tkPanelColor" value="#a855f7">
+                            <label>Descrição do Painel Público</label>
+                            <textarea id="tkPanelDescription" rows="2" placeholder="Escolha uma opção abaixo para abrir um atendimento privado com a nossa equipe." oninput="updateTicketPreview()"></textarea>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Título dentro do Ticket Aberto</label>
+                                <input type="text" id="tkControlTitle" placeholder="Painel de Controle do Ticket">
+                            </div>
+                            <div class="form-group">
+                                <label>Rodapé dentro do Ticket Aberto</label>
+                                <input type="text" id="tkControlFooter" placeholder="Lyra • Atendimento Privado">
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Descrição dentro do Ticket Aberto</label>
+                                <input type="text" id="tkControlDescription" placeholder="Use os botões abaixo para transcrever ou fechar este atendimento quando finalizar.">
+                            </div>
+                            <div class="form-group">
+                                <label>Texto do Botão (modo Botão com 1 opção)</label>
+                                <input type="text" id="tkButtonLabel" placeholder="Abrir Ticket">
+                            </div>
+                        </div>
+
+                        <div class="embed-preview-box" id="tkPreviewBox">
+                            <div style="font-size: 0.72rem; color: var(--accent-cyan); margin-bottom: 6px; text-transform: uppercase;">Prévia do Painel Público</div>
+                            <div class="embed-preview-title" id="tkPrevTitle">Central de Atendimento</div>
+                            <div class="embed-preview-desc" id="tkPrevDesc">Escolha uma opção abaixo para abrir um atendimento privado com a nossa equipe.</div>
+                            <div class="embed-preview-footer" id="tkPrevFooter">Lyra • Sistema de Tickets</div>
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label>Descrição do Painel de Ticket</label>
-                        <textarea id="tkPanelDescription" rows="2" placeholder="Escolha uma opção abaixo para abrir um atendimento privado com a nossa equipe."></textarea>
-                    </div>
-
-                    <div class="grid-2">
-                        <div class="form-group">
-                            <label>Texto do Botão (quando houver 1 opção no modo Botão)</label>
-                            <input type="text" id="tkButtonLabel" placeholder="Abrir Ticket">
+                    <!-- PASSO 4 -->
+                    <div class="step-card">
+                        <div class="step-card-header" style="justify-content: space-between; flex-wrap: wrap;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span class="step-num">4</span>
+                                <span class="step-card-title">Categorias / Botões de Atendimento</span>
+                            </div>
+                            <button type="button" class="btn-secondary-action" onclick="addTicketOption()"><i class="fa-solid fa-plus"></i> Adicionar Categoria</button>
                         </div>
-                        <div class="form-group">
-                            <label>Título dentro do Ticket aberto</label>
-                            <input type="text" id="tkControlTitle" placeholder="Painel de Controle do Ticket">
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Descrição dentro do Ticket aberto</label>
-                        <input type="text" id="tkControlDescription" placeholder="Use os botões abaixo para transcrever ou fechar este atendimento quando finalizar.">
-                    </div>
-
-                    <div class="form-group">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; flex-wrap: wrap;">
-                            <label style="margin: 0;">Opções / Motivos do Ticket</label>
-                            <button type="button" class="btn-secondary-action" onclick="addTicketOption()"><i class="fa-solid fa-plus"></i> Adicionar Opção</button>
-                        </div>
+                        <p class="step-card-hint">Cada item abaixo vira uma opção no menu ou um botão no painel.</p>
                         <div id="ticketOptionsList"></div>
                     </div>
 
                     <div class="action-row">
-                        <button class="btn-save" onclick="saveGuildConfig()"><i class="fa-solid fa-floppy-disk"></i> Salvar Configurações</button>
-                        <button type="button" class="btn-secondary-action" onclick="sendTicketPanel()"><i class="fa-solid fa-paper-plane"></i> Enviar Painel no Canal</button>
+                        <button class="btn-save" onclick="saveGuildConfig()"><i class="fa-solid fa-floppy-disk"></i> Salvar Tudo</button>
+                        <button type="button" class="btn-secondary-action" onclick="sendTicketPanel()"><i class="fa-solid fa-paper-plane"></i> Salvar e Enviar Painel no Canal</button>
                     </div>
                 </div>
 
@@ -1020,34 +1020,25 @@
             ['commandUsage', 'Uso de Comandos']
         ];
 
-        const STAR_COUNT = 110;
         const canvas = document.getElementById('starfield');
         const ctx = canvas.getContext('2d');
         let stars = [];
 
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
         function initStars() {
-            stars = Array.from({ length: STAR_COUNT }, () => ({
+            stars = Array.from({ length: 100 }, () => ({
                 x: Math.random() * canvas.width,
                 y: Math.random() * canvas.height,
                 r: Math.random() * 1.7 + 0.4,
-                vy: Math.random() * 0.45 + 0.15,
+                vy: Math.random() * 0.4 + 0.15,
                 alpha: Math.random() * 0.7 + 0.25
             }));
         }
-
         function drawStars() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             for (const s of stars) {
                 s.y += s.vy;
-                if (s.y > canvas.height) {
-                    s.y = 0;
-                    s.x = Math.random() * canvas.width;
-                }
+                if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; }
                 ctx.beginPath();
                 ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
                 ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
@@ -1055,15 +1046,8 @@
             }
             requestAnimationFrame(drawStars);
         }
-
-        window.addEventListener('resize', () => {
-            resizeCanvas();
-            initStars();
-        });
-
-        resizeCanvas();
-        initStars();
-        drawStars();
+        window.addEventListener('resize', () => { resizeCanvas(); initStars(); });
+        resizeCanvas(); initStars(); drawStars();
 
         function showToast(msg, isError = false) {
             const box = document.getElementById('toastContainer');
@@ -1077,9 +1061,12 @@
         function enterSite() {
             const curtain = document.getElementById('openingCurtain');
             curtain.classList.add('line-dropping');
-            setTimeout(() => {
-                curtain.classList.add('opened');
-            }, 380);
+            setTimeout(() => curtain.classList.add('opened'), 380);
+        }
+
+        function enterAndOpenServers() {
+            enterSite();
+            openServerSelector();
         }
 
         function reopenCurtain() {
@@ -1094,8 +1081,7 @@
                 localStorage.setItem(SESSION_STORAGE_KEY, urlSession);
                 params.delete('session');
                 const cleanQuery = params.toString();
-                const nextUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}`;
-                window.history.replaceState({}, document.title, nextUrl);
+                window.history.replaceState({}, document.title, `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}`);
                 return urlSession;
             }
             return localStorage.getItem(SESSION_STORAGE_KEY) || '';
@@ -1103,9 +1089,7 @@
 
         function authHeaders(extra = {}) {
             const token = localStorage.getItem(SESSION_STORAGE_KEY) || '';
-            return token
-                ? { Authorization: `Bearer ${token}`, ...extra }
-                : { ...extra };
+            return token ? { Authorization: `Bearer ${token}`, ...extra } : { ...extra };
         }
 
         let currentUser = null;
@@ -1113,6 +1097,7 @@
         let guildTextChannels = [];
         let guildCategories = [];
         let guildRoles = [];
+        let selectedViewRoleIds = new Set();
         let currentTicketOptions = [];
 
         function hideAllViews() {
@@ -1141,33 +1126,50 @@
             if (btn) btn.classList.add('active');
         }
 
-        function updateEmbedPreview() {
-            const title = document.getElementById('embTitle').value.trim() || 'Título do anúncio';
-            const desc = document.getElementById('embDesc').value.trim() || 'Escreva aqui o conteúdo...';
-            const color = document.getElementById('embColor').value || '#a855f7';
-            const footer = document.getElementById('embFooter').value.trim() || 'Lyra • Universo Oficial';
-
-            document.getElementById('prevTitle').textContent = title;
-            document.getElementById('prevDesc').textContent = desc;
-            document.getElementById('prevFooter').textContent = footer;
-            document.getElementById('embedPreviewBox').style.borderLeftColor = color;
+        function updateTicketPreview() {
+            document.getElementById('tkPrevTitle').textContent = document.getElementById('tkPanelTitle').value.trim() || 'Central de Atendimento';
+            document.getElementById('tkPrevDesc').textContent = document.getElementById('tkPanelDescription').value.trim() || 'Escolha uma opção abaixo para abrir um atendimento privado com a nossa equipe.';
+            document.getElementById('tkPrevFooter').textContent = document.getElementById('tkPanelFooter').value.trim() || 'Lyra • Sistema de Tickets';
+            document.getElementById('tkPreviewBox').style.borderLeftColor = document.getElementById('tkPanelColor').value || '#a855f7';
         }
 
-        function populateSelect(selectId, items, placeholder = 'Selecione...', multiple = false) {
+        function updateEmbedPreview() {
+            document.getElementById('prevTitle').textContent = document.getElementById('embTitle').value.trim() || 'Título do anúncio';
+            document.getElementById('prevDesc').textContent = document.getElementById('embDesc').value.trim() || 'Escreva aqui o conteúdo...';
+            document.getElementById('prevFooter').textContent = document.getElementById('embFooter').value.trim() || 'Lyra • Universo Oficial';
+            document.getElementById('embedPreviewBox').style.borderLeftColor = document.getElementById('embColor').value || '#a855f7';
+        }
+
+        function populateSelect(selectId, items, placeholder = 'Selecione...') {
             const sel = document.getElementById(selectId);
             if (!sel) return;
-            sel.innerHTML = '';
-            if (!multiple) {
-                const emptyOpt = document.createElement('option');
-                emptyOpt.value = '';
-                emptyOpt.textContent = placeholder;
-                sel.appendChild(emptyOpt);
-            }
+            sel.innerHTML = `<option value="">${placeholder}</option>`;
             for (const item of items) {
                 const opt = document.createElement('option');
                 opt.value = item.id;
                 opt.textContent = item.label;
                 sel.appendChild(opt);
+            }
+        }
+
+        function renderRoleChips() {
+            const wrap = document.getElementById('tkViewRolesChips');
+            wrap.innerHTML = '';
+            if (!guildRoles.length) {
+                wrap.innerHTML = '<span style="color: var(--text-sub); font-size: 0.85rem;">Nenhum cargo extra encontrado.</span>';
+                return;
+            }
+            for (const r of guildRoles) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `role-chip-toggle ${selectedViewRoleIds.has(r.id) ? 'selected' : ''}`;
+                btn.textContent = `@${r.name}`;
+                btn.onclick = () => {
+                    if (selectedViewRoleIds.has(r.id)) selectedViewRoleIds.delete(r.id);
+                    else selectedViewRoleIds.add(r.id);
+                    btn.classList.toggle('selected');
+                };
+                wrap.appendChild(btn);
             }
         }
 
@@ -1186,11 +1188,7 @@
 
                 const sel = document.createElement('select');
                 sel.id = `logCh_${key}`;
-
-                const offOpt = document.createElement('option');
-                offOpt.value = '';
-                offOpt.textContent = 'Desativado';
-                sel.appendChild(offOpt);
+                sel.innerHTML = '<option value="">Desativado</option>';
 
                 for (const ch of channelItems) {
                     const opt = document.createElement('option');
@@ -1215,6 +1213,10 @@
             return channels;
         }
 
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
         function renderTicketOptions() {
             const listEl = document.getElementById('ticketOptionsList');
             listEl.innerHTML = '';
@@ -1224,14 +1226,14 @@
                 card.className = 'ticket-option-card';
                 card.innerHTML = `
                     <div class="ticket-option-header">
-                        <span>Opção #${idx + 1}</span>
+                        <span>Categoria #${idx + 1}</span>
                         ${currentTicketOptions.length > 1
                             ? `<button type="button" class="btn-danger-sm" onclick="removeTicketOption(${idx})"><i class="fa-solid fa-trash"></i> Remover</button>`
                             : ''}
                     </div>
                     <div class="grid-2">
                         <div class="form-group">
-                            <label>Rótulo (Label)</label>
+                            <label>Nome da Categoria / Botão</label>
                             <input type="text" value="${escapeHtml(opt.label || '')}" oninput="currentTicketOptions[${idx}].label = this.value">
                         </div>
                         <div class="form-group">
@@ -1240,12 +1242,12 @@
                         </div>
                     </div>
                     <div class="grid-2">
-                        <div class="form-group">
-                            <label>Descrição</label>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Descrição curta (aparece no menu)</label>
                             <input type="text" value="${escapeHtml(opt.description || '')}" oninput="currentTicketOptions[${idx}].description = this.value">
                         </div>
-                        <div class="form-group">
-                            <label>Prefixo do Canal</label>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Nome inicial do canal criado</label>
                             <input type="text" value="${escapeHtml(opt.channelPrefix || 'ticket')}" oninput="currentTicketOptions[${idx}].channelPrefix = this.value">
                         </div>
                     </div>
@@ -1255,15 +1257,12 @@
         }
 
         function addTicketOption() {
-            if (currentTicketOptions.length >= 25) {
-                showToast('Máximo de 25 opções de ticket atingido.', true);
-                return;
-            }
+            if (currentTicketOptions.length >= 25) return showToast('Máximo de 25 categorias atingido.', true);
             const index = currentTicketOptions.length + 1;
             currentTicketOptions.push({
                 id: `opcao_${Date.now()}_${index}`,
-                label: `Nova opção ${index}`,
-                description: 'Atendimento personalizado com a equipe.',
+                label: `Atendimento ${index}`,
+                description: 'Suporte com a equipe do servidor.',
                 emoji: '🎫',
                 channelPrefix: `ticket-${index}`
             });
@@ -1275,18 +1274,7 @@
             renderTicketOptions();
         }
 
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/"/g, '&quot;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
-        }
-
         function collectTicketConfig() {
-            const viewSelect = document.getElementById('tkViewRolesSelect');
-            const viewRoleIds = Array.from(viewSelect.selectedOptions).map(o => o.value);
-
             return {
                 enabled: document.getElementById('tkEnabled').checked,
                 panelMode: document.getElementById('tkPanelMode').value || 'select',
@@ -1294,13 +1282,15 @@
                 categoryId: document.getElementById('tkCategorySelect').value || '',
                 logChannelId: document.getElementById('tkLogChannelSelect').value || '',
                 supportRoleId: document.getElementById('tkSupportRoleSelect').value || '',
-                viewRoleIds,
+                viewRoleIds: Array.from(selectedViewRoleIds),
                 panelTitle: document.getElementById('tkPanelTitle').value.trim() || 'Central de Atendimento',
                 panelDescription: document.getElementById('tkPanelDescription').value.trim() || 'Escolha uma opção abaixo para abrir um atendimento privado com a nossa equipe.',
+                panelFooter: document.getElementById('tkPanelFooter').value.trim() || 'Lyra • Sistema de Tickets',
                 panelColor: document.getElementById('tkPanelColor').value || '#a855f7',
                 buttonLabel: document.getElementById('tkButtonLabel').value.trim() || 'Abrir Ticket',
                 controlTitle: document.getElementById('tkControlTitle').value.trim() || 'Painel de Controle do Ticket',
                 controlDescription: document.getElementById('tkControlDescription').value.trim() || 'Use os botões abaixo para transcrever ou fechar este atendimento quando finalizar.',
+                controlFooter: document.getElementById('tkControlFooter').value.trim() || 'Lyra • Atendimento Privado',
                 options: currentTicketOptions.map((opt, idx) => ({
                     id: opt.id || `opt_${idx + 1}`,
                     label: (opt.label || `Opção ${idx + 1}`).trim(),
@@ -1344,7 +1334,9 @@
                 }
 
                 if (data.authenticated && data.user) {
+                    if (data.sessionToken) localStorage.setItem(SESSION_STORAGE_KEY, data.sessionToken);
                     currentUser = data.user;
+
                     document.getElementById('navLoginBtn').style.display = 'none';
                     const box = document.getElementById('navUserBox');
                     box.style.display = 'flex';
@@ -1356,8 +1348,13 @@
                         badge.textContent = data.user.roleLabel;
                         badge.style.display = 'inline-block';
                         badge.className = `role-badge ${data.user.roleClass || ''}`;
-                        if (data.user.pillClass) box.classList.add(data.user.pillClass);
                     }
+
+                    // Atualiza a semi-tela inicial para o modo conectado
+                    document.getElementById('curtainLoggedOut').style.display = 'none';
+                    document.getElementById('curtainLoggedIn').style.display = 'block';
+                    document.getElementById('curtainUserAvatar').src = data.user.avatar || 'logo.png';
+                    document.getElementById('curtainUserName').textContent = data.user.globalName || data.user.username;
                 }
             } catch (err) {
                 console.error(err);
@@ -1378,7 +1375,7 @@
                 }
                 const guilds = await res.json();
                 if (!Array.isArray(guilds) || !guilds.length) {
-                    grid.innerHTML = '<p style="color: var(--text-sub);">Nenhum servidor encontrado com permissão de gerenciamento ou administração.</p>';
+                    grid.innerHTML = '<p style="color: var(--text-sub);">Nenhum servidor encontrado com permissão de gerenciamento.</p>';
                     return;
                 }
 
@@ -1387,12 +1384,11 @@
                     const card = document.createElement('div');
                     card.className = 'guild-card';
                     const icon = g.icon || 'logo.png';
-                    const hasBot = !!(g.botPresent ?? g.botInGuild);
 
                     card.innerHTML = `
                         <img src="${icon}" alt="${escapeHtml(g.name)}" onerror="this.src='logo.png'">
                         <h3 style="font-size: 1rem;">${escapeHtml(g.name)}</h3>
-                        ${hasBot
+                        ${g.botPresent
                             ? `<button class="btn-manage" onclick="openGuildConfig('${g.id}', '${escapeHtml(g.name).replace(/'/g, "\\'")}', '${icon}')">Configurar Servidor</button>`
                             : `<a class="btn-add-bot" href="${g.inviteUrl || '#'}" target="_blank"><i class="fa-brands fa-discord"></i> Adicionar Lyra</a>`
                         }
@@ -1414,10 +1410,7 @@
             try {
                 const res = await fetch(`/api/guild/${guildId}/resources`, { headers: authHeaders() });
                 const data = await res.json();
-                if (!res.ok) {
-                    showToast(data.error || 'Erro ao carregar dados do servidor.', true);
-                    return;
-                }
+                if (!res.ok) return showToast(data.error || 'Erro ao carregar dados.', true);
 
                 guildTextChannels = data.textChannels || [];
                 guildCategories = data.categories || [];
@@ -1432,7 +1425,6 @@
                 populateSelect('tkCategorySelect', catItems.length ? catItems : textItems, 'Escolha uma categoria...');
                 populateSelect('tkLogChannelSelect', textItems, 'Escolha um canal...');
                 populateSelect('tkSupportRoleSelect', roleItems, 'Escolha o cargo da staff...');
-                populateSelect('tkViewRolesSelect', roleItems, '', true);
                 populateSelect('lvChannelSelect', textItems, 'Mesmo canal da mensagem');
                 populateSelect('embChannelSelect', textItems, 'Escolha um canal...');
 
@@ -1449,16 +1441,16 @@
                 document.getElementById('tkLogChannelSelect').value = tk.logChannelId || '';
                 document.getElementById('tkSupportRoleSelect').value = tk.supportRoleId || '';
                 document.getElementById('tkPanelTitle').value = tk.panelTitle || 'Central de Atendimento';
+                document.getElementById('tkPanelFooter').value = tk.panelFooter || 'Lyra • Sistema de Tickets';
                 document.getElementById('tkPanelColor').value = tk.panelColor || '#a855f7';
                 document.getElementById('tkPanelDescription').value = tk.panelDescription || 'Escolha uma opção abaixo para abrir um atendimento privado com a nossa equipe.';
                 document.getElementById('tkButtonLabel').value = tk.buttonLabel || 'Abrir Ticket';
                 document.getElementById('tkControlTitle').value = tk.controlTitle || 'Painel de Controle do Ticket';
+                document.getElementById('tkControlFooter').value = tk.controlFooter || 'Lyra • Atendimento Privado';
                 document.getElementById('tkControlDescription').value = tk.controlDescription || 'Use os botões abaixo para transcrever ou fechar este atendimento quando finalizar.';
 
-                const viewSet = new Set(Array.isArray(tk.viewRoleIds) ? tk.viewRoleIds : []);
-                Array.from(document.getElementById('tkViewRolesSelect').options).forEach(opt => {
-                    opt.selected = viewSet.has(opt.value);
-                });
+                selectedViewRoleIds = new Set(Array.isArray(tk.viewRoleIds) ? tk.viewRoleIds : []);
+                renderRoleChips();
 
                 currentTicketOptions = Array.isArray(tk.options) && tk.options.length > 0
                     ? tk.options.map((o, i) => ({
@@ -1470,6 +1462,7 @@
                     }))
                     : [];
                 renderTicketOptions();
+                updateTicketPreview();
 
                 document.getElementById('lgEnabled').checked = !!cfg.logs?.enabled;
                 renderLogsFields(cfg.logs?.channels || {});
@@ -1494,12 +1487,9 @@
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json();
-                if (res.ok && (data.success || data.ok)) {
-                    showToast(data.message || 'Configurações salvas com sucesso!');
-                } else {
-                    showToast(data.error || 'Erro ao salvar configurações.', true);
-                }
-            } catch (err) {
+                if (res.ok && data.success) showToast(data.message || 'Configurações salvas com sucesso!');
+                else showToast(data.error || 'Erro ao salvar configurações.', true);
+            } catch {
                 showToast('Falha de conexão ao salvar configurações.', true);
             }
         }
@@ -1508,11 +1498,7 @@
             if (!currentGuildId) return;
             const ticketConfig = collectTicketConfig();
             const channelId = ticketConfig.panelChannelId;
-
-            if (!channelId) {
-                showToast('Selecione o canal onde o painel será enviado.', true);
-                return;
-            }
+            if (!channelId) return showToast('Selecione o canal público onde o painel será enviado.', true);
 
             try {
                 const res = await fetch(`/api/guild/${currentGuildId}/tickets/send-panel`, {
@@ -1521,13 +1507,10 @@
                     body: JSON.stringify({ channelId, ticketConfig })
                 });
                 const data = await res.json();
-                if (res.ok && (data.success || data.ok)) {
-                    showToast(data.message || 'Painel de tickets enviado no canal!');
-                } else {
-                    showToast(data.error || 'Erro ao enviar painel de tickets.', true);
-                }
-            } catch (err) {
-                showToast('Falha de conexão ao enviar painel de tickets.', true);
+                if (res.ok && data.success) showToast(data.message || 'Painel de tickets enviado no canal!');
+                else showToast(data.error || 'Erro ao enviar painel de tickets.', true);
+            } catch {
+                showToast('Falha de conexão ao enviar painel.', true);
             }
         }
 
@@ -1539,10 +1522,7 @@
             const color = document.getElementById('embColor').value;
             const footer = document.getElementById('embFooter').value.trim();
 
-            if (!channelId || !description) {
-                showToast('Selecione um canal e escreva a descrição do Embed.', true);
-                return;
-            }
+            if (!channelId || !description) return showToast('Selecione um canal e escreva a descrição.', true);
 
             try {
                 const res = await fetch(`/api/guild/${currentGuildId}/embed`, {
@@ -1551,12 +1531,9 @@
                     body: JSON.stringify({ channelId, title, description, color, footer })
                 });
                 const data = await res.json();
-                if (res.ok && (data.success || data.ok)) {
-                    showToast('Embed enviado no Discord!');
-                } else {
-                    showToast(data.error || 'Erro ao enviar Embed.', true);
-                }
-            } catch (err) {
+                if (res.ok && data.success) showToast('Embed enviado no Discord!');
+                else showToast(data.error || 'Erro ao enviar Embed.', true);
+            } catch {
                 showToast('Falha de conexão ao enviar Embed.', true);
             }
         }
