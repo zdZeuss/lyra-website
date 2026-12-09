@@ -5,6 +5,10 @@ const path = require('path');
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    next();
+});
 app.use(express.static(__dirname));
 
 const DB_FILE = path.join(__dirname, 'database.json');
@@ -27,6 +31,29 @@ function getRedirectUri(req) {
     if (process.env.REDIRECT_URI) return process.env.REDIRECT_URI;
     const protocol = req.headers['x-forwarded-proto'] || req.protocol;
     return `${protocol}://${req.get('host')}/auth/discord/callback`;
+}
+
+async function notifyBotBridge(guildId, data) {
+    const bridgeUrl = process.env.BRIDGE_URL?.trim();
+    const bridgeSecret = process.env.BRIDGE_SECRET?.trim();
+    if (!bridgeUrl || !bridgeSecret) return;
+
+    try {
+        await fetch(`${bridgeUrl.replace(/\/$/, '')}/api/bridge/sync`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-bridge-secret': bridgeSecret
+            },
+            body: JSON.stringify({
+                guildId,
+                module: 'dashboard',
+                data
+            })
+        });
+    } catch (err) {
+        console.error('Aviso na ponte com o bot:', err.message);
+    }
 }
 
 // Iniciar login OAuth2 com Discord (escopos: identify + guilds)
@@ -83,7 +110,7 @@ app.get('/auth/discord/callback', async (req, res) => {
     }
 });
 
-// Retorna dados do usuário logado + link de convite da Lyra Light
+// Retorna dados do usuário logado + link de convite da Lyra
 app.get('/api/me', (req, res) => {
     const token = req.headers['authorization']?.replace('Bearer ', '');
     const clientId = process.env.LIGHT_CLIENT_ID || '';
@@ -113,7 +140,7 @@ app.get('/api/guilds', async (req, res) => {
         const userGuilds = await userGuildsRes.json();
         if (!Array.isArray(userGuilds)) return res.json([]);
 
-        // Busca servidores onde a Lyra Light já está
+        // Busca servidores onde a Lyra já está
         let botGuildIds = new Set();
         if (lightToken) {
             const botGuildsRes = await fetch('https://discord.com/api/v10/users/@me/guilds', {
@@ -191,7 +218,7 @@ app.get('/api/guild/:guildId/resources', async (req, res) => {
 });
 
 // Salva configurações do servidor (Auto Role, Tickets, Logs, Leveling)
-app.post('/api/guild/:guildId/config', (req, res) => {
+app.post('/api/guild/:guildId/config', async (req, res) => {
     const token = req.headers['authorization']?.replace('Bearer ', '');
     if (!token || !sessions.has(token)) return res.status(401).json({ error: 'Não autenticado' });
 
@@ -199,6 +226,8 @@ app.post('/api/guild/:guildId/config', (req, res) => {
     const db = loadDB();
     db.guilds[guildId] = req.body;
     saveDB(db);
+
+    await notifyBotBridge(guildId, req.body);
 
     res.json({ success: true, message: 'Configurações salvas com sucesso!' });
 });
@@ -236,7 +265,7 @@ app.post('/api/guild/:guildId/embed', async (req, res) => {
     }
 });
 
-// API pública para o bot Lyra Light ler as configurações salvas de qualquer servidor
+// API pública para o bot ler as configurações salvas de qualquer servidor
 app.get('/api/bot/config/:guildId', (req, res) => {
     const db = loadDB();
     res.json(db.guilds[req.params.guildId] || {});
