@@ -83,14 +83,17 @@
             inset: 0;
             z-index: 999;
             display: flex;
+            opacity: 1;
+            visibility: visible;
             pointer-events: all;
-            transition: opacity 0.5s var(--ease-smooth) 0.95s, visibility 0.5s var(--ease-smooth) 0.95s;
+            transition: opacity 0.45s var(--ease-smooth), visibility 0.45s var(--ease-smooth);
         }
 
         #openingCurtain.opened {
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
+            transition: opacity 0.45s var(--ease-smooth) 0.95s, visibility 0.45s var(--ease-smooth) 0.95s;
         }
 
         .curtain-half {
@@ -99,6 +102,10 @@
             background: radial-gradient(circle at center, rgba(168, 85, 247, 0.2), rgba(6, 8, 15, 0.94) 74%);
             backdrop-filter: blur(16px);
             will-change: transform;
+            transition: transform 0.75s var(--ease-smooth);
+        }
+
+        #openingCurtain.opened .curtain-half {
             transition: transform 0.95s cubic-bezier(0.77, 0, 0.175, 1) 0.22s;
         }
 
@@ -144,7 +151,9 @@
             text-align: center;
             padding: 24px;
             z-index: 4;
-            transition: transform 0.35s var(--ease-smooth), opacity 0.35s ease;
+            opacity: 1;
+            transform: scale(1);
+            transition: transform 0.38s var(--ease-smooth) 0.25s, opacity 0.38s ease 0.25s;
         }
 
         #openingCurtain.line-dropping .opening-center,
@@ -152,6 +161,7 @@
             opacity: 0;
             transform: scale(1.03);
             pointer-events: none;
+            transition: transform 0.32s var(--ease-smooth), opacity 0.3s ease;
         }
 
         .semi-login-card {
@@ -696,7 +706,7 @@
     </div>
 
     <nav>
-        <div class="brand" role="button" tabindex="0" title="Voltar para a tela inicial" onclick="goHomeFromBrand()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goHomeFromBrand();}">
+        <div class="brand" role="button" tabindex="0" title="Voltar para a tela inicial de conexão" onclick="goHomeFromBrand()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goHomeFromBrand();}">
             <img src="logo.png" alt="Lyra" onerror="this.style.display='none'">
             <span>LYRA</span>
         </div>
@@ -943,6 +953,20 @@
             setTimeout(() => curtain.classList.add('opened'), 140);
         }
 
+        function reopenCurtain() {
+            const curtain = document.getElementById('openingCurtain');
+            if (!curtain) return;
+            renderAuthUI();
+            curtain.classList.remove('opened');
+            curtain.classList.remove('line-dropping');
+            const card = curtain.querySelector('.semi-login-card');
+            if (card) {
+                card.style.animation = 'none';
+                void card.offsetWidth;
+                card.style.animation = '';
+            }
+        }
+
         function setInviteLinks(url) {
             inviteUrlGlobal = url || '#';
             ['navInviteBtn', 'heroInviteBtn'].forEach(id => {
@@ -1064,7 +1088,11 @@
             if (window.location.pathname.endsWith('/index.html')) {
                 window.history.replaceState({}, document.title, '/');
             }
-            showHome();
+            document.getElementById('guildConfigBox').style.display = 'none';
+            document.getElementById('dashboardView').style.display = 'none';
+            document.getElementById('homeView').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            reopenCurtain();
         }
 
         async function openServersSection() {
