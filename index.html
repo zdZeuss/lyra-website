@@ -18,6 +18,7 @@
             --text-main: #f8fafc;
             --text-sub: #94a3b8;
             --border-glow: rgba(0, 242, 254, 0.25);
+            --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,7 +31,7 @@
             overflow-x: hidden;
         }
 
-        /* DUAS LUZES / BOLOTAS ROXA E AZUL EM MOVIMENTO CONTÍNUO */
+        /* DUAS LUZES / BOLOTAS ROXA E AZUL EM MOVIMENTO SUAVE */
         .moving-orbs-layer {
             position: fixed;
             inset: 0;
@@ -42,7 +43,7 @@
         .light-blob {
             position: absolute;
             border-radius: 50%;
-            filter: blur(76px);
+            filter: blur(80px);
             opacity: 0.72;
             will-change: transform;
         }
@@ -53,7 +54,7 @@
             top: 8%;
             left: 10%;
             background: radial-gradient(circle, rgba(168, 85, 247, 1), rgba(126, 34, 206, 0.42) 68%, transparent);
-            animation: orbitPurpleBlob 12s ease-in-out infinite alternate;
+            animation: orbitPurpleBlob 16s ease-in-out infinite alternate;
         }
 
         .blob-cyan-blue {
@@ -62,19 +63,19 @@
             bottom: 8%;
             right: 10%;
             background: radial-gradient(circle, rgba(0, 242, 254, 0.95), rgba(37, 99, 235, 0.5) 68%, transparent);
-            animation: orbitBlueBlob 14s ease-in-out infinite alternate;
+            animation: orbitBlueBlob 18s ease-in-out infinite alternate;
         }
 
         @keyframes orbitPurpleBlob {
-            0% { transform: translate(0vw, 0vh) scale(1) rotate(0deg); }
-            50% { transform: translate(38vw, 26vh) scale(1.2) rotate(120deg); }
-            100% { transform: translate(18vw, 48vh) scale(0.95) rotate(240deg); }
+            0% { transform: translate3d(0vw, 0vh, 0) scale(1); }
+            50% { transform: translate3d(34vw, 24vh, 0) scale(1.14); }
+            100% { transform: translate3d(16vw, 44vh, 0) scale(0.96); }
         }
 
         @keyframes orbitBlueBlob {
-            0% { transform: translate(0vw, 0vh) scale(1) rotate(0deg); }
-            50% { transform: translate(-38vw, -26vh) scale(1.22) rotate(-120deg); }
-            100% { transform: translate(-16vw, -46vh) scale(0.92) rotate(-240deg); }
+            0% { transform: translate3d(0vw, 0vh, 0) scale(1); }
+            50% { transform: translate3d(-34vw, -24vh, 0) scale(1.16); }
+            100% { transform: translate3d(-14vw, -42vh, 0) scale(0.95); }
         }
 
         #openingCurtain {
@@ -83,7 +84,7 @@
             z-index: 999;
             display: flex;
             pointer-events: all;
-            transition: opacity 0.45s ease 1.05s, visibility 0.45s ease 1.05s;
+            transition: opacity 0.5s var(--ease-smooth) 0.95s, visibility 0.5s var(--ease-smooth) 0.95s;
         }
 
         #openingCurtain.opened {
@@ -97,14 +98,15 @@
             height: 100%;
             background: radial-gradient(circle at center, rgba(168, 85, 247, 0.2), rgba(6, 8, 15, 0.94) 74%);
             backdrop-filter: blur(16px);
-            transition: transform 0.95s cubic-bezier(0.77, 0, 0.175, 1) 0.28s;
+            will-change: transform;
+            transition: transform 0.95s cubic-bezier(0.77, 0, 0.175, 1) 0.22s;
         }
 
-        .curtain-left { transform: translateX(0); }
-        .curtain-right { transform: translateX(0); }
+        .curtain-left { transform: translate3d(0, 0, 0); }
+        .curtain-right { transform: translate3d(0, 0, 0); }
 
-        #openingCurtain.opened .curtain-left { transform: translateX(-100%); }
-        #openingCurtain.opened .curtain-right { transform: translateX(100%); }
+        #openingCurtain.opened .curtain-left { transform: translate3d(-100%, 0, 0); }
+        #openingCurtain.opened .curtain-right { transform: translate3d(100%, 0, 0); }
 
         .opening-drop-line {
             position: absolute;
@@ -119,7 +121,7 @@
             opacity: 0;
             z-index: 3;
             pointer-events: none;
-            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
+            transition: transform 0.38s var(--ease-smooth), opacity 0.2s ease;
         }
 
         #openingCurtain.line-dropping .opening-drop-line {
@@ -129,7 +131,7 @@
 
         #openingCurtain.opened .opening-drop-line {
             opacity: 0;
-            transition: opacity 0.35s ease 0.55s;
+            transition: opacity 0.35s ease 0.5s;
         }
 
         .opening-center {
@@ -142,13 +144,13 @@
             text-align: center;
             padding: 24px;
             z-index: 4;
-            transition: transform 0.35s ease, opacity 0.35s ease;
+            transition: transform 0.35s var(--ease-smooth), opacity 0.35s ease;
         }
 
         #openingCurtain.line-dropping .opening-center,
         #openingCurtain.opened .opening-center {
             opacity: 0;
-            transform: scale(1.06);
+            transform: scale(1.03);
             pointer-events: none;
         }
 
@@ -162,13 +164,14 @@
             width: 100%;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(168, 85, 247, 0.22);
             backdrop-filter: blur(20px);
-            animation: cardFloatBreath 4.2s ease-in-out infinite, fourPointReveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+            will-change: transform;
+            animation: cardFloatBreath 5.5s ease-in-out infinite, softAppear 0.65s var(--ease-smooth) both;
             overflow: hidden;
         }
 
         @keyframes cardFloatBreath {
-            0%, 100% { transform: translateY(0px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 34px rgba(168, 85, 247, 0.2); }
-            50% { transform: translateY(-6px); box-shadow: 0 28px 68px rgba(0, 0, 0, 0.72), 0 0 48px rgba(0, 242, 254, 0.28); }
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            50% { transform: translate3d(0, -5px, 0); }
         }
 
         /* LOGO NO MEIO SEM ANIMAÇÃO (PARADA) */
@@ -194,7 +197,7 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 8px;
-            animation: gradientFlow 5s linear infinite;
+            animation: gradientFlow 7s linear infinite;
         }
 
         @keyframes gradientFlow {
@@ -229,12 +232,12 @@
             justify-content: center;
             gap: 10px;
             box-shadow: 0 8px 28px rgba(88, 101, 242, 0.45);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth);
         }
 
         .btn-discord-hero:hover {
-            transform: translateY(-2px) scale(1.015);
-            box-shadow: 0 12px 34px rgba(0, 242, 254, 0.55);
+            transform: translate3d(0, -2px, 0);
+            box-shadow: 0 12px 32px rgba(0, 242, 254, 0.45);
         }
 
         .btn-enter-gate {
@@ -248,7 +251,7 @@
             font-weight: 700;
             font-size: 0.92rem;
             cursor: pointer;
-            transition: 0.22s ease;
+            transition: transform 0.28s var(--ease-smooth), background 0.25s ease, box-shadow 0.28s var(--ease-smooth);
         }
 
         .btn-enter-gate.primary-logged {
@@ -267,18 +270,18 @@
             left: -120%;
             width: 65%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
             transform: skewX(-22deg);
-            animation: sheenSweep 3.2s ease-in-out infinite;
+            animation: sheenSweep 4.2s ease-in-out infinite;
         }
 
         @keyframes sheenSweep {
             0% { left: -120%; }
-            55%, 100% { left: 160%; }
+            60%, 100% { left: 160%; }
         }
 
         .btn-enter-gate:hover { background: rgba(255, 255, 255, 0.11); }
-        .btn-enter-gate.primary-logged:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 10px 32px rgba(168, 85, 247, 0.5); }
+        .btn-enter-gate.primary-logged:hover { transform: translate3d(0, -2px, 0); box-shadow: 0 10px 30px rgba(168, 85, 247, 0.45); }
 
         .logged-welcome-box {
             display: flex;
@@ -290,7 +293,7 @@
             padding: 10px 16px;
             border-radius: 14px;
             margin-bottom: 16px;
-            animation: badgePulse 2.8s ease-in-out infinite;
+            animation: badgePulse 4s ease-in-out infinite;
         }
 
         @keyframes badgePulse {
@@ -307,25 +310,20 @@
 
         #starfield { position: fixed; inset: 0; z-index: -2; pointer-events: none; }
 
-        @keyframes fourPointReveal {
+        @keyframes softAppear {
             0% {
                 opacity: 0;
-                clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%);
-                transform: scale(0.94);
-            }
-            65% {
-                opacity: 0.92;
-                clip-path: polygon(10% 0%, 90% 0%, 100% 50%, 90% 100%, 10% 100%, 0% 50%);
+                transform: translate3d(0, 14px, 0) scale(0.985);
             }
             100% {
                 opacity: 1;
-                clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 100% 100%, 100% 100%, 0% 100%, 0% 100%, 0% 0%);
-                transform: scale(1);
+                transform: translate3d(0, 0, 0) scale(1);
             }
         }
 
-        .four-point-anim {
-            animation: fourPointReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+        .smooth-anim {
+            will-change: transform, opacity;
+            animation: softAppear 0.55s var(--ease-smooth) both;
         }
 
         nav {
@@ -353,13 +351,13 @@
             font-weight: 800;
             font-size: 1.3rem;
             cursor: pointer;
-            transition: transform 0.2s ease;
+            transition: transform 0.28s var(--ease-smooth), opacity 0.25s ease;
         }
 
-        .brand:hover { transform: scale(1.03); }
+        .brand:hover { transform: translate3d(0, -1px, 0); opacity: 0.95; }
+        .brand:active { transform: scale(0.98); }
 
-        .brand img { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; transition: transform 0.35s ease; }
-        .brand:hover img { transform: rotate(-6deg) scale(1.06); }
+        .brand img { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; }
         .nav-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
         .nav-link {
@@ -372,13 +370,13 @@
             background: transparent;
             border: none;
             cursor: pointer;
-            transition: 0.25s;
+            transition: transform 0.25s var(--ease-smooth), color 0.2s ease, background 0.2s ease;
             display: inline-flex;
             align-items: center;
             gap: 7px;
         }
 
-        .nav-link:hover { color: #fff; background: rgba(255, 255, 255, 0.06); transform: translateY(-1px); }
+        .nav-link:hover { color: #fff; background: rgba(255, 255, 255, 0.06); transform: translate3d(0, -1px, 0); }
 
         .btn-invite {
             background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
@@ -391,10 +389,10 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            transition: 0.25s;
+            transition: transform 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth);
         }
 
-        .btn-invite:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 6px 22px rgba(168, 85, 247, 0.5); }
+        .btn-invite:hover { transform: translate3d(0, -2px, 0); box-shadow: 0 6px 22px rgba(168, 85, 247, 0.45); }
 
         .btn-discord-login {
             background: linear-gradient(135deg, #5865F2, #00f2fe);
@@ -409,10 +407,10 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth);
         }
 
-        .btn-discord-login:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 242, 254, 0.35); }
+        .btn-discord-login:hover { transform: translate3d(0, -2px, 0); box-shadow: 0 6px 20px rgba(0, 242, 254, 0.35); }
 
         .user-pill {
             display: flex;
@@ -422,10 +420,10 @@
             border: 1px solid var(--border-glow);
             padding: 5px 14px 5px 6px;
             border-radius: 999px;
-            transition: transform 0.2s ease;
+            transition: transform 0.25s var(--ease-smooth);
         }
 
-        .user-pill:hover { transform: translateY(-1px); }
+        .user-pill:hover { transform: translate3d(0, -1px, 0); }
 
         .user-pill img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-cyan); }
         .role-badge { font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; }
@@ -446,7 +444,7 @@
             font-size: 0.82rem;
             font-weight: 700;
             margin-bottom: 20px;
-            animation: badgePulse 3s ease-in-out infinite;
+            animation: badgePulse 4s ease-in-out infinite;
         }
 
         .hero h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(2.1rem, 5vw, 3.6rem); line-height: 1.15; margin-bottom: 16px; }
@@ -455,7 +453,7 @@
             background-size: 220% auto;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            animation: gradientFlow 5.5s linear infinite;
+            animation: gradientFlow 7s linear infinite;
         }
         .hero p { color: var(--text-sub); font-size: 1.08rem; max-width: 650px; margin: 0 auto 30px; line-height: 1.6; }
         .hero-buttons { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
@@ -468,16 +466,17 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 16px;
             padding: 24px;
-            transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
-            animation: fourPointReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+            will-change: transform, opacity;
+            transition: transform 0.32s var(--ease-smooth), border-color 0.28s ease, box-shadow 0.32s var(--ease-smooth);
+            animation: softAppear 0.55s var(--ease-smooth) both;
         }
-        .feature-card:nth-child(2) { animation-delay: 0.08s; }
-        .feature-card:nth-child(3) { animation-delay: 0.16s; }
-        .feature-card:nth-child(4) { animation-delay: 0.24s; }
+        .feature-card:nth-child(2) { animation-delay: 0.06s; }
+        .feature-card:nth-child(3) { animation-delay: 0.12s; }
+        .feature-card:nth-child(4) { animation-delay: 0.18s; }
         .feature-card:hover {
-            transform: translateY(-5px);
-            border-color: rgba(0, 242, 254, 0.36);
-            box-shadow: 0 12px 28px rgba(168, 85, 247, 0.16);
+            transform: translate3d(0, -4px, 0);
+            border-color: rgba(0, 242, 254, 0.34);
+            box-shadow: 0 12px 28px rgba(168, 85, 247, 0.14);
         }
         .feature-icon {
             width: 46px;
@@ -491,9 +490,9 @@
             font-size: 1.25rem;
             color: var(--accent-cyan);
             margin-bottom: 14px;
-            transition: transform 0.3s ease;
+            transition: transform 0.3s var(--ease-smooth);
         }
-        .feature-card:hover .feature-icon { transform: scale(1.1) rotate(5deg); }
+        .feature-card:hover .feature-icon { transform: translate3d(0, -2px, 0) scale(1.06); }
 
         .dashboard-area { max-width: 1180px; margin: 30px auto 80px; padding: 0 6%; }
         .guilds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
@@ -507,16 +506,16 @@
             align-items: center;
             text-align: center;
             gap: 14px;
-            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-            animation: fourPointReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+            will-change: transform, opacity;
+            transition: transform 0.3s var(--ease-smooth), border-color 0.25s ease, box-shadow 0.3s var(--ease-smooth);
+            animation: softAppear 0.5s var(--ease-smooth) both;
         }
         .guild-card:hover {
-            transform: translateY(-4px);
+            transform: translate3d(0, -3px, 0);
             border-color: rgba(0, 242, 254, 0.35);
             box-shadow: 0 10px 26px rgba(0, 242, 254, 0.14);
         }
-        .guild-card img { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-cyan); transition: transform 0.3s ease; }
-        .guild-card:hover img { transform: scale(1.06); }
+        .guild-card img { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-cyan); }
         .btn-manage {
             width: 100%;
             padding: 10px;
@@ -526,9 +525,9 @@
             color: #04070d;
             font-weight: 700;
             cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
         }
-        .btn-manage:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 242, 254, 0.35); }
+        .btn-manage:hover { transform: translate3d(0, -1px, 0); box-shadow: 0 6px 18px rgba(0, 242, 254, 0.35); }
         .btn-add-bot {
             width: 100%;
             padding: 10px;
@@ -539,9 +538,9 @@
             text-decoration: none;
             font-weight: 700;
             font-size: 0.9rem;
-            transition: transform 0.2s ease, background 0.2s ease;
+            transition: transform 0.25s var(--ease-smooth), background 0.25s ease;
         }
-        .btn-add-bot:hover { transform: translateY(-1px); background: rgba(168, 85, 247, 0.25); }
+        .btn-add-bot:hover { transform: translate3d(0, -1px, 0); background: rgba(168, 85, 247, 0.25); }
 
         .config-layout { display: grid; grid-template-columns: 240px 1fr; gap: 24px; margin-top: 20px; }
         @media(max-width: 850px) { .config-layout { grid-template-columns: 1fr; } }
@@ -569,10 +568,10 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            transition: 0.2s;
+            transition: transform 0.24s var(--ease-smooth), color 0.2s ease, background 0.2s ease;
         }
 
-        .config-tab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.05); transform: translateX(3px); }
+        .config-tab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.05); transform: translate3d(3px, 0, 0); }
 
         .config-tab-btn.active {
             background: rgba(0, 242, 254, 0.12);
@@ -588,7 +587,8 @@
         }
 
         .cfg-pane {
-            animation: fourPointReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+            will-change: transform, opacity;
+            animation: softAppear 0.42s var(--ease-smooth) both;
         }
 
         .form-group { margin-bottom: 16px; }
@@ -602,7 +602,7 @@
             color: #fff;
             font-family: inherit;
             font-size: 0.92rem;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            transition: border-color 0.22s ease, box-shadow 0.22s ease;
         }
         .form-control:focus, .form-select:focus, .form-textarea:focus {
             outline: none;
@@ -622,10 +622,10 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth);
         }
 
-        .btn-save:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 242, 254, 0.35); }
+        .btn-save:hover { transform: translate3d(0, -2px, 0); box-shadow: 0 8px 24px rgba(0, 242, 254, 0.35); }
 
         .btn-secondary {
             background: rgba(255, 255, 255, 0.08);
@@ -638,10 +638,10 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            transition: transform 0.2s ease, background 0.2s ease;
+            transition: transform 0.25s var(--ease-smooth), background 0.22s ease;
         }
 
-        .btn-secondary:hover { transform: translateY(-1px); background: rgba(255, 255, 255, 0.14); }
+        .btn-secondary:hover { transform: translate3d(0, -1px, 0); background: rgba(255, 255, 255, 0.14); }
 
         .toast {
             position: fixed;
@@ -656,7 +656,7 @@
             font-weight: 600;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
             display: none;
-            animation: fourPointReveal 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation: softAppear 0.35s var(--ease-smooth) both;
         }
     </style>
 </head>
@@ -696,7 +696,7 @@
     </div>
 
     <nav>
-        <div class="brand" onclick="showHome()">
+        <div class="brand" role="button" tabindex="0" title="Voltar para a tela inicial" onclick="goHomeFromBrand()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goHomeFromBrand();}">
             <img src="logo.png" alt="Lyra" onerror="this.style.display='none'">
             <span>LYRA</span>
         </div>
@@ -710,7 +710,7 @@
     </nav>
 
     <div id="homeView">
-        <section class="hero four-point-anim">
+        <section class="hero smooth-anim">
             <div class="hero-badge"><i class="fa-solid fa-sparkles"></i> UNIVERSO LYRA</div>
             <h1>Controle total do seu servidor com <span>Lyra</span></h1>
             <p>Configure tickets, boas-vindas, auto-moderação, canal armadilha e muito mais em um painel rápido e intuitivo.</p>
@@ -1042,8 +1042,29 @@
         }
 
         function showHome() {
-            document.getElementById('homeView').style.display = 'block';
+            const curtain = document.getElementById('openingCurtain');
+            if (curtain) {
+                curtain.classList.remove('line-dropping');
+                curtain.classList.add('opened');
+            }
+            document.getElementById('guildConfigBox').style.display = 'none';
             document.getElementById('dashboardView').style.display = 'none';
+            const home = document.getElementById('homeView');
+            home.style.display = 'block';
+            const hero = home.querySelector('.hero');
+            if (hero) {
+                hero.style.animation = 'none';
+                void hero.offsetWidth;
+                hero.style.animation = '';
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHomeFromBrand() {
+            if (window.location.pathname.endsWith('/index.html')) {
+                window.history.replaceState({}, document.title, '/');
+            }
+            showHome();
         }
 
         async function openServersSection() {
@@ -1051,12 +1072,17 @@
                 window.location.href = '/auth/discord';
                 return;
             }
+            const curtain = document.getElementById('openingCurtain');
+            if (curtain) {
+                curtain.classList.remove('line-dropping');
+                curtain.classList.add('opened');
+            }
             document.getElementById('homeView').style.display = 'none';
             const dash = document.getElementById('dashboardView');
             dash.style.display = 'block';
-            dash.classList.remove('four-point-anim');
+            dash.classList.remove('smooth-anim');
             void dash.offsetWidth;
-            dash.classList.add('four-point-anim');
+            dash.classList.add('smooth-anim');
 
             document.getElementById('guildConfigBox').style.display = 'none';
             const grid = document.getElementById('guildsGrid');
