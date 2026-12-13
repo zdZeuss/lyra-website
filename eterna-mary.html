@@ -43,11 +43,10 @@
             display: block;
         }
 
-        /* Overlay de transição de entrada e saída */
         .transition-overlay {
             position: fixed;
             inset: 0;
-            background: #000000;
+            background: rgba(0, 0, 0, 0.92);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -56,7 +55,7 @@
             z-index: 30;
             opacity: 1;
             visibility: visible;
-            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s ease;
+            transition: opacity 3.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 3.2s ease;
         }
 
         .transition-overlay.is-hidden {
@@ -69,19 +68,21 @@
             opacity: 1;
             visibility: visible;
             pointer-events: all;
+            background: #000000;
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
         }
 
         .transition-symbol {
-            width: 92px;
-            height: 92px;
+            width: 100px;
+            height: 100px;
             object-fit: contain;
-            filter: grayscale(100%) contrast(1.25) drop-shadow(0 0 18px rgba(255, 255, 255, 0.38));
+            filter: grayscale(100%) contrast(1.25) drop-shadow(0 0 22px rgba(255, 255, 255, 0.45));
             opacity: 0;
-            transform: scale(0.85);
+            transform: scale(0.84);
         }
 
         .transition-overlay.is-opening .transition-symbol {
-            animation: symbolOpenPulse 1.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: symbolOpen15s 12s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .transition-overlay.is-closing .transition-symbol {
@@ -90,7 +91,7 @@
 
         .transition-label {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             letter-spacing: 3px;
             text-transform: uppercase;
             color: var(--text-soft);
@@ -98,7 +99,7 @@
         }
 
         .transition-overlay.is-opening .transition-label {
-            animation: symbolOpenPulse 1.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: symbolOpen15s 12s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .transition-overlay.is-closing .transition-label {
@@ -107,37 +108,69 @@
             transition: opacity 0.4s ease;
         }
 
-        @keyframes symbolOpenPulse {
+        .skip-intro-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 35;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.35s ease, color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .skip-intro-btn:hover {
+            color: var(--text-white);
+            border-color: rgba(255, 255, 255, 0.45);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .skip-intro-btn.is-hidden {
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+        }
+
+        @keyframes symbolOpen15s {
             0% {
                 opacity: 0;
                 transform: scale(0.84);
             }
-            36% {
+            20% {
                 opacity: 1;
-                transform: scale(1.05);
+                transform: scale(1.04);
             }
-            70% {
+            48% {
+                opacity: 0.92;
+                transform: scale(1.08);
+            }
+            74% {
                 opacity: 1;
-                transform: scale(1);
+                transform: scale(1.02);
             }
             100% {
                 opacity: 0;
-                transform: scale(1.1);
+                transform: scale(1.14);
             }
         }
 
         @keyframes symbolClosePulse {
             0% {
                 opacity: 0;
-                transform: scale(0.88);
+                transform: scale(0.86);
             }
             100% {
                 opacity: 1;
-                transform: scale(1);
+                transform: scale(1.04);
             }
         }
 
-        /* Conteúdo principal: ganha brilho ao abrir e escurece ao fechar */
+        /* Brilho subindo de forma lenta até os 15 segundos */
         .tribute-shell {
             position: relative;
             z-index: 2;
@@ -145,9 +178,9 @@
             display: flex;
             flex-direction: column;
             opacity: 0;
-            filter: brightness(0.12) blur(6px);
+            filter: brightness(0.06) blur(8px);
             transform: scale(0.985);
-            transition: opacity 1.1s ease, filter 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: opacity 3.8s ease, filter 4.2s cubic-bezier(0.16, 1, 0.3, 1), transform 4.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .tribute-shell.is-revealed {
@@ -156,9 +189,16 @@
             transform: scale(1);
         }
 
+        .tribute-shell.is-fast-revealed {
+            opacity: 1;
+            filter: brightness(1) blur(0px);
+            transform: scale(1);
+            transition: opacity 0.55s ease, filter 0.6s ease, transform 0.6s ease;
+        }
+
         .tribute-shell.is-exiting {
             opacity: 0;
-            filter: brightness(0.1) blur(5px);
+            filter: brightness(0.08) blur(6px);
             transform: scale(0.985);
             transition: opacity 0.65s ease, filter 0.65s ease, transform 0.65s ease;
         }
@@ -344,7 +384,8 @@
             .transition-symbol,
             .transition-label,
             .transition-overlay,
-            .tribute-shell {
+            .tribute-shell,
+            .skip-intro-btn {
                 animation: none !important;
                 transition: none !important;
             }
@@ -361,11 +402,14 @@
 
     <canvas id="starfieldCanvas" aria-hidden="true"></canvas>
 
-    <!-- Camada de transição ao abrir e ao fechar -->
     <div id="transitionOverlay" class="transition-overlay is-opening" aria-hidden="true">
         <img src="./logo.png" alt="Logo Lyra" class="transition-symbol" onerror="this.style.display='none'">
         <span id="transitionLabel" class="transition-label">Universo Lyra</span>
     </div>
+
+    <button id="skipIntroBtn" type="button" class="skip-intro-btn">
+        Pular animação
+    </button>
 
     <div id="tributeShell" class="tribute-shell">
         <header class="topbar">
@@ -427,25 +471,44 @@
             const label = document.getElementById('transitionLabel');
             const shell = document.getElementById('tributeShell');
             const backLink = document.getElementById('backToTeamLink');
+            const skipBtn = document.getElementById('skipIntroBtn');
             let isLeaving = false;
+            let revealTimer = null;
 
-            function revealTribute() {
+            function revealTribute(fast) {
+                if (revealTimer) {
+                    clearTimeout(revealTimer);
+                    revealTimer = null;
+                }
+                if (skipBtn) {
+                    skipBtn.classList.add('is-hidden');
+                }
                 if (overlay) {
+                    overlay.style.transition = fast ? 'opacity 0.45s ease, visibility 0.45s ease' : '';
                     overlay.classList.remove('is-opening');
                     overlay.classList.add('is-hidden');
                 }
                 if (shell) {
-                    shell.classList.add('is-revealed');
+                    shell.classList.remove('is-revealed', 'is-fast-revealed');
+                    shell.classList.add(fast ? 'is-fast-revealed' : 'is-revealed');
                 }
             }
 
             if (reducedMotion) {
-                revealTribute();
+                revealTribute(true);
             } else {
-                setTimeout(revealTribute, 1700);
+                // Completa a subida do brilho por volta de 15 segundos
+                revealTimer = setTimeout(function () {
+                    revealTribute(false);
+                }, 11500);
             }
 
-            // Animação ao clicar em "Voltar para Equipe": escurece e mostra a logo antes de sair
+            if (skipBtn) {
+                skipBtn.addEventListener('click', function () {
+                    revealTribute(true);
+                });
+            }
+
             if (backLink) {
                 backLink.addEventListener('click', function (event) {
                     const targetHref = backLink.getAttribute('href');
@@ -453,13 +516,16 @@
 
                     event.preventDefault();
                     isLeaving = true;
+                    if (revealTimer) clearTimeout(revealTimer);
+                    if (skipBtn) skipBtn.classList.add('is-hidden');
 
                     if (label) label.textContent = 'Voltando para Equipe';
                     if (shell) {
-                        shell.classList.remove('is-revealed');
+                        shell.classList.remove('is-revealed', 'is-fast-revealed');
                         shell.classList.add('is-exiting');
                     }
                     if (overlay) {
+                        overlay.style.transition = '';
                         overlay.classList.remove('is-hidden', 'is-opening');
                         overlay.classList.add('is-closing');
                     }
@@ -470,18 +536,16 @@
                 });
             }
 
-            // Garante estado limpo caso o usuário volte pelo botão do navegador (bfcache)
             window.addEventListener('pageshow', function (event) {
                 if (event.persisted) {
                     isLeaving = false;
                     if (label) label.textContent = 'Universo Lyra';
                     if (overlay) overlay.classList.remove('is-closing');
                     if (shell) shell.classList.remove('is-exiting');
-                    revealTribute();
+                    revealTribute(true);
                 }
             });
 
-            // Estrelas cadentes no fundo preto
             const canvas = document.getElementById('starfieldCanvas');
             if (!canvas) return;
 
