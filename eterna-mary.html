@@ -271,7 +271,7 @@
 
     <div id="lyraStage" class="lyra-stage" aria-hidden="true">
         <img src="./logo.png" alt="Logo Lyra" class="lyra-stage-logo" onerror="this.style.display='none'">
-        <span id="lyraStageTitle" class="lyra-stage-title">Universo Lyra</span>
+        <span id="lyraStageTitle" class="lyra-stage-title">Eterna Mary</span>
     </div>
 
     <div id="tributeShell" class="tribute-shell">
@@ -329,11 +329,22 @@
 
     <script>
         (function () {
-            const TRANSITION_MS = 5000; // Ajuste aqui se quiser mais longo ou mais curto
+            const TRANSITION_MS = 5000;
             const stage = document.getElementById('lyraStage');
             const stageTitle = document.getElementById('lyraStageTitle');
             const shell = document.getElementById('tributeShell');
             const backLink = document.getElementById('backToTeamLink');
+
+            let cameFromEquipe = false;
+            try {
+                const params = new URLSearchParams(window.location.search);
+                cameFromEquipe = params.get('from') === 'equipe' || sessionStorage.getItem('lyra_from_equipe') === '1';
+                sessionStorage.removeItem('lyra_from_equipe');
+            } catch (_) {}
+
+            if (stageTitle) {
+                stageTitle.textContent = cameFromEquipe ? 'Eterna Mary' : 'Universo Lyra';
+            }
 
             let enterTimer = null;
             let exitTimer = null;
