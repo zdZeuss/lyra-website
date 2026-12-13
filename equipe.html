@@ -391,7 +391,7 @@
         animate();
 
         (function () {
-            const TRANSITION_MS = 5000; // Ajuste aqui se quiser mais longo ou mais curto
+            const TRANSITION_MS = 5000;
             const exitScreen = document.getElementById('lyraExitScreen');
             const openMaryLink = document.getElementById('openMaryLink');
             let navTimer = null;
@@ -399,14 +399,16 @@
 
             if (openMaryLink && exitScreen) {
                 openMaryLink.addEventListener('click', function (e) {
-                    const href = openMaryLink.getAttribute('href') || 'eterna-mary.html';
+                    const baseHref = openMaryLink.getAttribute('href') || 'eterna-mary.html';
+                    const targetHref = baseHref.includes('?') ? `${baseHref}&from=equipe` : `${baseHref}?from=equipe`;
                     if (navigating) return;
                     e.preventDefault();
                     navigating = true;
+                    try { sessionStorage.setItem('lyra_from_equipe', '1'); } catch (_) {}
                     exitScreen.classList.add('is-active');
                     if (navTimer) clearTimeout(navTimer);
                     navTimer = setTimeout(function () {
-                        window.location.href = href;
+                        window.location.href = targetHref;
                     }, TRANSITION_MS);
                 });
             }
