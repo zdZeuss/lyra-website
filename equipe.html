@@ -4,528 +4,484 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lyra — Central & Equipe</title>
+    <link rel="icon" type="image/png" href="logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #060911;
-            --card-bg: rgba(13, 18, 28, 0.88);
-            --text-color: #f8fafc;
-            --text-sub: #94a3b8;
+            --bg-dark: #05060b;
+            --card-bg: rgba(15, 17, 26, 0.9);
+            --primary: #a855f7;
+            --secondary: #00f2fe;
+            --accent: #ec4899;
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
         }
 
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
 
         body {
-            margin: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
             min-height: 100vh;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background:
-                radial-gradient(circle at 18% 20%, rgba(139, 92, 246, 0.14), transparent 42%),
-                radial-gradient(circle at 82% 78%, rgba(56, 189, 248, 0.12), transparent 45%),
-                var(--bg-dark);
-            color: var(--text-color);
+            position: relative;
+        }
+
+        .lyra-exit-screen {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 9999;
             display: flex;
             flex-direction: column;
-        }
-
-        .topbar {
-            width: 100%;
-            height: 68px;
-            padding: 0 36px;
-            display: flex;
             align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-            background: rgba(6, 9, 17, 0.72);
-            backdrop-filter: blur(10px);
+            justify-content: center;
+            gap: 14px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
         }
 
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            color: #ffffff;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 1.05rem;
+        .lyra-exit-screen.is-active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: all;
         }
 
-        .brand-icon {
-            color: #60a5fa;
-            font-size: 0.95rem;
+        .lyra-exit-logo {
+            width: 96px;
+            height: 96px;
+            object-fit: contain;
+            filter: grayscale(100%) brightness(1.4) contrast(1.25) drop-shadow(0 0 24px rgba(255, 255, 255, 0.75));
+            opacity: 1;
+            transform: scale(1);
         }
 
-        .topbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .home-link {
-            color: #cbd5e1;
-            text-decoration: none;
+        .lyra-exit-label {
+            font-family: 'Outfit', sans-serif;
             font-size: 0.9rem;
-            font-weight: 500;
-            transition: color 0.2s ease;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-shadow: 0 0 14px rgba(255, 255, 255, 0.5);
+            opacity: 1;
         }
 
-        .home-link:hover {
-            color: #ffffff;
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at 50% 30%, rgba(168, 85, 247, 0.12) 0%, rgba(5, 6, 11, 0.95) 70%);
+            z-index: -2;
         }
 
-        .discord-btn {
-            background: #e855b8;
-            color: #ffffff;
-            text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: 700;
-            padding: 8px 14px;
-            border-radius: 8px;
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 8%;
+            backdrop-filter: blur(12px);
+            background: rgba(5, 6, 11, 0.8);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .logo {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            transition: opacity 0.2s ease, transform 0.2s ease;
-        }
-
-        .discord-btn:hover {
-            opacity: 0.92;
-            transform: translateY(-1px);
-        }
-
-        .page-wrap {
-            width: 100%;
-            max-width: 1080px;
-            margin: 0 auto;
-            padding: 52px 24px 72px;
-            flex: 1;
-        }
-
-        .page-title {
-            text-align: center;
-            font-size: clamp(1.7rem, 3vw, 2.35rem);
+            gap: 12px;
+            font-family: 'Outfit', sans-serif;
             font-weight: 800;
-            letter-spacing: -0.02em;
-            margin: 0 0 42px;
-            color: #ffffff;
+            font-size: 1.75rem;
+            line-height: 1;
+        }
+
+        .logo-img {
+            height: 44px;
+            width: auto;
+            max-width: 68px;
+            object-fit: contain;
+            display: block;
+            filter: drop-shadow(0 0 14px rgba(0, 242, 254, 0.45));
+        }
+
+        .logo-text {
+            font-size: 1.75rem;
+            line-height: 1;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-back {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .btn-back:hover { color: var(--text-main); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 10px 22px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.6);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 70px 20px 30px 20px;
+        }
+
+        .hero h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            background: linear-gradient(to right, #fff, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .team-container {
+            max-width: 1100px;
+            margin: 20px auto 80px auto;
+            padding: 0 20px;
         }
 
         .team-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
         }
 
-        @media (max-width: 920px) {
-            .team-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 600px) {
-            .topbar {
-                padding: 0 18px;
-            }
-            .team-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .member-card {
-            background: var(--card-bg);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 14px;
-            padding: 20px 22px 22px;
-            cursor: pointer;
-            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-            display: flex;
-            flex-direction: column;
-            min-height: 158px;
-        }
-
-        .member-card:hover {
-            transform: translateY(-3px);
-            border-color: rgba(255, 255, 255, 0.2);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-        }
-
-        .member-header-line {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 700;
-            font-size: 1rem;
-            padding-bottom: 12px;
-            margin-bottom: 14px;
-            border-bottom: 2px solid var(--accent-line, #8b5cf6);
-            color: var(--accent-line, #e2e8f0);
-        }
-
-        .member-roles-text {
-            color: #e2e8f0;
-            font-size: 0.88rem;
-            font-weight: 600;
-            line-height: 1.45;
-            margin-bottom: 4px;
-        }
-
-        .member-sub-text {
-            color: var(--text-sub);
-            font-size: 0.84rem;
-            line-height: 1.45;
-        }
-
-        .memorial-wrap {
+        .tribute-cta-wrap {
             margin-top: 38px;
             display: flex;
             justify-content: center;
         }
 
-        .memorial-btn {
-            background: rgba(16, 22, 34, 0.92);
-            color: #e2e8f0;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 10px;
-            padding: 10px 18px;
-            font-size: 0.88rem;
-            font-weight: 600;
-            cursor: pointer;
+        .btn-mary-bottom {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            transition: border-color 0.2s ease, background 0.2s ease;
-        }
-
-        .memorial-btn:hover {
-            border-color: rgba(255, 255, 255, 0.3);
-            background: rgba(24, 32, 48, 0.96);
-        }
-
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(3, 6, 12, 0.82);
-            backdrop-filter: blur(8px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 100;
-        }
-
-        .modal-backdrop.open {
-            display: flex;
-        }
-
-        .modal-card {
-            width: 100%;
-            max-width: 490px;
-            background: #0f1522;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 18px;
-            overflow: hidden;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-        }
-
-        .modal-banner {
-            height: 132px;
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.42), rgba(56, 189, 248, 0.28));
-            position: relative;
-            z-index: 1;
-            overflow: hidden;
-        }
-
-        .modal-banner img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: none;
-            position: relative;
-            z-index: 1;
-        }
-
-        .modal-body {
-            padding: 0 22px 22px;
-            position: relative;
-            z-index: 3;
-        }
-
-        .modal-avatar {
-            width: 82px;
-            height: 82px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid var(--accent-line, #38bdf8);
-            margin-top: -41px;
-            background: #0f1522;
-            display: block;
-            margin-bottom: 12px;
-            position: relative;
-            z-index: 4;
-            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7);
-        }
-
-        .modal-badge {
-            display: inline-block;
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 3px 9px;
+            gap: 10px;
+            padding: 13px 26px;
             border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            background: rgba(15, 17, 26, 0.92);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s, background 0.2s;
+        }
+
+        .btn-mary-bottom:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.45);
             background: rgba(255, 255, 255, 0.08);
-            color: #cbd5e1;
+        }
+
+        .team-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            transition: transform 0.3s, border-color 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .team-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(168, 85, 247, 0.4);
+        }
+
+        .team-card .header-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
             margin-bottom: 12px;
         }
 
-        .modal-close {
-            margin-top: 18px;
-            background: rgba(255, 255, 255, 0.08);
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            padding: 10px 16px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: 700;
+        .team-card i, .team-card span {
+            font-size: 1.2rem;
         }
+
+        .base-font { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
+        .name-yuki { color: #a855f7; text-shadow: 0 0 8px rgba(168, 85, 247, 0.6); }
+
+        @keyframes pcLedVibrant {
+            0%   { color: #ff2a85; text-shadow: 0 0 10px #ff2a85, 0 0 20px rgba(255, 42, 133, 0.7); }
+            25%  { color: #c084fc; text-shadow: 0 0 10px #c084fc, 0 0 20px rgba(192, 132, 252, 0.7); }
+            50%  { color: #22d3ee; text-shadow: 0 0 10px #22d3ee, 0 0 20px rgba(34, 211, 238, 0.7); }
+            75%  { color: #fbbf24; text-shadow: 0 0 10px #fbbf24, 0 0 20px rgba(251, 191, 36, 0.7); }
+            100% { color: #ff2a85; text-shadow: 0 0 10px #ff2a85, 0 0 20px rgba(255, 42, 133, 0.7); }
+        }
+        .name-misa, .icon-misa {
+            display: inline-block;
+            animation: pcLedVibrant 4.2s linear infinite;
+        }
+
+        @keyframes ledYukoAnim {
+            0%, 100% { color: #00fffc; text-shadow: 0 0 10px #00fffc, 0 0 20px rgba(0, 255, 252, 0.8); }
+            50% { color: #007bff; text-shadow: 0 0 10px #007bff, 0 0 20px rgba(0, 123, 255, 0.8); }
+        }
+        .name-yuko, .icon-yuko { animation: ledYukoAnim 6s ease-in-out infinite; }
+
+        .name-jpedro { color: #facc15; text-shadow: 0 0 8px rgba(250, 204, 21, 0.6); }
+        .name-wd { color: #38bdf8; text-shadow: 0 0 8px rgba(56, 189, 248, 0.6); }
+        .name-yuna { color: #ec4899; text-shadow: 0 0 8px rgba(236, 72, 153, 0.6); }
+
+        /* Tempo simétrico exato entre branco e preto no nome e na nuvem */
+        @keyframes ledNyra {
+            0% {
+                color: #ffffff;
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
+            }
+            25% {
+                color: #ffffff;
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
+            }
+            50% {
+                color: #000000;
+                text-shadow: 0 0 1px rgba(255, 255, 255, 0.35);
+            }
+            75% {
+                color: #000000;
+                text-shadow: 0 0 1px rgba(255, 255, 255, 0.35);
+            }
+            100% {
+                color: #ffffff;
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
+            }
+        }
+        .name-nyra, .icon-nyra { animation: ledNyra 4.2s linear infinite; }
+
+        .name-vanilla { color: #ef4444; text-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
+
+        .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; }
+
+        @keyframes pcLedBarSync {
+            0%   { background-color: #ff2a85; box-shadow: 0 0 10px #ff2a85, 0 0 18px rgba(255, 42, 133, 0.75); }
+            25%  { background-color: #c084fc; box-shadow: 0 0 10px #c084fc, 0 0 18px rgba(192, 132, 252, 0.75); }
+            50%  { background-color: #22d3ee; box-shadow: 0 0 10px #22d3ee, 0 0 18px rgba(34, 211, 238, 0.75); }
+            75%  { background-color: #fbbf24; box-shadow: 0 0 10px #fbbf24, 0 0 18px rgba(251, 191, 36, 0.75); }
+            100% { background-color: #ff2a85; box-shadow: 0 0 10px #ff2a85, 0 0 18px rgba(255, 42, 133, 0.75); }
+        }
+        .bar-misa {
+            height: 2.5px;
+            animation: pcLedBarSync 4.2s linear infinite;
+            margin: 12px 0 14px 0;
+            border-radius: 2px;
+        }
+
+        @keyframes barYukoAnim {
+            0%, 100% { background-color: #00fffc; box-shadow: 0 0 10px #00fffc, 0 0 18px rgba(0, 255, 252, 0.8); }
+            50% { background-color: #007bff; box-shadow: 0 0 10px #007bff, 0 0 18px rgba(0, 123, 255, 0.8); }
+        }
+        .bar-yuko { height: 2px; animation: barYukoAnim 6s ease-in-out infinite; margin: 12px 0 14px 0; border-radius: 2px; }
+
+        .bar-jpedro { height: 2px; background-color: #facc15; box-shadow: 0 0 8px #facc15; margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-wd { height: 2px; background-color: #38bdf8; box-shadow: 0 0 8px #38bdf8; margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-yuna { height: 2px; background-color: #ec4899; box-shadow: 0 0 8px #ec4899; margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-nyra { height: 2px; background-color: #ffffff; box-shadow: 0 0 8px #ffffff; margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-vanilla { height: 2px; background-color: #ef4444; box-shadow: 0 0 8px #ef4444; margin: 12px 0 14px 0; border-radius: 2px; }
+
+        .team-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
+        .icon-yuki { color: #a855f7; }
+        .icon-jpedro { color: #facc15; }
+        .icon-wd { color: #38bdf8; }
+        .icon-yuna { color: #ec4899; }
+        .icon-vanilla { color: #ef4444; }
     </style>
 </head>
 <body>
-    <header class="topbar">
-        <a href="index.html" class="brand">
-            <i class="fa-solid fa-code brand-icon"></i>
-            <span>Lyra</span>
-        </a>
-        <div class="topbar-actions">
-            <a href="index.html" class="home-link">← Início</a>
-            <a href="https://discord.com" target="_blank" rel="noopener noreferrer" class="discord-btn">
-                <i class="fa-brands fa-discord"></i>
-                <span>Adicionar ao Discord</span>
-            </a>
+
+    <div id="lyraExitScreen" class="lyra-exit-screen" aria-hidden="true">
+        <img src="./logo.png" alt="Logo Lyra" class="lyra-exit-logo" onerror="this.style.display='none'">
+        <span class="lyra-exit-label">Eterna Mary</span>
+    </div>
+
+    <div class="bg-overlay"></div>
+    <canvas id="particles-canvas"></canvas>
+
+    <nav>
+        <div class="logo">
+            <img
+                src="./logo.png"
+                alt="Logo Lyra"
+                class="logo-img"
+                onerror="this.style.display='none'; document.getElementById('logoFallbackIcon').style.display='inline-block';"
+            >
+            <i id="logoFallbackIcon" class="fa-solid fa-gem" style="display:none; color: var(--secondary);"></i>
+            <span class="logo-text">Lyra</span>
         </div>
+        <div class="nav-links">
+            <a href="index.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Início</a>
+            <a href="https://discord.com" target="_blank" class="btn-primary"><i class="fa-brands fa-discord"></i> Adicionar ao Discord</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1><i class="fa-solid fa-code"></i> Nossa Equipe (8 Membros)</h1>
     </header>
 
-    <main class="page-wrap">
-        <h1 class="page-title">&lt;/&gt; Nossa Equipe (8 Membros)</h1>
-        <div id="teamGrid" class="team-grid"></div>
-        <div class="memorial-wrap">
-            <button type="button" class="memorial-btn" onclick="openMemorialModal()">
+    <main class="team-container">
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="header-info"><span class="icon-yuki">☪</span><h3 class="base-font name-yuki">Yuki</h3></div>
+                <div class="bar-yuki"></div>
+                <p>Fundador & Dev Principal<br>Responsável pelo código, comandos e projeto da Lyra.</p>
+            </div>
+            <div class="team-card">
+                <div class="header-info"><i class="fa-solid fa-star icon-misa"></i><h3 class="base-font name-misa">Misa</h3></div>
+                <div class="bar-misa"></div>
+                <p>Scripter / Dubladora / Designer<br>Co Owner da Comunidade da Lyra.</p>
+            </div>
+            <div class="team-card">
+                <div class="header-info"><i class="fa-solid fa-snowflake icon-yuko"></i><h3 class="base-font name-yuko">Yuko</h3></div>
+                <div class="bar-yuko"></div>
+                <p>Dubladora / Designer<br>Lead Manager da Comunidade da Lyra.</p>
+            </div>
+            <div class="team-card">
+                <div class="header-info"><i class="fa-solid fa-sun icon-jpedro"></i><h3 class="base-font name-jpedro">JPedro</h3></div>
+                <div class="bar-jpedro"></div>
+                <p>Modelador / Animador<br>Lead Manager da Comunidade da Lyra.</p>
+            </div>
+            <div class="team-card">
+                <div class="header-info"><i class="fa-solid fa-bolt icon-wd"></i><h3 class="base-font name-wd">Wdzintws</h3></div>
+                <div class="bar-wd"></div>
+                <p>Lead Manager da comunidade da Lyra.<br>Faz Todas as Funções.</p>
+            </div>
+            <div class="team-card">
+                <div class="header-info"><i class="fa-solid fa-crown icon-yuna"></i><h3 class="base-font name-yuna">Yuna</h3></div>
+                <div class="bar-yuna"></div>
+                <p>Lead Manager da comunidade da Lyra.<br>Master e Scripter.</p>
+            </div>
+            <div class="team-card">
+                <div class="header-info"><i class="fa-solid fa-cloud icon-nyra"></i><h3 class="base-font name-nyra">Nyra</h3></div>
+                <div class="bar-nyra"></div>
+                <p>Lead Manager da comunidade da Lyra.<br>Scripter / Dubladora / Designer.</p>
+            </div>
+            <div class="team-card">
+                <div class="header-info"><i class="fa-solid fa-tree icon-vanilla"></i><h3 class="base-font name-vanilla">Vanilla</h3></div>
+                <div class="bar-vanilla"></div>
+                <p>Scripter<br>Nova integrante da equipe de devs da Lyra.</p>
+            </div>
+        </div>
+
+        <div class="tribute-cta-wrap">
+            <a id="openMaryLink" href="eterna-mary.html" class="btn-mary-bottom">
                 <i class="fa-solid fa-star"></i>
                 <span>Eterna Mary</span>
-            </button>
+            </a>
         </div>
     </main>
 
-    <div id="memberModal" class="modal-backdrop" onclick="if(event.target===this) closeMemberModal()">
-        <div class="modal-card">
-            <div class="modal-banner">
-                <img id="modalBannerImg" src="" alt="Banner">
-            </div>
-            <div class="modal-body">
-                <img id="modalAvatarImg" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Avatar" class="modal-avatar">
-                <h2 id="modalName" style="margin: 0 0 6px;"></h2>
-                <span id="modalBannerType" class="modal-badge">Banner Estático</span>
-                <div id="modalRoles" style="color: #93c5fd; font-size: 0.9rem; font-weight: 600; margin-bottom: 12px;"></div>
-                <p id="modalBio" style="color: #e2e8f0; line-height: 1.55; margin: 0; white-space: pre-wrap;"></p>
-                <button type="button" class="modal-close" onclick="closeMemberModal()">Fechar</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="memorialModal" class="modal-backdrop" onclick="if(event.target===this) closeMemorialModal()">
-        <div class="modal-card">
-            <div class="modal-banner"></div>
-            <div class="modal-body">
-                <div class="modal-avatar" style="display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fbbf24;">
-                    <i class="fa-solid fa-star"></i>
-                </div>
-                <h2 style="margin: 0 0 8px;">Eterna Mary</h2>
-                <p style="color: #cbd5e1; line-height: 1.6; margin: 0;">
-                    Homenagem permanente da equipe e da comunidade da Lyra à memória de Mary.
-                </p>
-                <button type="button" class="modal-close" onclick="closeMemorialModal()">Fechar</button>
-            </div>
-        </div>
-    </div>
-
     <script>
-        const DEV_API_BASE = 'https://lyra-dev-z396.onrender.com';
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
 
-        const MEMBERS = {
-            yuki: {
-                name: 'Yuki',
-                icon: 'fa-code',
-                color: '#8b5cf6',
-                discordId: '758548606348427294',
-                roles: 'Fundador & Dev Principal • Responsável pelo código, comandos e projeto da Lyra.',
-                bio: 'Criador e desenvolvedor principal da Lyra. Focando na arquitetura do bot, comandos, estabilidade do sistema e na evolução do universo da equipe.',
-                avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
-                banner: '',
-                bannerType: 'estatico'
-            },
-            misa: {
-                name: 'Misa',
-                icon: 'fa-star',
-                color: '#f97316',
-                discordId: '',
-                roles: 'Scripter / Dubladora / Designer • Co Owner da Comunidade da Lyra.',
-                bio: 'Co-owner da comunidade da Lyra, atuando com scripts, dublagem e design.',
-                avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
-                banner: '',
-                bannerType: 'animado'
-            },
-            yuko: {
-                name: 'Yuko',
-                icon: 'fa-snowflake',
-                color: '#38bdf8',
-                discordId: '',
-                roles: 'Dubladora / Designer • Lead Manager da Comunidade da Lyra.',
-                bio: 'Lead Manager da comunidade da Lyra, cuidando de dublagem e design.',
-                avatar: 'https://cdn.discordapp.com/embed/avatars/2.png',
-                banner: '',
-                bannerType: 'estatico'
-            },
-            jpedro: {
-                name: 'JPedro',
-                icon: 'fa-gear',
-                color: '#eab308',
-                discordId: '',
-                roles: 'Modelador / Animador • Lead Manager da Comunidade da Lyra.',
-                bio: 'Modelador, animador e Lead Manager da comunidade da Lyra.',
-                avatar: 'https://cdn.discordapp.com/embed/avatars/3.png',
-                banner: '',
-                bannerType: 'estatico'
-            },
-            wdzintws: {
-                name: 'Wdzintws',
-                icon: 'fa-bolt',
-                color: '#22c55e',
-                discordId: '',
-                roles: 'Lead Manager da comunidade da Lyra • Faz Todas as Funções.',
-                bio: 'Lead Manager da comunidade da Lyra, atuando em diversas frentes.',
-                avatar: 'https://cdn.discordapp.com/embed/avatars/4.png',
-                banner: '',
-                bannerType: 'estatico'
-            },
-            yuna: {
-                name: 'Yuna',
-                icon: 'fa-crown',
-                color: '#ec4899',
-                discordId: '',
-                roles: 'Lead Manager da comunidade da Lyra • Master e Scripter.',
-                bio: 'Lead Manager, Master e Scripter da Lyra.',
-                avatar: 'https://cdn.discordapp.com/embed/avatars/5.png',
-                banner: '',
-                bannerType: 'estatico'
-            },
-            nyra: {
-                name: 'Nyra',
-                icon: 'fa-moon',
-                color: '#94a3b8',
-                discordId: '',
-                roles: 'Lead Manager da comunidade da Lyra • Scripter / Dubladora / Designer.',
-                bio: 'Lead Manager da comunidade da Lyra.',
-                avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
-                banner: '',
-                bannerType: 'estatico'
-            },
-            vanilla: {
-                name: 'Vanilla',
-                icon: 'fa-wand-sparkles',
-                color: '#ef4444',
-                discordId: '',
-                roles: 'Scripter • Nova integrante da equipe de devs da Lyra.',
-                bio: 'Scripter e nova integrante da equipe de devs da Lyra.',
-                avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
-                banner: '',
-                bannerType: 'estatico'
-            }
-        };
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
 
-        function splitRoleLines(rolesText) {
-            const parts = String(rolesText || '').split('•').map(s => s.trim()).filter(Boolean);
-            return {
-                line1: parts[0] || '',
-                line2: parts.slice(1).join(' • ')
-            };
+        const particles = Array.from({ length: 60 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            radius: Math.random() * 2 + 0.5,
+            speedX: (Math.random() - 0.5) * 0.3,
+            speedY: Math.random() * 0.7 + 0.2,
+            opacity: Math.random() * 0.7 + 0.3
+        }));
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(0, 242, 254, ${p.opacity})`;
+                ctx.fill();
+                p.x += p.speedX;
+                p.y += p.speedY;
+                if (p.y > height) { p.y = 0; p.x = Math.random() * width; }
+                if (p.x > width || p.x < 0) { p.x = Math.random() * width; }
+            });
+            requestAnimationFrame(animate);
         }
+        animate();
 
-        function renderTeamGrid() {
-            const grid = document.getElementById('teamGrid');
-            grid.innerHTML = Object.entries(MEMBERS).map(([id, m]) => {
-                const lines = splitRoleLines(m.roles);
-                return `
-                    <div class="member-card" style="--accent-line: ${m.color};" onclick="openMemberModal('${id}')">
-                        <div class="member-header-line">
-                            <i class="fa-solid ${m.icon}"></i>
-                            <span>${m.name}</span>
-                        </div>
-                        <div class="member-roles-text">${lines.line1}</div>
-                        ${lines.line2 ? `<div class="member-sub-text">${lines.line2}</div>` : ''}
-                    </div>
-                `;
-            }).join('');
-        }
+        (function () {
+            const TRANSITION_MS = 5000;
+            const exitScreen = document.getElementById('lyraExitScreen');
+            const openMaryLink = document.getElementById('openMaryLink');
+            let navTimer = null;
+            let navigating = false;
 
-        function openMemberModal(id) {
-            const m = MEMBERS[id];
-            if (!m) return;
-            const modalCard = document.querySelector('#memberModal .modal-card');
-            modalCard.style.setProperty('--accent-line', m.color || '#38bdf8');
-            document.getElementById('modalName').innerText = m.name;
-            document.getElementById('modalBannerType').innerText = m.bannerType === 'animado' ? 'Banner Animado' : 'Banner Estático';
-            document.getElementById('modalRoles').innerText = m.roles;
-            document.getElementById('modalBio').innerText = m.bio;
-            document.getElementById('modalAvatarImg').src = m.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png';
-
-            const bannerImg = document.getElementById('modalBannerImg');
-            if (m.banner) {
-                bannerImg.src = m.banner;
-                bannerImg.style.display = 'block';
-            } else {
-                bannerImg.removeAttribute('src');
-                bannerImg.style.display = 'none';
-            }
-
-            document.getElementById('memberModal').classList.add('open');
-        }
-
-        function closeMemberModal() {
-            document.getElementById('memberModal').classList.remove('open');
-        }
-
-        function openMemorialModal() {
-            document.getElementById('memorialModal').classList.add('open');
-        }
-
-        function closeMemorialModal() {
-            document.getElementById('memorialModal').classList.remove('open');
-        }
-
-        async function hydrateTeamFromApi() {
-            try {
-                const res = await fetch(`${DEV_API_BASE}/api/team-profiles`, { cache: 'no-store' });
-                if (!res.ok) return;
-                const data = await res.json();
-                const profiles = data?.profiles || data || {};
-                Object.keys(MEMBERS).forEach(key => {
-                    const remote = profiles[key];
-                    if (remote && typeof remote === 'object') {
-                        MEMBERS[key] = {
-                            ...MEMBERS[key],
-                            ...remote,
-                            avatar: remote.discordAvatar || remote.avatar || MEMBERS[key].avatar,
-                            banner: remote.banner || MEMBERS[key].banner,
-                            bannerType: remote.bannerType === 'animado' ? 'animado' : 'estatico'
-                        };
-                    }
+            if (openMaryLink && exitScreen) {
+                openMaryLink.addEventListener('click', function (e) {
+                    const baseHref = openMaryLink.getAttribute('href') || 'eterna-mary.html';
+                    const targetHref = baseHref.includes('?') ? `${baseHref}&from=equipe` : `${baseHref}?from=equipe`;
+                    if (navigating) return;
+                    e.preventDefault();
+                    navigating = true;
+                    try { sessionStorage.setItem('lyra_from_equipe', '1'); } catch (_) {}
+                    exitScreen.classList.add('is-active');
+                    if (navTimer) clearTimeout(navTimer);
+                    navTimer = setTimeout(function () {
+                        window.location.href = targetHref;
+                    }, TRANSITION_MS);
                 });
-                renderTeamGrid();
-            } catch (_) {}
-        }
+            }
 
-        renderTeamGrid();
-        hydrateTeamFromApi();
+            window.addEventListener('pageshow', function () {
+                navigating = false;
+                if (navTimer) {
+                    clearTimeout(navTimer);
+                    navTimer = null;
+                }
+                if (exitScreen) exitScreen.classList.remove('is-active');
+            });
+        })();
     </script>
 </body>
 </html>
