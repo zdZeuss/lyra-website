@@ -28,8 +28,7 @@
             position: relative;
         }
 
-        /* Cortina de transição entre páginas */
-        .page-gate {
+        .lyra-exit-screen {
             position: fixed;
             inset: 0;
             background: #000000;
@@ -42,42 +41,24 @@
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            transition: opacity 0.45s ease, visibility 0.45s ease;
         }
 
-        .page-gate.is-active {
-            opacity: 1;
-            visibility: visible;
-            pointer-events: all;
-        }
-
-        .page-gate-symbol {
-            width: 78px;
-            height: 78px;
+        .lyra-exit-logo {
+            width: 82px;
+            height: 82px;
             object-fit: contain;
-            filter: grayscale(100%) contrast(1.25) drop-shadow(0 0 16px rgba(255, 255, 255, 0.35));
-            transform: scale(0.86);
+            filter: grayscale(100%) contrast(1.25) drop-shadow(0 0 18px rgba(255, 255, 255, 0.4));
+            transform: scale(0.92);
             opacity: 0;
-            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
         }
 
-        .page-gate.is-active .page-gate-symbol {
-            transform: scale(1.04);
-            opacity: 1;
-        }
-
-        .page-gate-text {
+        .lyra-exit-label {
             font-family: 'Outfit', sans-serif;
-            font-size: 0.78rem;
-            letter-spacing: 2.6px;
+            font-size: 0.8rem;
+            letter-spacing: 2.8px;
             text-transform: uppercase;
             color: #d4d4d4;
             opacity: 0;
-            transition: opacity 0.35s ease;
-        }
-
-        .page-gate.is-active .page-gate-text {
-            opacity: 0.9;
         }
 
         .bg-overlay {
@@ -304,9 +285,9 @@
 </head>
 <body>
 
-    <div id="pageGate" class="page-gate" aria-hidden="true">
-        <img src="./logo.png" alt="Logo Lyra" class="page-gate-symbol" onerror="this.style.display='none'">
-        <span class="page-gate-text">Eterna Mary</span>
+    <div id="lyraExitScreen" class="lyra-exit-screen" aria-hidden="true">
+        <img id="lyraExitLogo" src="./logo.png" alt="Logo Lyra" class="lyra-exit-logo" onerror="this.style.display='none'">
+        <span id="lyraExitLabel" class="lyra-exit-label">Eterna Mary</span>
     </div>
 
     <div class="bg-overlay"></div>
@@ -448,33 +429,96 @@
         }
         animate();
 
-        // Transição ao clicar no botão Eterna Mary e ao voltar da homenagem
+        // Transição única de 90s com brilho rápido (5s) e navegação automática sem botão extra
         (function () {
-            const gate = document.getElementById('pageGate');
-            const openMaryLink = document.getElementById('openMaryLink');
-            const cameFromMary = document.referrer && document.referrer.includes('eterna-mary');
+            const CYCLE_MS = 90000;
+            const GLOW_SPEED_MS = 5000;
 
-            if (cameFromMary && gate) {
-                gate.classList.add('is-active');
-                setTimeout(() => {
-                    gate.classList.remove('is-active');
-                }, 480);
+            const exitScreen = document.getElementById('lyraExitScreen');
+            const exitLogo = document.getElementById('lyraExitLogo');
+            const exitLabel = document.getElementById('lyraExitLabel');
+            const openMaryLink = document.getElementById('openMaryLink');
+
+            let active = false;
+            let startedAt = 0;
+            let targetUrl = 'eterna-mary.html';
+            let rafId = null;
+            let fallbackNavId = null;
+
+            function stopAll() {
+                if (rafId) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+                if (fallbackNavId) {
+                    clearTimeout(fallbackNavId);
+                    fallbackNavId = null;
+                }
             }
 
-            if (openMaryLink && gate) {
+            function goTo(url) {
+                stopAll();
+                window.location.assign(url || 'eterna-mary.html');
+            }
+
+            function step() {
+                if (!active) return;
+                const elapsed = Math.max(0, Date.now() - startedAt);
+                const cycleRatio = Math.min(1, elapsed / CYCLE_MS);
+                const glowRatio = Math.min(1, elapsed / GLOW_SPEED_MS);
+                const smoothGlow = glowRatio * glowRatio * (3 - 2 * glowRatio);
+
+                if (exitScreen) {
+                    exitScreen.style.background = '#000000';
+                    exitScreen.style.opacity = String(Math.min(1, smoothGlow));
+                }
+                if (exitLogo) {
+                    exitLogo.style.opacity = String(Math.min(1, smoothGlow * 1.15));
+                    exitLogo.style.transform = `scale(${0.92 + smoothGlow * 0.12})`;
+                }
+                if (exitLabel) {
+                    exitLabel.style.opacity = String(Math.min(0.95, smoothGlow));
+                }
+                document.body.style.opacity = String(Math.max(0, 1 - smoothGlow * 0.9));
+
+                if (cycleRatio >= 1) {
+                    goTo(targetUrl);
+                    return;
+                }
+                rafId = requestAnimationFrame(step);
+            }
+
+            if (openMaryLink && exitScreen) {
                 openMaryLink.addEventListener('click', function (e) {
                     const href = openMaryLink.getAttribute('href');
-                    if (!href) return;
+                    if (!href || active) return;
                     e.preventDefault();
-                    gate.classList.add('is-active');
-                    setTimeout(() => {
-                        window.location.href = href;
-                    }, 520);
+                    active = true;
+                    targetUrl = href;
+                    startedAt = Date.now();
+                    stopAll();
+
+                    exitScreen.style.visibility = 'visible';
+                    exitScreen.style.pointerEvents = 'all';
+                    exitScreen.style.opacity = '0';
+
+                    fallbackNavId = setTimeout(function () {
+                        goTo(targetUrl);
+                    }, CYCLE_MS);
+
+                    rafId = requestAnimationFrame(step);
                 });
             }
 
-            window.addEventListener('pageshow', () => {
-                if (gate) gate.classList.remove('is-active');
+            window.addEventListener('pageshow', function () {
+                active = false;
+                stopAll();
+                document.body.style.opacity = '1';
+                if (exitScreen) {
+                    exitScreen.style.opacity = '0';
+                    exitScreen.style.visibility = 'hidden';
+                    exitScreen.style.pointerEvents = 'none';
+                }
             });
         })();
     </script>
