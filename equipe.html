@@ -246,21 +246,17 @@
         .base-font { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
         .name-yuki { color: #a855f7; text-shadow: 0 0 8px rgba(168, 85, 247, 0.6); }
 
-        @keyframes pcLedHue {
-            0% {
-                color: #ff1e56;
-                text-shadow: 0 0 10px #ff1e56, 0 0 22px rgba(255, 30, 86, 0.75);
-                filter: hue-rotate(0deg);
-            }
-            100% {
-                color: #ff1e56;
-                text-shadow: 0 0 10px #ff1e56, 0 0 22px rgba(255, 30, 86, 0.75);
-                filter: hue-rotate(360deg);
-            }
+        /* LED de PC vibrante sem verde escuro, em ritmo equilibrado */
+        @keyframes pcLedVibrant {
+            0%   { color: #ff2a85; text-shadow: 0 0 10px #ff2a85, 0 0 20px rgba(255, 42, 133, 0.7); }
+            25%  { color: #c084fc; text-shadow: 0 0 10px #c084fc, 0 0 20px rgba(192, 132, 252, 0.7); }
+            50%  { color: #22d3ee; text-shadow: 0 0 10px #22d3ee, 0 0 20px rgba(34, 211, 238, 0.7); }
+            75%  { color: #fbbf24; text-shadow: 0 0 10px #fbbf24, 0 0 20px rgba(251, 191, 36, 0.7); }
+            100% { color: #ff2a85; text-shadow: 0 0 10px #ff2a85, 0 0 20px rgba(255, 42, 133, 0.7); }
         }
         .name-misa, .icon-misa {
             display: inline-block;
-            animation: pcLedHue 2.2s linear infinite;
+            animation: pcLedVibrant 4.2s linear infinite;
         }
 
         @keyframes ledYukoAnim {
@@ -273,31 +269,28 @@
         .name-wd { color: #38bdf8; text-shadow: 0 0 8px rgba(56, 189, 248, 0.6); }
         .name-yuna { color: #ec4899; text-shadow: 0 0 8px rgba(236, 72, 153, 0.6); }
 
+        /* Tempo simétrico entre claro e escuro */
         @keyframes ledNyra {
-            0%, 100% { color: #ffffff; text-shadow: 0 0 10px #ffffff; }
-            50% { color: #05060b; text-shadow: 0 0 10px rgba(255,255,255,0.2); }
+            0%   { color: #ffffff; text-shadow: 0 0 10px rgba(255, 255, 255, 0.85); }
+            49%  { color: #ffffff; text-shadow: 0 0 10px rgba(255, 255, 255, 0.85); }
+            50%  { color: #05060b; text-shadow: 0 0 10px rgba(255, 255, 255, 0.25); }
+            99%  { color: #05060b; text-shadow: 0 0 10px rgba(255, 255, 255, 0.25); }
+            100% { color: #ffffff; text-shadow: 0 0 10px rgba(255, 255, 255, 0.85); }
         }
-        .name-nyra, .icon-nyra { animation: ledNyra 4.5s ease-in-out infinite; }
+        .name-nyra, .icon-nyra { animation: ledNyra 3.2s linear infinite; }
 
         .name-vanilla { color: #ef4444; text-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
 
         .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; }
 
-        @keyframes pcLedBar {
-            0% {
-                background: linear-gradient(90deg, #ff1e56, #ffac41, #00f5d4, #3a86ff, #c77dff);
-                box-shadow: 0 0 12px rgba(255, 30, 86, 0.7);
-                filter: hue-rotate(0deg);
-            }
-            100% {
-                background: linear-gradient(90deg, #ff1e56, #ffac41, #00f5d4, #3a86ff, #c77dff);
-                box-shadow: 0 0 12px rgba(255, 30, 86, 0.7);
-                filter: hue-rotate(360deg);
-            }
+        @keyframes pcLedBarVibrant {
+            0%   { background: linear-gradient(90deg, #ff2a85, #c084fc, #22d3ee, #fbbf24); box-shadow: 0 0 10px rgba(255, 42, 133, 0.65); }
+            50%  { background: linear-gradient(90deg, #22d3ee, #fbbf24, #ff2a85, #c084fc); box-shadow: 0 0 10px rgba(34, 211, 238, 0.65); }
+            100% { background: linear-gradient(90deg, #ff2a85, #c084fc, #22d3ee, #fbbf24); box-shadow: 0 0 10px rgba(255, 42, 133, 0.65); }
         }
         .bar-misa {
             height: 2.5px;
-            animation: pcLedBar 2.2s linear infinite;
+            animation: pcLedBarVibrant 4.2s linear infinite;
             margin: 12px 0 14px 0;
             border-radius: 2px;
         }
