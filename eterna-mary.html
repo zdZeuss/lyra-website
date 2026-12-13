@@ -43,7 +43,8 @@
             display: block;
         }
 
-        .intro-splash {
+        /* Overlay de transição de entrada e saída */
+        .transition-overlay {
             position: fixed;
             inset: 0;
             background: #000000;
@@ -54,54 +55,89 @@
             gap: 14px;
             z-index: 30;
             opacity: 1;
-            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+            visibility: visible;
+            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s ease;
         }
 
-        .intro-splash.is-fading {
+        .transition-overlay.is-hidden {
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
         }
 
-        .intro-logo {
+        .transition-overlay.is-closing {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: all;
+        }
+
+        .transition-symbol {
             width: 92px;
             height: 92px;
             object-fit: contain;
-            filter: grayscale(100%) contrast(1.25) drop-shadow(0 0 18px rgba(255, 255, 255, 0.35));
+            filter: grayscale(100%) contrast(1.25) drop-shadow(0 0 18px rgba(255, 255, 255, 0.38));
             opacity: 0;
-            transform: scale(0.88);
-            animation: logoPulseInOut 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform: scale(0.85);
         }
 
-        .intro-label {
+        .transition-overlay.is-opening .transition-symbol {
+            animation: symbolOpenPulse 1.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .transition-overlay.is-closing .transition-symbol {
+            animation: symbolClosePulse 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .transition-label {
             font-family: 'Orbitron', sans-serif;
             font-size: 0.78rem;
             letter-spacing: 3px;
             text-transform: uppercase;
             color: var(--text-soft);
             opacity: 0;
-            animation: logoPulseInOut 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        @keyframes logoPulseInOut {
+        .transition-overlay.is-opening .transition-label {
+            animation: symbolOpenPulse 1.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .transition-overlay.is-closing .transition-label {
+            opacity: 0.9;
+            transform: scale(1);
+            transition: opacity 0.4s ease;
+        }
+
+        @keyframes symbolOpenPulse {
             0% {
                 opacity: 0;
-                transform: scale(0.88);
+                transform: scale(0.84);
             }
-            38% {
+            36% {
                 opacity: 1;
-                transform: scale(1.04);
+                transform: scale(1.05);
             }
-            72% {
+            70% {
                 opacity: 1;
                 transform: scale(1);
             }
             100% {
                 opacity: 0;
-                transform: scale(1.08);
+                transform: scale(1.1);
             }
         }
 
+        @keyframes symbolClosePulse {
+            0% {
+                opacity: 0;
+                transform: scale(0.88);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Conteúdo principal: ganha brilho ao abrir e escurece ao fechar */
         .tribute-shell {
             position: relative;
             z-index: 2;
@@ -109,15 +145,22 @@
             display: flex;
             flex-direction: column;
             opacity: 0;
-            filter: brightness(0.15) blur(6px);
+            filter: brightness(0.12) blur(6px);
             transform: scale(0.985);
-            transition: opacity 1.15s ease, filter 1.25s cubic-bezier(0.16, 1, 0.3, 1), transform 1.25s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: opacity 1.1s ease, filter 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .tribute-shell.is-revealed {
             opacity: 1;
             filter: brightness(1) blur(0px);
             transform: scale(1);
+        }
+
+        .tribute-shell.is-exiting {
+            opacity: 0;
+            filter: brightness(0.1) blur(5px);
+            transform: scale(0.985);
+            transition: opacity 0.65s ease, filter 0.65s ease, transform 0.65s ease;
         }
 
         .topbar {
@@ -144,6 +187,7 @@
             text-decoration: none;
             font-size: 0.88rem;
             font-weight: 600;
+            cursor: pointer;
             transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
         }
 
@@ -297,8 +341,9 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .intro-logo,
-            .intro-label,
+            .transition-symbol,
+            .transition-label,
+            .transition-overlay,
             .tribute-shell {
                 animation: none !important;
                 transition: none !important;
@@ -316,14 +361,15 @@
 
     <canvas id="starfieldCanvas" aria-hidden="true"></canvas>
 
-    <div id="introSplash" class="intro-splash" aria-hidden="true">
-        <img src="./logo.png" alt="Logo Lyra" class="intro-logo" onerror="this.style.display='none'">
-        <span class="intro-label">Universo Lyra</span>
+    <!-- Camada de transição ao abrir e ao fechar -->
+    <div id="transitionOverlay" class="transition-overlay is-opening" aria-hidden="true">
+        <img src="./logo.png" alt="Logo Lyra" class="transition-symbol" onerror="this.style.display='none'">
+        <span id="transitionLabel" class="transition-label">Universo Lyra</span>
     </div>
 
     <div id="tributeShell" class="tribute-shell">
         <header class="topbar">
-            <a href="equipe.html" class="back-link">
+            <a id="backToTeamLink" href="equipe.html" class="back-link">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span>Voltar para Equipe</span>
             </a>
@@ -377,20 +423,65 @@
     <script>
         (function () {
             const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const splash = document.getElementById('introSplash');
+            const overlay = document.getElementById('transitionOverlay');
+            const label = document.getElementById('transitionLabel');
             const shell = document.getElementById('tributeShell');
+            const backLink = document.getElementById('backToTeamLink');
+            let isLeaving = false;
 
             function revealTribute() {
-                if (splash) splash.classList.add('is-fading');
-                if (shell) shell.classList.add('is-revealed');
+                if (overlay) {
+                    overlay.classList.remove('is-opening');
+                    overlay.classList.add('is-hidden');
+                }
+                if (shell) {
+                    shell.classList.add('is-revealed');
+                }
             }
 
             if (reducedMotion) {
                 revealTribute();
             } else {
-                setTimeout(revealTribute, 1750);
+                setTimeout(revealTribute, 1700);
             }
 
+            // Animação ao clicar em "Voltar para Equipe": escurece e mostra a logo antes de sair
+            if (backLink) {
+                backLink.addEventListener('click', function (event) {
+                    const targetHref = backLink.getAttribute('href');
+                    if (!targetHref || isLeaving || reducedMotion) return;
+
+                    event.preventDefault();
+                    isLeaving = true;
+
+                    if (label) label.textContent = 'Voltando para Equipe';
+                    if (shell) {
+                        shell.classList.remove('is-revealed');
+                        shell.classList.add('is-exiting');
+                    }
+                    if (overlay) {
+                        overlay.classList.remove('is-hidden', 'is-opening');
+                        overlay.classList.add('is-closing');
+                    }
+
+                    setTimeout(function () {
+                        window.location.href = targetHref;
+                    }, 720);
+                });
+            }
+
+            // Garante estado limpo caso o usuário volte pelo botão do navegador (bfcache)
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted) {
+                    isLeaving = false;
+                    if (label) label.textContent = 'Universo Lyra';
+                    if (overlay) overlay.classList.remove('is-closing');
+                    if (shell) shell.classList.remove('is-exiting');
+                    revealTribute();
+                }
+            });
+
+            // Estrelas cadentes no fundo preto
             const canvas = document.getElementById('starfieldCanvas');
             if (!canvas) return;
 
