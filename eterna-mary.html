@@ -55,7 +55,7 @@
             z-index: 30;
             opacity: 1;
             visibility: visible;
-            transition: opacity 15s cubic-bezier(0.22, 1, 0.36, 1), visibility 15s ease;
+            transition: opacity 25s cubic-bezier(0.22, 1, 0.36, 1), visibility 25s ease;
         }
 
         .transition-overlay.is-hidden {
@@ -69,7 +69,7 @@
             visibility: visible;
             pointer-events: all;
             background: #000000;
-            transition: opacity 90s cubic-bezier(0.22, 1, 0.36, 1), visibility 90s ease;
+            transition: opacity 150s cubic-bezier(0.22, 1, 0.36, 1), visibility 150s ease;
         }
 
         .transition-symbol {
@@ -82,11 +82,11 @@
         }
 
         .transition-overlay.is-opening .transition-symbol {
-            animation: symbolOpen90s 75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: symbolOpen150s 125s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .transition-overlay.is-closing .transition-symbol {
-            animation: symbolClose90s 90s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: symbolClose150s 150s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .transition-label {
@@ -99,11 +99,11 @@
         }
 
         .transition-overlay.is-opening .transition-label {
-            animation: symbolOpen90s 75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: symbolOpen150s 125s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .transition-overlay.is-closing .transition-label {
-            animation: labelClose90s 90s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: labelClose150s 150s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .skip-intro-btn {
@@ -134,7 +134,7 @@
             visibility: hidden;
         }
 
-        @keyframes symbolOpen90s {
+        @keyframes symbolOpen150s {
             0% {
                 opacity: 0;
                 transform: scale(0.84);
@@ -157,7 +157,7 @@
             }
         }
 
-        @keyframes symbolClose90s {
+        @keyframes symbolClose150s {
             0% {
                 opacity: 0;
                 transform: scale(0.84);
@@ -176,7 +176,7 @@
             }
         }
 
-        @keyframes labelClose90s {
+        @keyframes labelClose150s {
             0% {
                 opacity: 0;
             }
@@ -188,7 +188,7 @@
             }
         }
 
-        /* Brilho subindo ao longo de 90 segundos na entrada e escurecendo em 90s na saída */
+        /* Brilho subindo ao longo de 150s (2min30s) na entrada e escurecendo em 150s na saída */
         .tribute-shell {
             position: relative;
             z-index: 2;
@@ -198,7 +198,7 @@
             opacity: 0;
             filter: brightness(0.06) blur(8px);
             transform: scale(0.985);
-            transition: opacity 22s ease, filter 24s cubic-bezier(0.16, 1, 0.3, 1), transform 24s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: opacity 36s ease, filter 40s cubic-bezier(0.16, 1, 0.3, 1), transform 40s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .tribute-shell.is-revealed {
@@ -218,7 +218,7 @@
             opacity: 0;
             filter: brightness(0.05) blur(7px);
             transform: scale(0.985);
-            transition: opacity 90s ease, filter 90s ease, transform 90s ease;
+            transition: opacity 150s ease, filter 150s ease, transform 150s ease;
         }
 
         .topbar {
@@ -516,10 +516,10 @@
             if (reducedMotion) {
                 revealTribute(true);
             } else {
-                // Duração total de 90s (1min30s) na entrada
+                // Duração total de 150s (2min30s) na entrada
                 revealTimer = setTimeout(function () {
                     revealTribute(false);
-                }, 66000);
+                }, 110000);
             }
 
             if (skipBtn) {
@@ -558,10 +558,10 @@
                         overlay.classList.add('is-closing');
                     }
 
-                    // Duração total de 90s (1min30s) na saída
+                    // Duração total de 150s (2min30s) na saída
                     exitTimer = setTimeout(function () {
                         window.location.href = targetHref;
-                    }, 90000);
+                    }, 150000);
                 });
             }
 
