@@ -111,6 +111,17 @@
             font-family: 'Outfit', sans-serif;
             font-weight: 800;
             font-size: 1.5rem;
+        }
+
+        .logo-img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            display: block;
+            filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.35));
+        }
+
+        .logo-text {
             background: linear-gradient(135deg, var(--secondary), var(--primary));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -233,17 +244,18 @@
 
         @keyframes ledRgb {
             0% { color: #ff0055; text-shadow: 0 0 10px #ff0055; }
-            33% { color: #00ffcc; text-shadow: 0 0 10px #00ffcc; }
-            66% { color: #ffff00; text-shadow: 0 0 10px #ffff00; }
+            25% { color: #a855f7; text-shadow: 0 0 10px #a855f7; }
+            50% { color: #00ffcc; text-shadow: 0 0 10px #00ffcc; }
+            75% { color: #ffff00; text-shadow: 0 0 10px #ffff00; }
             100% { color: #ff0055; text-shadow: 0 0 10px #ff0055; }
         }
-        .name-misa, .icon-misa { animation: ledRgb 3s infinite; }
+        .name-misa, .icon-misa { animation: ledRgb 9s ease-in-out infinite; }
 
         @keyframes ledYukoAnim {
             0%, 100% { color: #00fffc; text-shadow: 0 0 10px #00fffc, 0 0 20px rgba(0, 255, 252, 0.8); }
             50% { color: #007bff; text-shadow: 0 0 10px #007bff, 0 0 20px rgba(0, 123, 255, 0.8); }
         }
-        .name-yuko, .icon-yuko { animation: ledYukoAnim 3s infinite; }
+        .name-yuko, .icon-yuko { animation: ledYukoAnim 6s ease-in-out infinite; }
 
         .name-jpedro { color: #facc15; text-shadow: 0 0 8px rgba(250, 204, 21, 0.6); }
         .name-wd { color: #38bdf8; text-shadow: 0 0 8px rgba(56, 189, 248, 0.6); }
@@ -253,18 +265,24 @@
             0%, 100% { color: #ffffff; text-shadow: 0 0 10px #ffffff; }
             50% { color: #05060b; text-shadow: 0 0 10px rgba(255,255,255,0.2); }
         }
-        .name-nyra, .icon-nyra { animation: ledNyra 2.5s infinite; }
+        .name-nyra, .icon-nyra { animation: ledNyra 4.5s ease-in-out infinite; }
 
         .name-vanilla { color: #ef4444; text-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
 
         .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; }
-        .bar-misa { height: 2px; background: linear-gradient(90deg, #ff0055, #00ffcc, #ffff00); box-shadow: 0 0 8px #00ffcc; margin: 12px 0 14px 0; border-radius: 2px; }
+
+        @keyframes barRgbSlow {
+            0% { background: linear-gradient(90deg, #ff0055, #a855f7); box-shadow: 0 0 8px #ff0055; }
+            50% { background: linear-gradient(90deg, #00ffcc, #ffff00); box-shadow: 0 0 8px #00ffcc; }
+            100% { background: linear-gradient(90deg, #ff0055, #a855f7); box-shadow: 0 0 8px #ff0055; }
+        }
+        .bar-misa { height: 2px; animation: barRgbSlow 9s ease-in-out infinite; margin: 12px 0 14px 0; border-radius: 2px; }
 
         @keyframes barYukoAnim {
             0%, 100% { background-color: #00fffc; box-shadow: 0 0 10px #00fffc, 0 0 18px rgba(0, 255, 252, 0.8); }
             50% { background-color: #007bff; box-shadow: 0 0 10px #007bff, 0 0 18px rgba(0, 123, 255, 0.8); }
         }
-        .bar-yuko { height: 2px; animation: barYukoAnim 3s infinite; margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-yuko { height: 2px; animation: barYukoAnim 6s ease-in-out infinite; margin: 12px 0 14px 0; border-radius: 2px; }
 
         .bar-jpedro { height: 2px; background-color: #facc15; box-shadow: 0 0 8px #facc15; margin: 12px 0 14px 0; border-radius: 2px; }
         .bar-wd { height: 2px; background-color: #38bdf8; box-shadow: 0 0 8px #38bdf8; margin: 12px 0 14px 0; border-radius: 2px; }
@@ -291,7 +309,16 @@
     <canvas id="particles-canvas"></canvas>
 
     <nav>
-        <div class="logo"><i class="fa-solid fa-gem"></i> Lyra</div>
+        <div class="logo">
+            <img
+                src="./logo.png"
+                alt="Logo Lyra"
+                class="logo-img"
+                onerror="this.style.display='none'; document.getElementById('logoFallbackIcon').style.display='inline-block';"
+            >
+            <i id="logoFallbackIcon" class="fa-solid fa-gem" style="display:none; color: var(--secondary);"></i>
+            <span class="logo-text">Lyra</span>
+        </div>
         <div class="nav-links">
             <a href="index.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Início</a>
             <a href="https://discord.com" target="_blank" class="btn-primary"><i class="fa-brands fa-discord"></i> Adicionar ao Discord</a>
