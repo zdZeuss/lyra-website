@@ -330,7 +330,7 @@
         .icon-yuna { color: #ec4899; }
         .icon-vanilla { color: #ef4444; }
 
-        /* Modal que se adapta automaticamente ao tamanho do banner sem cortar */
+        /* Adaptação máxima ao tamanho real do banner/GIF sem cortar */
         .profile-modal-backdrop {
             position: fixed;
             inset: 0;
@@ -350,7 +350,7 @@
 
         .profile-modal-card {
             width: 100%;
-            max-width: 440px;
+            max-width: 460px;
             max-height: 92vh;
             overflow-y: auto;
             background: #11131c;
@@ -361,6 +361,7 @@
 
         .profile-modal-banner {
             width: 100%;
+            height: auto;
             min-height: 96px;
             background: linear-gradient(135deg, rgba(168, 85, 247, 0.45), rgba(0, 242, 254, 0.25));
             position: relative;
@@ -375,8 +376,6 @@
         .profile-modal-banner img {
             width: 100%;
             height: auto;
-            max-height: 45vh;
-            object-fit: contain;
             display: none;
             position: relative;
             z-index: 1;
