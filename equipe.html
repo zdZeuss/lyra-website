@@ -223,13 +223,15 @@
             border-radius: 16px;
             padding: 24px;
             position: relative;
-            transition: transform 0.3s, border-color 0.3s;
+            cursor: pointer;
+            transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
             backdrop-filter: blur(5px);
         }
 
         .team-card:hover {
             transform: translateY(-5px);
-            border-color: rgba(168, 85, 247, 0.4);
+            border-color: rgba(168, 85, 247, 0.45);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
         }
 
         .team-card .header-info {
@@ -284,26 +286,11 @@
         }
 
         @keyframes ledNyra {
-            0% {
-                color: #ffffff;
-                text-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
-            }
-            25% {
-                color: #ffffff;
-                text-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
-            }
-            50% {
-                color: #000000;
-                text-shadow: 0 0 1px rgba(255, 255, 255, 0.35);
-            }
-            75% {
-                color: #000000;
-                text-shadow: 0 0 1px rgba(255, 255, 255, 0.35);
-            }
-            100% {
-                color: #ffffff;
-                text-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
-            }
+            0% { color: #ffffff; text-shadow: 0 0 10px rgba(255, 255, 255, 0.75); }
+            25% { color: #ffffff; text-shadow: 0 0 10px rgba(255, 255, 255, 0.75); }
+            50% { color: #000000; text-shadow: 0 0 1px rgba(255, 255, 255, 0.35); }
+            75% { color: #000000; text-shadow: 0 0 1px rgba(255, 255, 255, 0.35); }
+            100% { color: #ffffff; text-shadow: 0 0 10px rgba(255, 255, 255, 0.75); }
         }
         .name-nyra, .icon-nyra { animation: ledNyra 4.2s linear infinite; }
 
@@ -312,13 +299,7 @@
             text-shadow: 0 0 12px rgba(255, 0, 0, 0.95), 0 0 24px rgba(255, 0, 0, 0.6);
         }
 
-        .bar-yuki {
-            height: 2.5px;
-            background-color: #b86bff;
-            box-shadow: 0 0 12px #a855f7, 0 0 20px rgba(168, 85, 247, 0.65);
-            margin: 12px 0 14px 0;
-            border-radius: 2px;
-        }
+        .bar-yuki { height: 2.5px; background-color: #b86bff; box-shadow: 0 0 12px #a855f7, 0 0 20px rgba(168, 85, 247, 0.65); margin: 12px 0 14px 0; border-radius: 2px; }
 
         @keyframes pcLedBarSync {
             0%   { background-color: #ff2a85; box-shadow: 0 0 10px #ff2a85, 0 0 18px rgba(255, 42, 133, 0.75); }
@@ -327,12 +308,7 @@
             75%  { background-color: #fbbf24; box-shadow: 0 0 10px #fbbf24, 0 0 18px rgba(251, 191, 36, 0.75); }
             100% { background-color: #ff2a85; box-shadow: 0 0 10px #ff2a85, 0 0 18px rgba(255, 42, 133, 0.75); }
         }
-        .bar-misa {
-            height: 2.5px;
-            animation: pcLedBarSync 4.2s linear infinite;
-            margin: 12px 0 14px 0;
-            border-radius: 2px;
-        }
+        .bar-misa { height: 2.5px; animation: pcLedBarSync 4.2s linear infinite; margin: 12px 0 14px 0; border-radius: 2px; }
 
         @keyframes barYukoAnim {
             0%, 100% { background-color: #00fffc; box-shadow: 0 0 12px #00fffc, 0 0 22px rgba(0, 255, 252, 0.9); }
@@ -340,39 +316,11 @@
         }
         .bar-yuko { height: 2.5px; animation: barYukoAnim 6s ease-in-out infinite; margin: 12px 0 14px 0; border-radius: 2px; }
 
-        .bar-jpedro {
-            height: 2.5px;
-            background-color: #fde047;
-            box-shadow: 0 0 12px #facc15, 0 0 20px rgba(250, 204, 21, 0.65);
-            margin: 12px 0 14px 0;
-            border-radius: 2px;
-        }
-
-        .bar-wd {
-            height: 2.5px;
-            background-color: #5ce1ff;
-            box-shadow: 0 0 12px #38bdf8, 0 0 20px rgba(56, 189, 248, 0.65);
-            margin: 12px 0 14px 0;
-            border-radius: 2px;
-        }
-
-        .bar-yuna {
-            height: 2.5px;
-            background-color: #ff69b4;
-            box-shadow: 0 0 12px #ec4899, 0 0 20px rgba(236, 72, 153, 0.65);
-            margin: 12px 0 14px 0;
-            border-radius: 2px;
-        }
-
+        .bar-jpedro { height: 2.5px; background-color: #fde047; box-shadow: 0 0 12px #facc15, 0 0 20px rgba(250, 204, 21, 0.65); margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-wd { height: 2.5px; background-color: #5ce1ff; box-shadow: 0 0 12px #38bdf8, 0 0 20px rgba(56, 189, 248, 0.65); margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-yuna { height: 2.5px; background-color: #ff69b4; box-shadow: 0 0 12px #ec4899, 0 0 20px rgba(236, 72, 153, 0.65); margin: 12px 0 14px 0; border-radius: 2px; }
         .bar-nyra { height: 2px; background-color: #ffffff; box-shadow: 0 0 8px #ffffff; margin: 12px 0 14px 0; border-radius: 2px; }
-
-        .bar-vanilla {
-            height: 2.5px;
-            background-color: #ff0000;
-            box-shadow: 0 0 12px rgba(255, 0, 0, 0.95), 0 0 22px rgba(255, 0, 0, 0.6);
-            margin: 12px 0 14px 0;
-            border-radius: 2px;
-        }
+        .bar-vanilla { height: 2.5px; background-color: #ff0000; box-shadow: 0 0 12px rgba(255, 0, 0, 0.95), 0 0 22px rgba(255, 0, 0, 0.6); margin: 12px 0 14px 0; border-radius: 2px; }
 
         .team-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
         .icon-yuki { color: #b86bff; text-shadow: 0 0 12px rgba(168, 85, 247, 0.9); }
@@ -380,6 +328,173 @@
         .icon-wd { color: #5ce1ff; text-shadow: 0 0 12px rgba(56, 189, 248, 0.9); }
         .icon-yuna { color: #ff69b4; text-shadow: 0 0 12px rgba(236, 72, 153, 0.9); }
         .icon-vanilla { color: #ff0000; text-shadow: 0 0 12px rgba(255, 0, 0, 0.95); }
+
+        .discord-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 4, 10, 0.78);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 950;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .discord-modal-backdrop.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: all;
+        }
+
+        .discord-profile-modal {
+            width: 100%;
+            max-width: 520px;
+            background: #11131a;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+            transform: translateY(18px) scale(0.95);
+            opacity: 0;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+        }
+
+        .discord-modal-backdrop.is-open .discord-profile-modal {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .discord-banner-wrap {
+            position: relative;
+            height: 155px;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.45), rgba(0, 242, 254, 0.3));
+            overflow: hidden;
+        }
+
+        .discord-banner-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .discord-banner-animated-glow {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            box-shadow: inset 0 0 36px rgba(255, 255, 255, 0.14);
+        }
+
+        .discord-close-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(5, 6, 11, 0.72);
+            color: #ffffff;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, transform 0.2s;
+            z-index: 2;
+        }
+
+        .discord-close-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: scale(1.06);
+        }
+
+        .discord-profile-body {
+            padding: 0 24px 24px 24px;
+        }
+
+        .discord-avatar-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-top: -48px;
+            margin-bottom: 14px;
+            gap: 12px;
+        }
+
+        .discord-avatar-frame {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            padding: 4px;
+            background: #11131a;
+            border: 3px solid var(--primary);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+            flex-shrink: 0;
+        }
+
+        .discord-avatar-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            background: #1a1e2b;
+        }
+
+        .discord-banner-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e2e8f0;
+        }
+
+        .discord-identity-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .discord-name-line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .discord-roles-text {
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .discord-section-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .discord-bio-text {
+            color: #f1f5f9;
+            font-size: 0.92rem;
+            line-height: 1.55;
+            white-space: pre-wrap;
+        }
     </style>
 </head>
 <body>
@@ -415,42 +530,42 @@
 
     <main class="team-container">
         <div class="team-grid">
-            <div class="team-card">
+            <div class="team-card" data-member-id="yuki" onclick="openMemberProfile('yuki')">
                 <div class="header-info"><span class="icon-yuki">☪</span><h3 class="base-font name-yuki">Yuki</h3></div>
                 <div class="bar-yuki"></div>
                 <p>Fundador & Dev Principal<br>Responsável pelo código, comandos e projeto da Lyra.</p>
             </div>
-            <div class="team-card">
+            <div class="team-card" data-member-id="misa" onclick="openMemberProfile('misa')">
                 <div class="header-info"><i class="fa-solid fa-star icon-misa"></i><h3 class="base-font name-misa">Misa</h3></div>
                 <div class="bar-misa"></div>
                 <p>Scripter / Dubladora / Designer<br>Co Owner da Comunidade da Lyra.</p>
             </div>
-            <div class="team-card">
+            <div class="team-card" data-member-id="yuko" onclick="openMemberProfile('yuko')">
                 <div class="header-info"><i class="fa-solid fa-snowflake icon-yuko"></i><h3 class="base-font name-yuko">Yuko</h3></div>
                 <div class="bar-yuko"></div>
                 <p>Dubladora / Designer<br>Lead Manager da Comunidade da Lyra.</p>
             </div>
-            <div class="team-card">
+            <div class="team-card" data-member-id="jpedro" onclick="openMemberProfile('jpedro')">
                 <div class="header-info"><i class="fa-solid fa-sun icon-jpedro"></i><h3 class="base-font name-jpedro">JPedro</h3></div>
                 <div class="bar-jpedro"></div>
                 <p>Modelador / Animador<br>Lead Manager da Comunidade da Lyra.</p>
             </div>
-            <div class="team-card">
+            <div class="team-card" data-member-id="wdzintws" onclick="openMemberProfile('wdzintws')">
                 <div class="header-info"><i class="fa-solid fa-bolt icon-wd"></i><h3 class="base-font name-wd">Wdzintws</h3></div>
                 <div class="bar-wd"></div>
                 <p>Lead Manager da comunidade da Lyra.<br>Faz Todas as Funções.</p>
             </div>
-            <div class="team-card">
+            <div class="team-card" data-member-id="yuna" onclick="openMemberProfile('yuna')">
                 <div class="header-info"><i class="fa-solid fa-crown icon-yuna"></i><h3 class="base-font name-yuna">Yuna</h3></div>
                 <div class="bar-yuna"></div>
                 <p>Lead Manager da comunidade da Lyra.<br>Master e Scripter.</p>
             </div>
-            <div class="team-card">
+            <div class="team-card" data-member-id="nyra" onclick="openMemberProfile('nyra')">
                 <div class="header-info"><i class="fa-solid fa-cloud icon-nyra"></i><h3 class="base-font name-nyra">Nyra</h3></div>
                 <div class="bar-nyra"></div>
                 <p>Lead Manager da comunidade da Lyra.<br>Scripter / Dubladora / Designer.</p>
             </div>
-            <div class="team-card">
+            <div class="team-card" data-member-id="vanilla" onclick="openMemberProfile('vanilla')">
                 <div class="header-info"><span class="icon-vanilla">༒</span><h3 class="base-font name-vanilla">Vanilla</h3></div>
                 <div class="bar-vanilla"></div>
                 <p>Scripter<br>Nova integrante da equipe de devs da Lyra.</p>
@@ -465,7 +580,248 @@
         </div>
     </main>
 
+    <div id="discordProfileModalBackdrop" class="discord-modal-backdrop" onclick="handleBackdropClick(event)">
+        <div class="discord-profile-modal" role="dialog" aria-modal="true" aria-labelledby="modalMemberName">
+            <div id="modalBannerWrap" class="discord-banner-wrap">
+                <img id="modalBannerImg" src="" alt="Banner do membro" class="discord-banner-img">
+                <div id="modalBannerAnimOverlay" class="discord-banner-animated-glow" style="display:none;"></div>
+                <button type="button" class="discord-close-btn" onclick="closeMemberProfile()" aria-label="Fechar perfil">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="discord-profile-body">
+                <div class="discord-avatar-row">
+                    <div id="modalAvatarFrame" class="discord-avatar-frame">
+                        <img id="modalAvatarImg" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Avatar do membro" class="discord-avatar-img">
+                    </div>
+                    <span id="modalBannerModeBadge" class="discord-banner-badge">Banner Estático</span>
+                </div>
+
+                <div class="discord-identity-box">
+                    <div class="discord-name-line">
+                        <span id="modalMemberSymbol"></span>
+                        <h2 id="modalMemberName" class="base-font" style="font-size: 1.35rem;">Membro</h2>
+                    </div>
+                    <div id="modalMemberRoles" class="discord-roles-text"></div>
+                    <div class="discord-section-label">Sobre / Bio</div>
+                    <div id="modalMemberBio" class="discord-bio-text"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
+        const DEFAULT_TEAM_PROFILES = {
+            yuki: {
+                id: 'yuki',
+                name: 'Yuki',
+                symbolHtml: '<span class="icon-yuki">☪</span>',
+                nameClass: 'name-yuki',
+                accentColor: '#b86bff',
+                bannerGradient: 'linear-gradient(135deg, #4c1d95 0%, #a855f7 55%, #06b6d4 100%)',
+                roles: 'Fundador & Dev Principal • Responsável pelo código, comandos e projeto da Lyra.',
+                bio: 'Criador e desenvolvedor principal da Lyra. Focando na arquitetura do bot, comandos, estabilidade do sistema e na evolução do universo da equipe.',
+                avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
+                banner: '',
+                bannerType: 'estatico'
+            },
+            misa: {
+                id: 'misa',
+                name: 'Misa',
+                symbolHtml: '<i class="fa-solid fa-star icon-misa"></i>',
+                nameClass: 'name-misa',
+                accentColor: '#ff2a85',
+                bannerGradient: 'linear-gradient(135deg, #ff2a85 0%, #c084fc 50%, #22d3ee 100%)',
+                roles: 'Scripter / Dubladora / Designer • Co Owner da Comunidade da Lyra.',
+                bio: 'Co-owner da comunidade da Lyra, atuando com scripts, dublagem e design. Sempre somando na organização e na identidade da equipe.',
+                avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
+                banner: '',
+                bannerType: 'animado'
+            },
+            yuko: {
+                id: 'yuko',
+                name: 'Yuko',
+                symbolHtml: '<i class="fa-solid fa-snowflake icon-yuko"></i>',
+                nameClass: 'name-yuko',
+                accentColor: '#00fffc',
+                bannerGradient: 'linear-gradient(135deg, #0284c7 0%, #00fffc 55%, #1d4ed8 100%)',
+                roles: 'Dubladora / Designer • Lead Manager da Comunidade da Lyra.',
+                bio: 'Lead Manager da comunidade da Lyra, cuidando de dublagem e design com atenção aos detalhes visuais e à organização da equipe.',
+                avatar: 'https://cdn.discordapp.com/embed/avatars/2.png',
+                banner: '',
+                bannerType: 'estatico'
+            },
+            jpedro: {
+                id: 'jpedro',
+                name: 'JPedro',
+                symbolHtml: '<i class="fa-solid fa-sun icon-jpedro"></i>',
+                nameClass: 'name-jpedro',
+                accentColor: '#fde047',
+                bannerGradient: 'linear-gradient(135deg, #b45309 0%, #fde047 55%, #f97316 100%)',
+                roles: 'Modelador / Animador • Lead Manager da Comunidade da Lyra.',
+                bio: 'Modelador, animador e Lead Manager da comunidade da Lyra, trazendo movimento, cenas e apoio na gestão do dia a dia.',
+                avatar: 'https://cdn.discordapp.com/embed/avatars/3.png',
+                banner: '',
+                bannerType: 'estatico'
+            },
+            wdzintws: {
+                id: 'wdzintws',
+                name: 'Wdzintws',
+                symbolHtml: '<i class="fa-solid fa-bolt icon-wd"></i>',
+                nameClass: 'name-wd',
+                accentColor: '#5ce1ff',
+                bannerGradient: 'linear-gradient(135deg, #0369a1 0%, #5ce1ff 55%, #38bdf8 100%)',
+                roles: 'Lead Manager da comunidade da Lyra • Faz Todas as Funções.',
+                bio: 'Lead Manager sempre pronto para apagar incêndio e ajudar em qualquer frente onde a equipe precisar.',
+                avatar: 'https://cdn.discordapp.com/embed/avatars/4.png',
+                banner: '',
+                bannerType: 'estatico'
+            },
+            yuna: {
+                id: 'yuna',
+                name: 'Yuna',
+                symbolHtml: '<i class="fa-solid fa-crown icon-yuna"></i>',
+                nameClass: 'name-yuna',
+                accentColor: '#ff69b4',
+                bannerGradient: 'linear-gradient(135deg, #9d174d 0%, #ff69b4 55%, #f43f5e 100%)',
+                roles: 'Lead Manager da comunidade da Lyra • Master e Scripter.',
+                bio: 'Lead Manager, Master e Scripter da Lyra, unindo lógica de scripts com liderança ativa na comunidade.',
+                avatar: 'https://cdn.discordapp.com/embed/avatars/5.png',
+                banner: '',
+                bannerType: 'estatico'
+            },
+            nyra: {
+                id: 'nyra',
+                name: 'Nyra',
+                symbolHtml: '<i class="fa-solid fa-cloud icon-nyra"></i>',
+                nameClass: 'name-nyra',
+                accentColor: '#ffffff',
+                bannerGradient: 'linear-gradient(135deg, #090b10 0%, #334155 50%, #f8fafc 100%)',
+                roles: 'Lead Manager da comunidade da Lyra • Scripter / Dubladora / Designer.',
+                bio: 'Lead Manager da comunidade da Lyra, atuando em scripts, dublagem e design com identidade própria.',
+                avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
+                banner: '',
+                bannerType: 'estatico'
+            },
+            vanilla: {
+                id: 'vanilla',
+                name: 'Vanilla',
+                symbolHtml: '<span class="icon-vanilla">༒</span>',
+                nameClass: 'name-vanilla',
+                accentColor: '#ff0000',
+                bannerGradient: 'linear-gradient(135deg, #450a0a 0%, #dc2626 55%, #ff0000 100%)',
+                roles: 'Scripter • Nova integrante da equipe de devs da Lyra.',
+                bio: 'Scripter e nova integrante da equipe de devs da Lyra, chegando para somar nos códigos e na evolução do projeto.',
+                avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
+                banner: '',
+                bannerType: 'estatico'
+            }
+        };
+
+        let teamProfilesState = JSON.parse(JSON.stringify(DEFAULT_TEAM_PROFILES));
+
+        function mergeProfiles(incoming) {
+            if (!incoming || typeof incoming !== 'object') return;
+            Object.keys(DEFAULT_TEAM_PROFILES).forEach(key => {
+                const patch = incoming[key];
+                if (patch && typeof patch === 'object') {
+                    teamProfilesState[key] = {
+                        ...DEFAULT_TEAM_PROFILES[key],
+                        ...patch,
+                        name: patch.name || DEFAULT_TEAM_PROFILES[key].name,
+                        roles: patch.roles || DEFAULT_TEAM_PROFILES[key].roles,
+                        bio: patch.bio || DEFAULT_TEAM_PROFILES[key].bio,
+                        avatar: patch.avatar || DEFAULT_TEAM_PROFILES[key].avatar,
+                        banner: patch.banner || '',
+                        bannerType: patch.bannerType === 'animado' ? 'animado' : 'estatico'
+                    };
+                }
+            });
+        }
+
+        async function loadTeamProfilesFromBackend() {
+            try {
+                const savedLocal = localStorage.getItem('lyra_team_profiles_override');
+                if (savedLocal) {
+                    mergeProfiles(JSON.parse(savedLocal));
+                }
+            } catch (_) {}
+
+            try {
+                const res = await fetch('/api/team-profiles', { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    const map = data?.profiles || data;
+                    mergeProfiles(map);
+                }
+            } catch (_) {}
+        }
+
+        function openMemberProfile(memberId) {
+            const profile = teamProfilesState[memberId] || DEFAULT_TEAM_PROFILES.yuki;
+            const backdrop = document.getElementById('discordProfileModalBackdrop');
+            const bannerWrap = document.getElementById('modalBannerWrap');
+            const bannerImg = document.getElementById('modalBannerImg');
+            const bannerAnimOverlay = document.getElementById('modalBannerAnimOverlay');
+            const bannerModeBadge = document.getElementById('modalBannerModeBadge');
+            const avatarFrame = document.getElementById('modalAvatarFrame');
+            const avatarImg = document.getElementById('modalAvatarImg');
+            const symbolEl = document.getElementById('modalMemberSymbol');
+            const nameEl = document.getElementById('modalMemberName');
+            const rolesEl = document.getElementById('modalMemberRoles');
+            const bioEl = document.getElementById('modalMemberBio');
+
+            bannerWrap.style.background = profile.bannerGradient;
+            if (profile.banner && profile.banner.trim()) {
+                bannerImg.src = profile.banner.trim();
+                bannerImg.style.display = 'block';
+            } else {
+                bannerImg.removeAttribute('src');
+                bannerImg.style.display = 'none';
+            }
+
+            const isAnimated = profile.bannerType === 'animado';
+            bannerAnimOverlay.style.display = isAnimated ? 'block' : 'none';
+            bannerModeBadge.innerText = isAnimated ? 'Banner Animado' : 'Banner Estático';
+            bannerModeBadge.style.borderColor = profile.accentColor;
+
+            avatarFrame.style.borderColor = profile.accentColor;
+            avatarFrame.style.boxShadow = `0 8px 26px ${profile.accentColor}44`;
+            avatarImg.src = profile.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png';
+            avatarImg.alt = `Avatar de ${profile.name}`;
+
+            symbolEl.innerHTML = profile.symbolHtml;
+            nameEl.className = `base-font ${profile.nameClass}`;
+            nameEl.innerText = profile.name;
+            rolesEl.innerText = profile.roles;
+            bioEl.innerText = profile.bio;
+
+            backdrop.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMemberProfile() {
+            const backdrop = document.getElementById('discordProfileModalBackdrop');
+            if (!backdrop) return;
+            backdrop.classList.remove('is-open');
+            document.body.style.overflow = '';
+        }
+
+        function handleBackdropClick(e) {
+            if (e.target && e.target.id === 'discordProfileModalBackdrop') {
+                closeMemberProfile();
+            }
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeMemberProfile();
+            }
+        });
+
+        loadTeamProfilesFromBackend();
+
         const canvas = document.getElementById('particles-canvas');
         const ctx = canvas.getContext('2d');
         let width = canvas.width = window.innerWidth;
