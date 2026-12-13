@@ -43,7 +43,7 @@
             display: block;
         }
 
-        .transition-overlay {
+        .lyra-stage {
             position: fixed;
             inset: 0;
             background: #000000;
@@ -55,18 +55,19 @@
             z-index: 30;
             opacity: 1;
             visibility: visible;
+            pointer-events: none;
         }
 
-        .transition-symbol {
+        .lyra-stage-logo {
             width: 100px;
             height: 100px;
             object-fit: contain;
             filter: grayscale(100%) contrast(1.25) drop-shadow(0 0 22px rgba(255, 255, 255, 0.45));
             opacity: 0;
-            transform: scale(0.9);
+            transform: scale(0.92);
         }
 
-        .transition-label {
+        .lyra-stage-title {
             font-family: 'Orbitron', sans-serif;
             font-size: 0.82rem;
             letter-spacing: 3px;
@@ -75,11 +76,7 @@
             opacity: 0;
         }
 
-        .transition-timer {
-            display: none;
-        }
-
-        .skip-intro-btn {
+        .lyra-skip-intro {
             position: fixed;
             bottom: 24px;
             right: 24px;
@@ -92,16 +89,16 @@
             font-size: 0.78rem;
             font-weight: 600;
             cursor: pointer;
-            transition: opacity 0.35s ease, color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+            transition: opacity 0.3s ease, color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
         }
 
-        .skip-intro-btn:hover {
+        .lyra-skip-intro:hover {
             color: var(--text-white);
             border-color: rgba(255, 255, 255, 0.45);
             background: rgba(255, 255, 255, 0.12);
         }
 
-        .skip-intro-btn.is-hidden {
+        .lyra-skip-intro.is-hidden {
             opacity: 0;
             pointer-events: none;
             visibility: hidden;
@@ -114,8 +111,8 @@
             display: flex;
             flex-direction: column;
             opacity: 0;
-            filter: brightness(0.08) blur(5px);
-            transform: scale(0.99);
+            filter: brightness(0.1) blur(4px);
+            transform: scale(0.992);
         }
 
         .topbar {
@@ -300,13 +297,12 @@
 
     <canvas id="starfieldCanvas" aria-hidden="true"></canvas>
 
-    <div id="transitionOverlay" class="transition-overlay" aria-hidden="true">
-        <img id="transitionSymbol" src="./logo.png" alt="Logo Lyra" class="transition-symbol" onerror="this.style.display='none'">
-        <span id="transitionLabel" class="transition-label">Universo Lyra</span>
-        <span id="transitionTimer" class="transition-timer">01:30</span>
+    <div id="lyraStage" class="lyra-stage" aria-hidden="true">
+        <img id="lyraStageLogo" src="./logo.png" alt="Logo Lyra" class="lyra-stage-logo" onerror="this.style.display='none'">
+        <span id="lyraStageTitle" class="lyra-stage-title">Universo Lyra</span>
     </div>
 
-    <button id="skipIntroBtn" type="button" class="skip-intro-btn">
+    <button id="lyraSkipIntro" type="button" class="lyra-skip-intro">
         Pular animação
     </button>
 
@@ -365,156 +361,149 @@
 
     <script>
         (function () {
-            const DURATION_MS = 90000; // 1min30s (90s) na entrada e na saída
-            const BRIGHTNESS_WINDOW_MS = 8000; // Brilho sobe/desce mais rápido (8s)
-            const overlay = document.getElementById('transitionOverlay');
-            const symbol = document.getElementById('transitionSymbol');
-            const label = document.getElementById('transitionLabel');
-            const timerEl = document.getElementById('transitionTimer');
+            const CYCLE_MS = 90000;      // 1min30s (90s) de duração total
+            const GLOW_SPEED_MS = 5000;  // Brilho de abrir/fechar mais rápido (5s)
+
+            const stage = document.getElementById('lyraStage');
+            const stageLogo = document.getElementById('lyraStageLogo');
+            const stageTitle = document.getElementById('lyraStageTitle');
             const shell = document.getElementById('tributeShell');
             const backLink = document.getElementById('backToTeamLink');
-            const skipBtn = document.getElementById('skipIntroBtn');
+            const skipBtn = document.getElementById('lyraSkipIntro');
 
-            let mode = 'opening'; // 'opening' | 'closing' | 'done'
-            let startTime = Date.now();
-            let targetHref = 'equipe.html';
-            let rafId = null;
+            let phase = 'enter'; // 'enter' | 'exit' | 'idle'
+            let phaseStart = Date.now();
+            let destinationUrl = 'equipe.html';
+            let rafHandle = null;
+            let autoNavTimer = null;
 
-            function formatRemaining(ms) {
-                const totalSec = Math.max(0, Math.ceil(ms / 1000));
-                const mins = Math.floor(totalSec / 60);
-                const secs = totalSec % 60;
-                return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+            function clearTimers() {
+                if (rafHandle) {
+                    cancelAnimationFrame(rafHandle);
+                    rafHandle = null;
+                }
+                if (autoNavTimer) {
+                    clearTimeout(autoNavTimer);
+                    autoNavTimer = null;
+                }
             }
 
-            function finishOpening(instant) {
-                mode = 'done';
-                if (rafId) {
-                    cancelAnimationFrame(rafId);
-                    rafId = null;
-                }
+            function navigateNow(url) {
+                clearTimers();
+                window.location.assign(url || 'equipe.html');
+            }
+
+            function completeEnter(fast) {
+                phase = 'idle';
+                clearTimers();
                 if (skipBtn) skipBtn.classList.add('is-hidden');
-                if (overlay) {
-                    overlay.style.opacity = '0';
-                    overlay.style.visibility = 'hidden';
-                    overlay.style.pointerEvents = 'none';
+                if (stage) {
+                    stage.style.opacity = '0';
+                    stage.style.visibility = 'hidden';
+                    stage.style.pointerEvents = 'none';
                 }
                 if (shell) {
-                    shell.style.transition = instant
-                        ? 'opacity 0.35s ease, filter 0.35s ease, transform 0.35s ease'
-                        : 'opacity 0.6s ease, filter 0.6s ease, transform 0.6s ease';
+                    shell.style.transition = fast
+                        ? 'opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease'
+                        : 'opacity 0.45s ease, filter 0.45s ease, transform 0.45s ease';
                     shell.style.opacity = '1';
                     shell.style.filter = 'brightness(1) blur(0px)';
                     shell.style.transform = 'scale(1)';
                 }
             }
 
-            function startClosing(href) {
-                targetHref = href || 'equipe.html';
-                mode = 'closing';
-                startTime = Date.now();
-                if (rafId) {
-                    cancelAnimationFrame(rafId);
-                    rafId = null;
+            function beginExit(url) {
+                if (phase === 'exit') return;
+                phase = 'exit';
+                destinationUrl = url || 'equipe.html';
+                phaseStart = Date.now();
+                clearTimers();
+
+                if (skipBtn) skipBtn.classList.add('is-hidden');
+                if (stageTitle) stageTitle.textContent = 'Voltando para Equipe';
+                if (stage) {
+                    stage.style.background = '#000000';
+                    stage.style.visibility = 'visible';
+                    stage.style.pointerEvents = 'all';
+                    stage.style.opacity = '0';
                 }
-                if (label) label.textContent = 'Voltando para Equipe';
-                if (skipBtn) {
-                    skipBtn.textContent = 'Sair agora';
-                    skipBtn.classList.remove('is-hidden');
-                }
-                if (overlay) {
-                    overlay.style.background = '#000000';
-                    overlay.style.visibility = 'visible';
-                    overlay.style.pointerEvents = 'all';
-                    overlay.style.opacity = '0';
-                }
-                rafId = requestAnimationFrame(updateTransitionClock);
+
+                // Garante que a navegação acontece sozinha ao final do ciclo mesmo em segundo plano
+                autoNavTimer = setTimeout(function () {
+                    navigateNow(destinationUrl);
+                }, CYCLE_MS);
+
+                rafHandle = requestAnimationFrame(tick);
             }
 
-            function updateTransitionClock() {
-                const now = Date.now();
-                const elapsed = Math.max(0, now - startTime);
-                const progress = Math.min(1, elapsed / DURATION_MS);
-                const remaining = Math.max(0, DURATION_MS - elapsed);
+            function tick() {
+                if (phase === 'idle') return;
+                const elapsed = Math.max(0, Date.now() - phaseStart);
+                const cycleRatio = Math.min(1, elapsed / CYCLE_MS);
+                const glowRatio = Math.min(1, elapsed / GLOW_SPEED_MS);
+                const smoothGlow = glowRatio * glowRatio * (3 - 2 * glowRatio);
 
-                if (timerEl) {
-                    timerEl.textContent = formatRemaining(remaining);
-                }
-
-                if (mode === 'opening') {
-                    // Brilho sobe mais rápido nos primeiros 8s; logo aparece e some durante a abertura
-                    const fastBright = Math.min(1, elapsed / BRIGHTNESS_WINDOW_MS);
-                    const easedBright = fastBright * fastBright * (3 - 2 * fastBright);
-                    const symbolWave = Math.sin(Math.min(1, elapsed / (DURATION_MS * 0.45)) * Math.PI);
-
-                    if (symbol) {
-                        symbol.style.opacity = String(Math.max(0, symbolWave));
-                        symbol.style.transform = `scale(${0.9 + symbolWave * 0.14})`;
+                if (phase === 'enter') {
+                    const logoWave = Math.sin(Math.min(1, elapsed / (CYCLE_MS * 0.35)) * Math.PI);
+                    if (stageLogo) {
+                        stageLogo.style.opacity = String(Math.max(0, logoWave));
+                        stageLogo.style.transform = `scale(${0.92 + logoWave * 0.12})`;
                     }
-                    if (label) {
-                        label.style.opacity = String(Math.max(0, symbolWave * 0.92));
+                    if (stageTitle) {
+                        stageTitle.style.opacity = String(Math.max(0, logoWave * 0.92));
                     }
-                    if (overlay) {
-                        overlay.style.opacity = String(Math.max(0, 1 - easedBright));
-                        if (easedBright >= 1) {
-                            overlay.style.visibility = 'hidden';
-                            overlay.style.pointerEvents = 'none';
+                    if (stage) {
+                        stage.style.opacity = String(Math.max(0, 1 - smoothGlow));
+                        if (smoothGlow >= 1) {
+                            stage.style.visibility = 'hidden';
+                            stage.style.pointerEvents = 'none';
                         }
                     }
                     if (shell) {
-                        const b = 0.08 + easedBright * 0.92;
-                        const blurPx = (1 - easedBright) * 5;
-                        const sc = 0.99 + easedBright * 0.01;
-                        shell.style.opacity = String(Math.min(1, 0.1 + easedBright * 0.9));
-                        shell.style.filter = `brightness(${b.toFixed(3)}) blur(${blurPx.toFixed(2)}px)`;
-                        shell.style.transform = `scale(${sc.toFixed(4)})`;
+                        const brightness = 0.1 + smoothGlow * 0.9;
+                        const blur = (1 - smoothGlow) * 4;
+                        const scale = 0.992 + smoothGlow * 0.008;
+                        shell.style.opacity = String(Math.min(1, 0.15 + smoothGlow * 0.85));
+                        shell.style.filter = `brightness(${brightness.toFixed(3)}) blur(${blur.toFixed(2)}px)`;
+                        shell.style.transform = `scale(${scale.toFixed(4)})`;
                     }
 
-                    if (progress >= 1) {
-                        finishOpening(false);
+                    if (cycleRatio >= 1) {
+                        completeEnter(false);
                         return;
                     }
-                } else if (mode === 'closing') {
-                    // Escurecimento rápido nos primeiros 8s, mantendo o overlay ativo até completar 90s
-                    const fastDark = Math.min(1, elapsed / BRIGHTNESS_WINDOW_MS);
-                    const easedDark = fastDark * fastDark * (3 - 2 * fastDark);
-
-                    if (overlay) {
-                        overlay.style.background = '#000000';
-                        overlay.style.opacity = String(Math.min(1, easedDark));
+                } else if (phase === 'exit') {
+                    if (stage) {
+                        stage.style.background = '#000000';
+                        stage.style.opacity = String(Math.min(1, smoothGlow));
                     }
-                    if (symbol) {
-                        symbol.style.opacity = String(Math.min(1, easedDark * 1.1));
-                        symbol.style.transform = `scale(${0.92 + easedDark * 0.12})`;
+                    if (stageLogo) {
+                        stageLogo.style.opacity = String(Math.min(1, smoothGlow * 1.15));
+                        stageLogo.style.transform = `scale(${0.92 + smoothGlow * 0.12})`;
                     }
-                    if (label) {
-                        label.style.opacity = String(Math.min(0.95, easedDark));
+                    if (stageTitle) {
+                        stageTitle.style.opacity = String(Math.min(0.95, smoothGlow));
                     }
                     if (shell) {
-                        const b = Math.max(0.05, 1 - easedDark * 0.95);
-                        const blurPx = easedDark * 5;
-                        shell.style.opacity = String(Math.max(0, 1 - easedDark));
-                        shell.style.filter = `brightness(${b.toFixed(3)}) blur(${blurPx.toFixed(2)}px)`;
+                        const brightness = Math.max(0.05, 1 - smoothGlow * 0.95);
+                        const blur = smoothGlow * 4;
+                        shell.style.opacity = String(Math.max(0, 1 - smoothGlow));
+                        shell.style.filter = `brightness(${brightness.toFixed(3)}) blur(${blur.toFixed(2)}px)`;
                     }
 
-                    if (progress >= 1) {
-                        if (overlay) overlay.style.opacity = '1';
-                        window.location.href = targetHref;
+                    if (cycleRatio >= 1) {
+                        navigateNow(destinationUrl);
                         return;
                     }
-                } else {
-                    return;
                 }
 
-                rafId = requestAnimationFrame(updateTransitionClock);
+                rafHandle = requestAnimationFrame(tick);
             }
 
             if (skipBtn) {
                 skipBtn.addEventListener('click', function () {
-                    if (mode === 'opening') {
-                        finishOpening(true);
-                    } else if (mode === 'closing') {
-                        window.location.href = targetHref;
+                    if (phase === 'enter') {
+                        completeEnter(true);
                     }
                 });
             }
@@ -522,19 +511,19 @@
             if (backLink) {
                 backLink.addEventListener('click', function (event) {
                     const href = backLink.getAttribute('href');
-                    if (!href || mode === 'closing') return;
+                    if (!href || phase === 'exit') return;
                     event.preventDefault();
-                    startClosing(href);
+                    beginExit(href);
                 });
             }
 
             window.addEventListener('pageshow', function (event) {
-                if (event.persisted && mode === 'closing') {
-                    finishOpening(true);
+                if (event.persisted) {
+                    completeEnter(true);
                 }
             });
 
-            rafId = requestAnimationFrame(updateTransitionClock);
+            rafHandle = requestAnimationFrame(tick);
 
             // Estrelas cadentes em fundo preto absoluto
             const canvas = document.getElementById('starfieldCanvas');
