@@ -28,6 +28,58 @@
             position: relative;
         }
 
+        /* Cortina de transição entre páginas */
+        .page-gate {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        .page-gate.is-active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: all;
+        }
+
+        .page-gate-symbol {
+            width: 78px;
+            height: 78px;
+            object-fit: contain;
+            filter: grayscale(100%) contrast(1.25) drop-shadow(0 0 16px rgba(255, 255, 255, 0.35));
+            transform: scale(0.86);
+            opacity: 0;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+        }
+
+        .page-gate.is-active .page-gate-symbol {
+            transform: scale(1.04);
+            opacity: 1;
+        }
+
+        .page-gate-text {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.78rem;
+            letter-spacing: 2.6px;
+            text-transform: uppercase;
+            color: #d4d4d4;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .page-gate.is-active .page-gate-text {
+            opacity: 0.9;
+        }
+
         .bg-overlay {
             position: fixed;
             top: 0;
@@ -77,7 +129,7 @@
 
         .nav-links {
             display: flex;
-            gap: 16px;
+            gap: 20px;
             align-items: center;
             flex-wrap: wrap;
         }
@@ -90,27 +142,6 @@
         }
 
         .btn-back:hover { color: var(--text-main); }
-
-        .btn-mary {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 9px 16px;
-            border-radius: 50px;
-            border: 1px solid rgba(255, 255, 255, 0.24);
-            background: rgba(255, 255, 255, 0.04);
-            color: #ffffff;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            transition: transform 0.2s, background 0.2s, border-color 0.2s;
-        }
-
-        .btn-mary:hover {
-            transform: translateY(-2px);
-            background: rgba(255, 255, 255, 0.11);
-            border-color: rgba(255, 255, 255, 0.45);
-        }
 
         .btn-primary {
             background: linear-gradient(135deg, var(--primary), var(--accent));
@@ -172,6 +203,7 @@
             text-decoration: none;
             font-weight: 600;
             font-size: 0.95rem;
+            cursor: pointer;
             transition: transform 0.2s, border-color 0.2s, background 0.2s;
         }
 
@@ -272,6 +304,11 @@
 </head>
 <body>
 
+    <div id="pageGate" class="page-gate" aria-hidden="true">
+        <img src="./logo.png" alt="Logo Lyra" class="page-gate-symbol" onerror="this.style.display='none'">
+        <span class="page-gate-text">Eterna Mary</span>
+    </div>
+
     <div class="bg-overlay"></div>
     <canvas id="particles-canvas"></canvas>
 
@@ -281,7 +318,6 @@
         </div>
         <div class="nav-links">
             <a href="index.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Início</a>
-            <a href="eterna-mary.html" class="btn-mary"><i class="fa-solid fa-star"></i> Eterna Mary</a>
             <a href="https://discord.com" target="_blank" class="btn-primary"><i class="fa-brands fa-discord"></i> Adicionar ao Discord</a>
         </div>
     </nav>
@@ -366,7 +402,7 @@
         </div>
 
         <div class="tribute-cta-wrap">
-            <a href="eterna-mary.html" class="btn-mary-bottom">
+            <a id="openMaryLink" href="eterna-mary.html" class="btn-mary-bottom">
                 <i class="fa-solid fa-star"></i>
                 <span>Eterna Mary</span>
             </a>
@@ -412,15 +448,35 @@
         }
         animate();
 
-        if (document.referrer && document.referrer.includes('eterna-mary')) {
-            document.body.style.opacity = '0';
-            document.body.style.transition = 'opacity 0.55s ease';
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    document.body.style.opacity = '1';
+        // Transição ao clicar no botão Eterna Mary e ao voltar da homenagem
+        (function () {
+            const gate = document.getElementById('pageGate');
+            const openMaryLink = document.getElementById('openMaryLink');
+            const cameFromMary = document.referrer && document.referrer.includes('eterna-mary');
+
+            if (cameFromMary && gate) {
+                gate.classList.add('is-active');
+                setTimeout(() => {
+                    gate.classList.remove('is-active');
+                }, 480);
+            }
+
+            if (openMaryLink && gate) {
+                openMaryLink.addEventListener('click', function (e) {
+                    const href = openMaryLink.getAttribute('href');
+                    if (!href) return;
+                    e.preventDefault();
+                    gate.classList.add('is-active');
+                    setTimeout(() => {
+                        window.location.href = href;
+                    }, 520);
                 });
+            }
+
+            window.addEventListener('pageshow', () => {
+                if (gate) gate.classList.remove('is-active');
             });
-        }
+        })();
     </script>
 </body>
 </html>
