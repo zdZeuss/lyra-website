@@ -14,6 +14,7 @@ app.use((req, res, next) => {
 
 const DB_FILE = path.join(__dirname, 'database.json');
 const SESSIONS_FILE = path.join(__dirname, 'sessions.json');
+const WEBSITE_ROLES_CACHE_FILE = path.join(__dirname, 'website_roles_cache.json');
 const INDEX_FILE = path.join(__dirname, 'index.html');
 
 const DEFAULT_BLACKHOLE_NOTICE =
@@ -25,9 +26,101 @@ app.use(express.static(__dirname, { index: false }));
 
 const ADMIN_BADGES = {
     '758548606348427294': { roleLabel: 'Owner', roleClass: 'badge-owner', pillClass: 'pill-owner' },
-    '1450676576151666770': { roleLabel: 'Co-Owner', roleClass: 'badge-coowner', pillClass: 'pill-coowner' },
-    '905546455924760646': { roleLabel: 'Dev', roleClass: 'badge-dev', pillClass: 'pill-dev' }
+    '1450676576151666770': { roleLabel: 'Co-Owner', roleClass: 'badge-coowner', pillClass: 'pill-coowner' }
 };
+
+const CUSTOM_ROLE_MAP = {
+    developer: {
+        roleLabel: '<i class="fa-solid fa-code"></i> Developer',
+        roleClass: 'badge-custom-dev',
+        pillClass: 'pill-custom-dev'
+    },
+    admin: {
+        roleLabel: '<i class="fa-solid fa-shield-halved"></i> Admin',
+        roleClass: 'badge-custom-admin',
+        pillClass: 'pill-custom-admin'
+    },
+    qa_tester: {
+        roleLabel: '<i class="fa-solid fa-bug"></i> QA Tester',
+        roleClass: 'badge-custom-qa',
+        pillClass: 'pill-custom-qa'
+    },
+    tester: {
+        roleLabel: '<i class="fa-solid fa-flask"></i> Tester',
+        roleClass: 'badge-custom-tester',
+        pillClass: 'pill-custom-tester'
+    },
+    none: {
+        roleLabel: '',
+        roleClass: '',
+        pillClass: ''
+    }
+};
+
+let cachedExternalRoles = {};
+let lastExternalRolesFetchAt = 0;
+
+function readLocalRoleCache() {
+    try {
+        if (fs.existsSync(WEBSITE_ROLES_CACHE_FILE)) {
+            const raw = JSON.parse(fs.readFileSync(WEBSITE_ROLES_CACHE_FILE, 'utf8'));
+            if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+                return raw;
+            }
+        }
+    } catch (_) {}
+    return {};
+}
+
+function writeLocalRoleCache(mapObj) {
+    try {
+        fs.writeFileSync(WEBSITE_ROLES_CACHE_FILE, JSON.stringify(mapObj, null, 2), 'utf8');
+    } catch (_) {}
+}
+
+cachedExternalRoles = readLocalRoleCache();
+
+async function getWebsiteRolesMap() {
+    const now = Date.now();
+    if (now - lastExternalRolesFetchAt < 10000 && Object.keys(cachedExternalRoles).length > 0) {
+        return cachedExternalRoles;
+    }
+
+    const devBaseUrl = (process.env.LYRA_DEV_URL || 'https://lyra-dev-zj96.onrender.com').trim().replace(/\/$/, '');
+    const syncSecret = (process.env.WEBSITE_SYNC_SECRET || '').trim();
+
+    if (devBaseUrl && syncSecret) {
+        try {
+            const res = await fetch(`${devBaseUrl}/api/external/website-roles`, {
+                headers: { 'x-website-secret': syncSecret }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (data && typeof data.roles === 'object' && !Array.isArray(data.roles)) {
+                    cachedExternalRoles = data.roles;
+                    lastExternalRolesFetchAt = now;
+                    writeLocalRoleCache(cachedExternalRoles);
+                    return cachedExternalRoles;
+                }
+            }
+        } catch (_) {}
+    }
+
+    return cachedExternalRoles;
+}
+
+async function resolveUserBadge(userId, rolesMap = null) {
+    const id = String(userId || '').trim();
+    if (ADMIN_BADGES[id]) {
+        return { ...ADMIN_BADGES[id] };
+    }
+    const map = rolesMap || await getWebsiteRolesMap();
+    const assignedRole = map?.[id];
+    if (assignedRole && CUSTOM_ROLE_MAP[assignedRole]) {
+        return { ...CUSTOM_ROLE_MAP[assignedRole] };
+    }
+    return { roleLabel: '', roleClass: '', pillClass: '' };
+}
 
 function defaultGuildConfig() {
     return {
@@ -332,7 +425,7 @@ app.get('/auth/discord/callback', async (req, res) => {
             headers: { Authorization: `Bearer ${tokens.access_token}` }
         });
         const user = await userRes.json();
-        const badge = ADMIN_BADGES[String(user.id)] || {};
+        const badge = await resolveUserBadge(user.id);
 
         const sessionToken = Math.random().toString(36).substring(2) + Date.now().toString(36) + Math.random().toString(36).substring(2);
         sessions.set(sessionToken, {
@@ -373,13 +466,24 @@ app.post('/auth/logout', (req, res) => {
     res.json({ ok: true });
 });
 
-app.get('/api/me', (req, res) => {
+app.get('/api/me', async (req, res) => {
     const sess = getSessionFromReq(req);
     const inviteUrl = getInviteUrl();
     if (!sess) {
         return res.json({ authenticated: false, loggedIn: false, inviteUrl });
     }
-    res.json({ authenticated: true, loggedIn: true, sessionToken: sess.token, user: sess.user, inviteUrl });
+    const freshBadge = await resolveUserBadge(sess.user?.id);
+    const updatedUser = {
+        ...sess.user,
+        ...freshBadge
+    };
+    sessions.set(sess.token, {
+        ...sess,
+        user: updatedUser
+    });
+    persistSessions(sessions);
+
+    res.json({ authenticated: true, loggedIn: true, sessionToken: sess.token, user: updatedUser, inviteUrl });
 });
 
 app.get('/api/guilds', async (req, res) => {
