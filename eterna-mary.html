@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Eterna Mary — Universo Lyra</title>
+    <link rel="icon" type="image/png" href="logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -14,8 +15,8 @@
             --text-white: #ffffff;
             --text-soft: #d4d4d4;
             --text-muted: #9a9a9a;
-            --line-white: rgba(255, 255, 255, 0.16);
-            --line-strong: rgba(255, 255, 255, 0.34);
+            --line-white: rgba(255, 255, 255, 0.18);
+            --line-strong: rgba(255, 255, 255, 0.36);
         }
 
         *, *::before, *::after {
@@ -32,7 +33,6 @@
             overflow-x: hidden;
         }
 
-        /* Camada de estrelas cadentes em fundo preto absoluto */
         #starfieldCanvas {
             position: fixed;
             inset: 0;
@@ -42,7 +42,6 @@
             pointer-events: none;
         }
 
-        /* Tela de introdução: logo da Lyra aparece e depois some */
         .intro-splash {
             position: fixed;
             inset: 0;
@@ -102,7 +101,6 @@
             }
         }
 
-        /* Conteúdo principal: surge aumentando brilho e opacidade */
         .tribute-shell {
             position: relative;
             z-index: 2;
@@ -140,7 +138,7 @@
             padding: 10px 16px;
             border-radius: 999px;
             border: 1px solid var(--line-white);
-            background: rgba(255, 255, 255, 0.03);
+            background: rgba(255, 255, 255, 0.04);
             color: var(--text-white);
             text-decoration: none;
             font-size: 0.88rem;
@@ -149,7 +147,7 @@
         }
 
         .back-link:hover {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.11);
             border-color: var(--line-strong);
             transform: translateX(-2px);
         }
@@ -170,7 +168,7 @@
             height: 24px;
             object-fit: contain;
             filter: grayscale(100%) contrast(1.2);
-            opacity: 0.85;
+            opacity: 0.9;
         }
 
         .tribute-main {
@@ -186,7 +184,7 @@
 
         .tribute-card {
             width: 100%;
-            background: var(--surface-1);
+            background: rgba(9, 9, 9, 0.92);
             border: 1px solid var(--line-white);
             border-radius: 22px;
             padding: 40px 32px;
@@ -316,13 +314,11 @@
 
     <canvas id="starfieldCanvas" aria-hidden="true"></canvas>
 
-    <!-- Intro: logo da Lyra aparece e depois some -->
     <div id="introSplash" class="intro-splash" aria-hidden="true">
         <img src="./logo.png" alt="Logo Lyra" class="intro-logo" onerror="this.style.display='none'">
         <span class="intro-label">Universo Lyra</span>
     </div>
 
-    <!-- Tela principal de homenagem em preto e branco -->
     <div id="tributeShell" class="tribute-shell">
         <header class="topbar">
             <a href="equipe.html" class="back-link">
@@ -363,7 +359,7 @@
 
                 <div class="tribute-letter">
                     <p>
-                        Hoje e em todos os dias, a Lyra guarda com carinho a memória da Mary — uma presença que marcou a nossa história de um jeito que ninguém consegue esquecer. Como Admin Oficial da Staff, Lead Manager da Comunidade, Scripter e Designer, ela ajudou a moldar o projeto e esteve presente em momentos essenciais para todos nós.
+                        Hoje e em todos os dias, a Lyra guarda com carinho a memória da Mary — uma presença que marcou a nossa história de um jeito que ninguém consegue esquecer. Como Admin Oficial da Staff, Lead Manager da Comunidade, Scripter e Designer, ela ajudou a moldar o projeto e esteve presente em momentos essenciais para todos nós, deixando também uma marca muito especial ao lado da sua irmã mais nova, Nyra.
                     </p>
                     <p>
                         Além de todo o talento e dedicação, Mary tinha aquele jeito protetor inconfundível: quando alguém mexia com a Lyra ou com a equipe, ela não deixava passar em branco e sempre estava firme defendendo quem caminhava ao seu lado. São tantas histórias, risadas e vezes em que ela nos defendeu que fica impossível contar.
@@ -390,11 +386,9 @@
             if (reducedMotion) {
                 revealTribute();
             } else {
-                // Logo aparece e começa a sumir por volta de 1.75s, e a homenagem ganha brilho logo em seguida
                 setTimeout(revealTribute, 1750);
             }
 
-            // Estrelas cadentes leves em fundo preto absoluto
             const canvas = document.getElementById('starfieldCanvas');
             if (!canvas || reducedMotion) return;
 
@@ -415,24 +409,24 @@
                 canvas.height = Math.floor(height * dpr);
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-                const starCount = Math.min(90, Math.floor((width * height) / 16000));
+                const starCount = Math.min(130, Math.floor((width * height) / 11000));
                 stars = Array.from({ length: starCount }, () => ({
                     x: Math.random() * width,
                     y: Math.random() * height,
-                    r: Math.random() * 1.4 + 0.4,
-                    alpha: Math.random() * 0.65 + 0.15
+                    r: Math.random() * 1.6 + 0.55,
+                    alpha: Math.random() * 0.65 + 0.25
                 }));
             }
 
             function spawnShootingStar() {
                 shootingStars.push({
-                    x: Math.random() * width * 0.85,
-                    y: Math.random() * height * 0.35 - 20,
-                    len: Math.random() * 90 + 60,
-                    speedX: Math.random() * 5 + 5.5,
-                    speedY: Math.random() * 3.5 + 3.5,
+                    x: Math.random() * width * 0.9,
+                    y: Math.random() * height * 0.45 - 20,
+                    len: Math.random() * 115 + 75,
+                    speedX: Math.random() * 5.2 + 5.8,
+                    speedY: Math.random() * 3.6 + 3.8,
                     alpha: 1,
-                    decay: Math.random() * 0.014 + 0.012
+                    decay: Math.random() * 0.01 + 0.0085
                 });
             }
 
@@ -448,24 +442,24 @@
                     ctx.fill();
                 }
 
-                if (!lastSpawn || now - lastSpawn > 1350) {
+                if (!lastSpawn || now - lastSpawn > 950) {
                     lastSpawn = now;
-                    if (shootingStars.length < 4) {
+                    if (shootingStars.length < 6) {
                         spawnShootingStar();
                     }
                 }
 
                 for (let i = shootingStars.length - 1; i >= 0; i--) {
                     const st = shootingStars[i];
-                    const tailX = st.x - st.speedX * (st.len / 8);
-                    const tailY = st.y - st.speedY * (st.len / 8);
+                    const tailX = st.x - st.speedX * (st.len / 7.5);
+                    const tailY = st.y - st.speedY * (st.len / 7.5);
 
                     const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
                     grad.addColorStop(0, `rgba(255, 255, 255, ${st.alpha})`);
                     grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
 
                     ctx.strokeStyle = grad;
-                    ctx.lineWidth = 1.6;
+                    ctx.lineWidth = 2.1;
                     ctx.beginPath();
                     ctx.moveTo(st.x, st.y);
                     ctx.lineTo(tailX, tailY);
@@ -473,14 +467,14 @@
 
                     ctx.fillStyle = `rgba(255, 255, 255, ${st.alpha})`;
                     ctx.beginPath();
-                    ctx.arc(st.x, st.y, 1.8, 0, Math.PI * 2);
+                    ctx.arc(st.x, st.y, 2.3, 0, Math.PI * 2);
                     ctx.fill();
 
                     st.x += st.speedX;
                     st.y += st.speedY;
                     st.alpha -= st.decay;
 
-                    if (st.alpha <= 0 || st.x > width + 120 || st.y > height + 120) {
+                    if (st.alpha <= 0 || st.x > width + 140 || st.y > height + 140) {
                         shootingStars.splice(i, 1);
                     }
                 }
@@ -489,6 +483,7 @@
             }
 
             resizeCanvas();
+            spawnShootingStar();
             spawnShootingStar();
             window.addEventListener('resize', resizeCanvas, { passive: true });
             requestAnimationFrame(renderFrame);
