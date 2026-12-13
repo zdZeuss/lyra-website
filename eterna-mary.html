@@ -19,9 +19,7 @@
             --line-strong: rgba(255, 255, 255, 0.36);
         }
 
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
+        *, *::before, *::after { box-sizing: border-box; }
 
         html, body {
             margin: 0;
@@ -56,52 +54,38 @@
             opacity: 1;
             visibility: visible;
             pointer-events: none;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        .lyra-stage.is-done {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .lyra-stage.is-exiting {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: all;
         }
 
         .lyra-stage-logo {
             width: 100px;
             height: 100px;
             object-fit: contain;
-            filter: grayscale(100%) contrast(1.25) drop-shadow(0 0 22px rgba(255, 255, 255, 0.45));
-            opacity: 0;
-            transform: scale(0.92);
+            filter: grayscale(100%) brightness(1.45) contrast(1.25) drop-shadow(0 0 26px rgba(255, 255, 255, 0.78));
+            opacity: 1;
+            transform: scale(1);
         }
 
         .lyra-stage-title {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.82rem;
+            font-size: 0.85rem;
             letter-spacing: 3px;
             text-transform: uppercase;
-            color: var(--text-soft);
-            opacity: 0;
-        }
-
-        .lyra-skip-intro {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            z-index: 35;
-            padding: 8px 14px;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--text-muted);
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: opacity 0.3s ease, color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-        }
-
-        .lyra-skip-intro:hover {
-            color: var(--text-white);
-            border-color: rgba(255, 255, 255, 0.45);
-            background: rgba(255, 255, 255, 0.12);
-        }
-
-        .lyra-skip-intro.is-hidden {
-            opacity: 0;
-            pointer-events: none;
-            visibility: hidden;
+            color: #ffffff;
+            text-shadow: 0 0 14px rgba(255, 255, 255, 0.55);
+            opacity: 1;
         }
 
         .tribute-shell {
@@ -110,9 +94,14 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            opacity: 0;
-            filter: brightness(0.1) blur(4px);
-            transform: scale(0.992);
+            opacity: 1;
+            filter: brightness(1);
+            transition: opacity 0.6s ease, filter 0.6s ease;
+        }
+
+        .tribute-shell.is-dimmed {
+            opacity: 0.12;
+            filter: brightness(0.25);
         }
 
         .topbar {
@@ -249,10 +238,7 @@
             font-weight: 600;
         }
 
-        .role-tag i {
-            color: var(--text-soft);
-            font-size: 0.78rem;
-        }
+        .role-tag i { color: var(--text-soft); font-size: 0.78rem; }
 
         .divider-line {
             width: 72px;
@@ -270,26 +256,12 @@
             line-height: 1.78;
         }
 
-        .tribute-letter p {
-            margin: 0 0 18px;
-        }
-
-        .tribute-letter p:last-child {
-            margin-bottom: 0;
-            color: var(--text-white);
-            font-weight: 600;
-        }
+        .tribute-letter p { margin: 0 0 18px; }
+        .tribute-letter p:last-child { margin-bottom: 0; color: var(--text-white); font-weight: 600; }
 
         @media (max-width: 600px) {
-            .tribute-card {
-                padding: 30px 20px;
-                border-radius: 18px;
-            }
-
-            .tribute-letter {
-                font-size: 0.96rem;
-                line-height: 1.72;
-            }
+            .tribute-card { padding: 30px 20px; border-radius: 18px; }
+            .tribute-letter { font-size: 0.96rem; line-height: 1.72; }
         }
     </style>
 </head>
@@ -298,13 +270,9 @@
     <canvas id="starfieldCanvas" aria-hidden="true"></canvas>
 
     <div id="lyraStage" class="lyra-stage" aria-hidden="true">
-        <img id="lyraStageLogo" src="./logo.png" alt="Logo Lyra" class="lyra-stage-logo" onerror="this.style.display='none'">
+        <img src="./logo.png" alt="Logo Lyra" class="lyra-stage-logo" onerror="this.style.display='none'">
         <span id="lyraStageTitle" class="lyra-stage-title">Universo Lyra</span>
     </div>
-
-    <button id="lyraSkipIntro" type="button" class="lyra-skip-intro">
-        Pular animação
-    </button>
 
     <div id="tributeShell" class="tribute-shell">
         <header class="topbar">
@@ -361,187 +329,66 @@
 
     <script>
         (function () {
-            const CYCLE_MS = 90000;      // 1min30s (90s) de duração total
-            const GLOW_SPEED_MS = 5000;  // Brilho de abrir/fechar mais rápido (5s)
-
+            const TRANSITION_MS = 5000; // Ajuste aqui se quiser mais longo ou mais curto
             const stage = document.getElementById('lyraStage');
-            const stageLogo = document.getElementById('lyraStageLogo');
             const stageTitle = document.getElementById('lyraStageTitle');
             const shell = document.getElementById('tributeShell');
             const backLink = document.getElementById('backToTeamLink');
-            const skipBtn = document.getElementById('lyraSkipIntro');
 
-            let phase = 'enter'; // 'enter' | 'exit' | 'idle'
-            let phaseStart = Date.now();
-            let destinationUrl = 'equipe.html';
-            let rafHandle = null;
-            let autoNavTimer = null;
+            let enterTimer = null;
+            let exitTimer = null;
+            let leaving = false;
 
-            function clearTimers() {
-                if (rafHandle) {
-                    cancelAnimationFrame(rafHandle);
-                    rafHandle = null;
-                }
-                if (autoNavTimer) {
-                    clearTimeout(autoNavTimer);
-                    autoNavTimer = null;
-                }
-            }
-
-            function navigateNow(url) {
-                clearTimers();
-                window.location.assign(url || 'equipe.html');
-            }
-
-            function completeEnter(fast) {
-                phase = 'idle';
-                clearTimers();
-                if (skipBtn) skipBtn.classList.add('is-hidden');
+            function showMemorial() {
+                if (enterTimer) clearTimeout(enterTimer);
                 if (stage) {
-                    stage.style.opacity = '0';
-                    stage.style.visibility = 'hidden';
-                    stage.style.pointerEvents = 'none';
+                    stage.classList.remove('is-exiting');
+                    stage.classList.add('is-done');
                 }
-                if (shell) {
-                    shell.style.transition = fast
-                        ? 'opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease'
-                        : 'opacity 0.45s ease, filter 0.45s ease, transform 0.45s ease';
-                    shell.style.opacity = '1';
-                    shell.style.filter = 'brightness(1) blur(0px)';
-                    shell.style.transform = 'scale(1)';
-                }
+                if (shell) shell.classList.remove('is-dimmed');
             }
 
-            function beginExit(url) {
-                if (phase === 'exit') return;
-                phase = 'exit';
-                destinationUrl = url || 'equipe.html';
-                phaseStart = Date.now();
-                clearTimers();
+            enterTimer = setTimeout(showMemorial, TRANSITION_MS);
 
-                if (skipBtn) skipBtn.classList.add('is-hidden');
-                if (stageTitle) stageTitle.textContent = 'Voltando para Equipe';
-                if (stage) {
-                    stage.style.background = '#000000';
-                    stage.style.visibility = 'visible';
-                    stage.style.pointerEvents = 'all';
-                    stage.style.opacity = '0';
-                }
-
-                // Garante que a navegação acontece sozinha ao final do ciclo mesmo em segundo plano
-                autoNavTimer = setTimeout(function () {
-                    navigateNow(destinationUrl);
-                }, CYCLE_MS);
-
-                rafHandle = requestAnimationFrame(tick);
-            }
-
-            function tick() {
-                if (phase === 'idle') return;
-                const elapsed = Math.max(0, Date.now() - phaseStart);
-                const cycleRatio = Math.min(1, elapsed / CYCLE_MS);
-                const glowRatio = Math.min(1, elapsed / GLOW_SPEED_MS);
-                const smoothGlow = glowRatio * glowRatio * (3 - 2 * glowRatio);
-
-                if (phase === 'enter') {
-                    const logoWave = Math.sin(Math.min(1, elapsed / (CYCLE_MS * 0.35)) * Math.PI);
-                    if (stageLogo) {
-                        stageLogo.style.opacity = String(Math.max(0, logoWave));
-                        stageLogo.style.transform = `scale(${0.92 + logoWave * 0.12})`;
-                    }
-                    if (stageTitle) {
-                        stageTitle.style.opacity = String(Math.max(0, logoWave * 0.92));
-                    }
-                    if (stage) {
-                        stage.style.opacity = String(Math.max(0, 1 - smoothGlow));
-                        if (smoothGlow >= 1) {
-                            stage.style.visibility = 'hidden';
-                            stage.style.pointerEvents = 'none';
-                        }
-                    }
-                    if (shell) {
-                        const brightness = 0.1 + smoothGlow * 0.9;
-                        const blur = (1 - smoothGlow) * 4;
-                        const scale = 0.992 + smoothGlow * 0.008;
-                        shell.style.opacity = String(Math.min(1, 0.15 + smoothGlow * 0.85));
-                        shell.style.filter = `brightness(${brightness.toFixed(3)}) blur(${blur.toFixed(2)}px)`;
-                        shell.style.transform = `scale(${scale.toFixed(4)})`;
-                    }
-
-                    if (cycleRatio >= 1) {
-                        completeEnter(false);
-                        return;
-                    }
-                } else if (phase === 'exit') {
-                    if (stage) {
-                        stage.style.background = '#000000';
-                        stage.style.opacity = String(Math.min(1, smoothGlow));
-                    }
-                    if (stageLogo) {
-                        stageLogo.style.opacity = String(Math.min(1, smoothGlow * 1.15));
-                        stageLogo.style.transform = `scale(${0.92 + smoothGlow * 0.12})`;
-                    }
-                    if (stageTitle) {
-                        stageTitle.style.opacity = String(Math.min(0.95, smoothGlow));
-                    }
-                    if (shell) {
-                        const brightness = Math.max(0.05, 1 - smoothGlow * 0.95);
-                        const blur = smoothGlow * 4;
-                        shell.style.opacity = String(Math.max(0, 1 - smoothGlow));
-                        shell.style.filter = `brightness(${brightness.toFixed(3)}) blur(${blur.toFixed(2)}px)`;
-                    }
-
-                    if (cycleRatio >= 1) {
-                        navigateNow(destinationUrl);
-                        return;
-                    }
-                }
-
-                rafHandle = requestAnimationFrame(tick);
-            }
-
-            if (skipBtn) {
-                skipBtn.addEventListener('click', function () {
-                    if (phase === 'enter') {
-                        completeEnter(true);
-                    }
+            if (backLink && stage) {
+                backLink.addEventListener('click', function (e) {
+                    const href = backLink.getAttribute('href') || 'equipe.html';
+                    if (leaving) return;
+                    e.preventDefault();
+                    leaving = true;
+                    if (enterTimer) clearTimeout(enterTimer);
+                    if (stageTitle) stageTitle.textContent = 'Voltando para Equipe';
+                    if (shell) shell.classList.add('is-dimmed');
+                    stage.classList.remove('is-done');
+                    stage.classList.add('is-exiting');
+                    exitTimer = setTimeout(function () {
+                        window.location.href = href;
+                    }, TRANSITION_MS);
                 });
             }
 
-            if (backLink) {
-                backLink.addEventListener('click', function (event) {
-                    const href = backLink.getAttribute('href');
-                    if (!href || phase === 'exit') return;
-                    event.preventDefault();
-                    beginExit(href);
-                });
-            }
-
-            window.addEventListener('pageshow', function (event) {
-                if (event.persisted) {
-                    completeEnter(true);
-                }
+            window.addEventListener('pageshow', function () {
+                leaving = false;
+                if (exitTimer) clearTimeout(exitTimer);
+                showMemorial();
             });
-
-            rafHandle = requestAnimationFrame(tick);
 
             // Estrelas cadentes em fundo preto absoluto
             const canvas = document.getElementById('starfieldCanvas');
             if (!canvas) return;
-
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
 
-            let width = Math.max(window.innerWidth || document.documentElement.clientWidth || 1280, 320);
-            let height = Math.max(window.innerHeight || document.documentElement.clientHeight || 720, 320);
+            let width = Math.max(window.innerWidth || 1280, 320);
+            let height = Math.max(window.innerHeight || 720, 320);
             let stars = [];
             let shootingStars = [];
             let lastSpawn = 0;
 
             function resizeCanvas() {
                 const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                width = Math.max(window.innerWidth || document.documentElement.clientWidth || 1280, 320);
-                height = Math.max(window.innerHeight || document.documentElement.clientHeight || 720, 320);
+                width = Math.max(window.innerWidth || 1280, 320);
+                height = Math.max(window.innerHeight || 720, 320);
                 canvas.width = Math.max(Math.floor(width * dpr), 1);
                 canvas.height = Math.max(Math.floor(height * dpr), 1);
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -556,11 +403,9 @@
             }
 
             function spawnShootingStar() {
-                const startX = Math.random() * (width * 0.92);
-                const startY = Math.random() * (height * 0.55);
                 shootingStars.push({
-                    x: startX,
-                    y: startY,
+                    x: Math.random() * (width * 0.92),
+                    y: Math.random() * (height * 0.55),
                     len: Math.random() * 130 + 90,
                     speedX: Math.random() * 5.5 + 6,
                     speedY: Math.random() * 3.8 + 4,
@@ -584,9 +429,7 @@
 
                     if (!lastSpawn || now - lastSpawn > 850) {
                         lastSpawn = now;
-                        if (shootingStars.length < 7) {
-                            spawnShootingStar();
-                        }
+                        if (shootingStars.length < 7) spawnShootingStar();
                     }
 
                     for (let i = shootingStars.length - 1; i >= 0; i--) {
@@ -598,7 +441,6 @@
                             const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
                             grad.addColorStop(0, `rgba(255, 255, 255, ${Math.max(st.alpha, 0)})`);
                             grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-
                             ctx.strokeStyle = grad;
                             ctx.lineWidth = 2.4;
                             ctx.beginPath();
