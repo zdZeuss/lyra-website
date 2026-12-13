@@ -154,6 +154,33 @@
             gap: 25px;
         }
 
+        .tribute-cta-wrap {
+            margin-top: 38px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-mary-bottom {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 26px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            background: rgba(15, 17, 26, 0.92);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: transform 0.2s, border-color 0.2s, background 0.2s;
+        }
+
+        .btn-mary-bottom:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.45);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
         .team-card {
             background: var(--card-bg);
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -337,6 +364,13 @@
                 <p>Scripter<br>Nova integrante da equipe de devs da Lyra.</p>
             </div>
         </div>
+
+        <div class="tribute-cta-wrap">
+            <a href="eterna-mary.html" class="btn-mary-bottom">
+                <i class="fa-solid fa-star"></i>
+                <span>Eterna Mary</span>
+            </a>
+        </div>
     </main>
 
     <script>
@@ -377,6 +411,16 @@
             requestAnimationFrame(animate);
         }
         animate();
+
+        if (document.referrer && document.referrer.includes('eterna-mary')) {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.55s ease';
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    document.body.style.opacity = '1';
+                });
+            });
+        }
     </script>
 </body>
 </html>
