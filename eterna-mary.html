@@ -46,7 +46,7 @@
         .transition-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.92);
+            background: #000000;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -55,21 +55,13 @@
             z-index: 30;
             opacity: 1;
             visibility: visible;
-            transition: opacity 25s cubic-bezier(0.22, 1, 0.36, 1), visibility 25s ease;
         }
 
         .transition-overlay.is-hidden {
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-        }
-
-        .transition-overlay.is-closing {
-            opacity: 1;
-            visibility: visible;
-            pointer-events: all;
-            background: #000000;
-            transition: opacity 150s cubic-bezier(0.22, 1, 0.36, 1), visibility 150s ease;
+            transition: opacity 1.2s ease, visibility 1.2s ease;
         }
 
         .transition-symbol {
@@ -77,33 +69,24 @@
             height: 100px;
             object-fit: contain;
             filter: grayscale(100%) contrast(1.25) drop-shadow(0 0 22px rgba(255, 255, 255, 0.45));
-            opacity: 0;
-            transform: scale(0.84);
-        }
-
-        .transition-overlay.is-opening .transition-symbol {
-            animation: symbolOpen150s 125s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
-        .transition-overlay.is-closing .transition-symbol {
-            animation: symbolClose150s 150s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            opacity: 0.85;
+            transform: scale(0.95);
         }
 
         .transition-label {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             letter-spacing: 3px;
             text-transform: uppercase;
             color: var(--text-soft);
-            opacity: 0;
         }
 
-        .transition-overlay.is-opening .transition-label {
-            animation: symbolOpen150s 125s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
-        .transition-overlay.is-closing .transition-label {
-            animation: labelClose150s 150s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        .transition-timer {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            color: var(--text-white);
+            opacity: 0.85;
         }
 
         .skip-intro-btn {
@@ -134,61 +117,6 @@
             visibility: hidden;
         }
 
-        @keyframes symbolOpen150s {
-            0% {
-                opacity: 0;
-                transform: scale(0.84);
-            }
-            20% {
-                opacity: 1;
-                transform: scale(1.04);
-            }
-            48% {
-                opacity: 0.92;
-                transform: scale(1.08);
-            }
-            74% {
-                opacity: 1;
-                transform: scale(1.02);
-            }
-            100% {
-                opacity: 0;
-                transform: scale(1.14);
-            }
-        }
-
-        @keyframes symbolClose150s {
-            0% {
-                opacity: 0;
-                transform: scale(0.84);
-            }
-            25% {
-                opacity: 0.65;
-                transform: scale(0.96);
-            }
-            70% {
-                opacity: 0.95;
-                transform: scale(1.04);
-            }
-            100% {
-                opacity: 1;
-                transform: scale(1.08);
-            }
-        }
-
-        @keyframes labelClose150s {
-            0% {
-                opacity: 0;
-            }
-            30% {
-                opacity: 0.75;
-            }
-            100% {
-                opacity: 0.95;
-            }
-        }
-
-        /* Brilho subindo ao longo de 150s (2min30s) na entrada e escurecendo em 150s na saída */
         .tribute-shell {
             position: relative;
             z-index: 2;
@@ -196,15 +124,8 @@
             display: flex;
             flex-direction: column;
             opacity: 0;
-            filter: brightness(0.06) blur(8px);
+            filter: brightness(0.05) blur(8px);
             transform: scale(0.985);
-            transition: opacity 36s ease, filter 40s cubic-bezier(0.16, 1, 0.3, 1), transform 40s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .tribute-shell.is-revealed {
-            opacity: 1;
-            filter: brightness(1) blur(0px);
-            transform: scale(1);
         }
 
         .tribute-shell.is-fast-revealed {
@@ -212,13 +133,6 @@
             filter: brightness(1) blur(0px);
             transform: scale(1);
             transition: opacity 0.55s ease, filter 0.6s ease, transform 0.6s ease;
-        }
-
-        .tribute-shell.is-exiting {
-            opacity: 0;
-            filter: brightness(0.05) blur(7px);
-            transform: scale(0.985);
-            transition: opacity 150s ease, filter 150s ease, transform 150s ease;
         }
 
         .topbar {
@@ -397,32 +311,16 @@
                 line-height: 1.72;
             }
         }
-
-        @media (prefers-reduced-motion: reduce) {
-            .transition-symbol,
-            .transition-label,
-            .transition-overlay,
-            .tribute-shell,
-            .skip-intro-btn {
-                animation: none !important;
-                transition: none !important;
-            }
-
-            .tribute-shell {
-                opacity: 1;
-                filter: none;
-                transform: none;
-            }
-        }
     </style>
 </head>
 <body>
 
     <canvas id="starfieldCanvas" aria-hidden="true"></canvas>
 
-    <div id="transitionOverlay" class="transition-overlay is-opening" aria-hidden="true">
-        <img src="./logo.png" alt="Logo Lyra" class="transition-symbol" onerror="this.style.display='none'">
+    <div id="transitionOverlay" class="transition-overlay" aria-hidden="true">
+        <img id="transitionSymbol" src="./logo.png" alt="Logo Lyra" class="transition-symbol" onerror="this.style.display='none'">
         <span id="transitionLabel" class="transition-label">Universo Lyra</span>
+        <span id="transitionTimer" class="transition-timer">02:30</span>
     </div>
 
     <button id="skipIntroBtn" type="button" class="skip-intro-btn">
@@ -484,99 +382,154 @@
 
     <script>
         (function () {
-            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const DURATION_MS = 150000; // 2 minutos e 30 segundos (150s)
             const overlay = document.getElementById('transitionOverlay');
+            const symbol = document.getElementById('transitionSymbol');
             const label = document.getElementById('transitionLabel');
+            const timerEl = document.getElementById('transitionTimer');
             const shell = document.getElementById('tributeShell');
             const backLink = document.getElementById('backToTeamLink');
             const skipBtn = document.getElementById('skipIntroBtn');
-            let isLeaving = false;
-            let revealTimer = null;
-            let exitTimer = null;
 
-            function revealTribute(fast) {
-                if (revealTimer) {
-                    clearTimeout(revealTimer);
-                    revealTimer = null;
-                }
-                if (skipBtn) {
-                    skipBtn.classList.add('is-hidden');
-                }
+            let mode = 'opening'; // 'opening' | 'closing' | 'done'
+            let startTime = Date.now();
+            let targetHref = 'equipe.html';
+
+            function formatRemaining(ms) {
+                const totalSec = Math.max(0, Math.ceil(ms / 1000));
+                const mins = Math.floor(totalSec / 60);
+                const secs = totalSec % 60;
+                return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+            }
+
+            function finishOpening(instant) {
+                mode = 'done';
+                if (skipBtn) skipBtn.classList.add('is-hidden');
                 if (overlay) {
-                    overlay.style.transition = fast ? 'opacity 0.45s ease, visibility 0.45s ease' : '';
-                    overlay.classList.remove('is-opening');
-                    overlay.classList.add('is-hidden');
+                    overlay.style.opacity = '0';
+                    overlay.style.visibility = 'hidden';
+                    overlay.style.pointerEvents = 'none';
                 }
                 if (shell) {
-                    shell.classList.remove('is-revealed', 'is-fast-revealed');
-                    shell.classList.add(fast ? 'is-fast-revealed' : 'is-revealed');
+                    shell.style.transition = instant
+                        ? 'opacity 0.45s ease, filter 0.45s ease, transform 0.45s ease'
+                        : 'opacity 1.2s ease, filter 1.2s ease, transform 1.2s ease';
+                    shell.style.opacity = '1';
+                    shell.style.filter = 'brightness(1) blur(0px)';
+                    shell.style.transform = 'scale(1)';
                 }
             }
 
-            if (reducedMotion) {
-                revealTribute(true);
-            } else {
-                // Duração total de 150s (2min30s) na entrada
-                revealTimer = setTimeout(function () {
-                    revealTribute(false);
-                }, 110000);
+            function startClosing(href) {
+                targetHref = href || 'equipe.html';
+                mode = 'closing';
+                startTime = Date.now();
+                if (label) label.textContent = 'Voltando para Equipe';
+                if (skipBtn) {
+                    skipBtn.textContent = 'Sair agora';
+                    skipBtn.classList.remove('is-hidden');
+                }
+                if (overlay) {
+                    overlay.style.visibility = 'visible';
+                    overlay.style.pointerEvents = 'all';
+                    overlay.style.opacity = '0';
+                }
+            }
+
+            function updateTransitionClock() {
+                const now = Date.now();
+                const elapsed = now - startTime;
+                const progress = Math.min(1, Math.max(0, elapsed / DURATION_MS));
+                const remaining = Math.max(0, DURATION_MS - elapsed);
+
+                if (timerEl) {
+                    timerEl.textContent = formatRemaining(remaining);
+                }
+
+                if (mode === 'opening') {
+                    // Nos primeiros 80% (120s), a logo aparece e vai sumindo; nos 150s completos, a tela ganha brilho
+                    const symbolWave = Math.sin(Math.min(1, elapsed / (DURATION_MS * 0.8)) * Math.PI);
+                    if (symbol) {
+                        symbol.style.opacity = String(Math.max(0, symbolWave));
+                        symbol.style.transform = `scale(${0.86 + symbolWave * 0.22})`;
+                    }
+                    if (label) {
+                        label.style.opacity = String(Math.max(0, symbolWave * 0.95));
+                    }
+                    if (overlay) {
+                        overlay.style.opacity = String(1 - progress);
+                    }
+                    if (shell) {
+                        const b = 0.05 + progress * 0.95;
+                        const blurPx = (1 - progress) * 8;
+                        const sc = 0.985 + progress * 0.015;
+                        shell.style.opacity = String(Math.min(1, 0.15 + progress * 0.85));
+                        shell.style.filter = `brightness(${b.toFixed(3)}) blur(${blurPx.toFixed(2)}px)`;
+                        shell.style.transform = `scale(${sc.toFixed(4)})`;
+                    }
+
+                    if (progress >= 1) {
+                        finishOpening(false);
+                        return;
+                    }
+                } else if (mode === 'closing') {
+                    if (overlay) {
+                        overlay.style.opacity = String(progress);
+                    }
+                    if (symbol) {
+                        symbol.style.opacity = String(Math.min(1, progress * 1.15));
+                        symbol.style.transform = `scale(${0.88 + progress * 0.18})`;
+                    }
+                    if (label) {
+                        label.style.opacity = String(Math.min(0.95, progress));
+                    }
+                    if (shell) {
+                        const b = Math.max(0.05, 1 - progress * 0.95);
+                        const blurPx = progress * 7;
+                        shell.style.opacity = String(Math.max(0, 1 - progress));
+                        shell.style.filter = `brightness(${b.toFixed(3)}) blur(${blurPx.toFixed(2)}px)`;
+                    }
+
+                    if (progress >= 1) {
+                        window.location.href = targetHref;
+                        return;
+                    }
+                } else {
+                    return;
+                }
+
+                requestAnimationFrame(updateTransitionClock);
             }
 
             if (skipBtn) {
                 skipBtn.addEventListener('click', function () {
-                    if (isLeaving && exitTimer) {
-                        clearTimeout(exitTimer);
-                        const href = backLink ? backLink.getAttribute('href') : 'equipe.html';
-                        window.location.href = href;
-                        return;
+                    if (mode === 'opening') {
+                        finishOpening(true);
+                    } else if (mode === 'closing') {
+                        window.location.href = targetHref;
                     }
-                    revealTribute(true);
                 });
             }
 
             if (backLink) {
                 backLink.addEventListener('click', function (event) {
-                    const targetHref = backLink.getAttribute('href');
-                    if (!targetHref || isLeaving || reducedMotion) return;
-
+                    const href = backLink.getAttribute('href');
+                    if (!href || mode === 'closing') return;
                     event.preventDefault();
-                    isLeaving = true;
-                    if (revealTimer) clearTimeout(revealTimer);
-
-                    if (label) label.textContent = 'Voltando para Equipe';
-                    if (skipBtn) {
-                        skipBtn.textContent = 'Sair agora';
-                        skipBtn.classList.remove('is-hidden');
-                    }
-                    if (shell) {
-                        shell.classList.remove('is-revealed', 'is-fast-revealed');
-                        shell.classList.add('is-exiting');
-                    }
-                    if (overlay) {
-                        overlay.style.transition = '';
-                        overlay.classList.remove('is-hidden', 'is-opening');
-                        overlay.classList.add('is-closing');
-                    }
-
-                    // Duração total de 150s (2min30s) na saída
-                    exitTimer = setTimeout(function () {
-                        window.location.href = targetHref;
-                    }, 150000);
+                    startClosing(href);
+                    requestAnimationFrame(updateTransitionClock);
                 });
             }
 
             window.addEventListener('pageshow', function (event) {
-                if (event.persisted) {
-                    isLeaving = false;
-                    if (exitTimer) clearTimeout(exitTimer);
-                    if (label) label.textContent = 'Universo Lyra';
-                    if (skipBtn) skipBtn.textContent = 'Pular animação';
-                    if (overlay) overlay.classList.remove('is-closing');
-                    if (shell) shell.classList.remove('is-exiting');
-                    revealTribute(true);
+                if (event.persisted && mode === 'closing') {
+                    finishOpening(true);
                 }
             });
 
+            requestAnimationFrame(updateTransitionClock);
+
+            // Estrelas cadentes em fundo preto absoluto
             const canvas = document.getElementById('starfieldCanvas');
             if (!canvas) return;
 
