@@ -244,7 +244,7 @@
             font-size: 1.2rem;
         }
 
-        .base-font { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
+        .base-font { font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 700; }
         .name-yuki { color: #a855f7; text-shadow: 0 0 8px rgba(168, 85, 247, 0.6); }
 
         @keyframes pcLedVibrant {
@@ -330,10 +330,11 @@
         .icon-yuna { color: #ec4899; }
         .icon-vanilla { color: #ef4444; }
 
+        /* Modal estilo perfil do Discord com banner sempre encaixado */
         .profile-modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(2, 4, 10, 0.82);
+            background: rgba(2, 4, 10, 0.84);
             backdrop-filter: blur(8px);
             display: none;
             align-items: center;
@@ -348,17 +349,18 @@
 
         .profile-modal-card {
             width: 100%;
-            max-width: 480px;
-            background: #0d1019;
+            max-width: 440px;
+            background: #11131c;
             border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 18px;
+            border-radius: 20px;
             overflow: hidden;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 26px 65px rgba(0, 0, 0, 0.85);
         }
 
         .profile-modal-banner {
-            height: 132px;
-            background: linear-gradient(135deg, rgba(168, 85, 247, 0.42), rgba(0, 242, 254, 0.25));
+            width: 100%;
+            height: 138px;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.45), rgba(0, 242, 254, 0.25));
             position: relative;
             z-index: 1;
             overflow: hidden;
@@ -368,6 +370,7 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+            object-position: center;
             display: none;
             position: relative;
             z-index: 1;
@@ -377,21 +380,31 @@
             padding: 0 22px 22px;
             position: relative;
             z-index: 3;
+            background: #11131c;
         }
 
-        .profile-modal-avatar {
-            width: 82px;
-            height: 82px;
+        .profile-modal-avatar-wrap {
+            width: 90px;
+            height: 90px;
             border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid var(--member-accent, var(--secondary));
-            margin-top: -41px;
-            background: #0d1019;
-            display: block;
+            background: #11131c;
+            padding: 4px;
+            margin-top: -45px;
             margin-bottom: 12px;
             position: relative;
             z-index: 4;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.8);
+        }
+
+        .profile-modal-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: center;
+            border: 3px solid var(--member-accent, var(--secondary));
+            background: #0b0d14;
+            display: block;
         }
 
         .profile-modal-name-row {
@@ -399,6 +412,24 @@
             align-items: center;
             gap: 8px;
             margin-bottom: 6px;
+        }
+
+        .profile-modal-box {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .profile-modal-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            display: block;
         }
 
         .profile-modal-tag {
@@ -409,11 +440,12 @@
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.08);
             color: #cbd5e1;
-            margin-bottom: 12px;
+            margin-bottom: 4px;
         }
 
         .profile-modal-close {
-            margin-top: 18px;
+            margin-top: 16px;
+            width: 100%;
             background: rgba(255, 255, 255, 0.09);
             color: #ffffff;
             border: 1px solid rgba(255, 255, 255, 0.18);
@@ -421,6 +453,11 @@
             border-radius: 10px;
             font-weight: 600;
             cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .profile-modal-close:hover {
+            background: rgba(255, 255, 255, 0.16);
         }
     </style>
 </head>
@@ -513,15 +550,24 @@
                 <img id="profileModalBannerImg" src="" alt="Banner do membro">
             </div>
             <div class="profile-modal-body">
-                <img id="profileModalAvatarImg" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Avatar do membro" class="profile-modal-avatar">
+                <div class="profile-modal-avatar-wrap">
+                    <img id="profileModalAvatarImg" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Avatar do membro" class="profile-modal-avatar">
+                </div>
                 <div class="profile-modal-name-row">
                     <span id="profileModalIcon"></span>
                     <h2 id="profileModalName" class="base-font"></h2>
                 </div>
-                <br>
-                <span id="profileModalBannerType" class="profile-modal-tag">Banner Estático</span>
-                <div id="profileModalRoles" style="color: var(--text-main); font-size: 0.9rem; font-weight: 600; margin-bottom: 12px;"></div>
-                <p id="profileModalBio" style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.55; white-space: pre-wrap;"></p>
+                <div>
+                    <span id="profileModalBannerType" class="profile-modal-tag">Banner Estático</span>
+                </div>
+                <div class="profile-modal-box">
+                    <span class="profile-modal-label">Cargos & Função</span>
+                    <div id="profileModalRoles" style="color: var(--text-main); font-size: 0.9rem; font-weight: 600; line-height: 1.45;"></div>
+                </div>
+                <div class="profile-modal-box">
+                    <span class="profile-modal-label">Sobre</span>
+                    <p id="profileModalBio" style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.55; white-space: pre-wrap;"></p>
+                </div>
                 <button type="button" class="profile-modal-close" onclick="closeMemberProfile()">Fechar</button>
             </div>
         </div>
