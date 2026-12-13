@@ -55,7 +55,7 @@
             z-index: 30;
             opacity: 1;
             visibility: visible;
-            transition: opacity 3.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 3.2s ease;
+            transition: opacity 6.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 6.5s ease;
         }
 
         .transition-overlay.is-hidden {
@@ -69,7 +69,7 @@
             visibility: visible;
             pointer-events: all;
             background: #000000;
-            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
+            transition: opacity 30s cubic-bezier(0.22, 1, 0.36, 1), visibility 30s ease;
         }
 
         .transition-symbol {
@@ -82,11 +82,11 @@
         }
 
         .transition-overlay.is-opening .transition-symbol {
-            animation: symbolOpen15s 12s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: symbolOpen30s 24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .transition-overlay.is-closing .transition-symbol {
-            animation: symbolClosePulse 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: symbolClose30s 30s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .transition-label {
@@ -99,13 +99,11 @@
         }
 
         .transition-overlay.is-opening .transition-label {
-            animation: symbolOpen15s 12s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: symbolOpen30s 24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .transition-overlay.is-closing .transition-label {
-            opacity: 0.9;
-            transform: scale(1);
-            transition: opacity 0.4s ease;
+            animation: labelClose30s 30s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .skip-intro-btn {
@@ -136,7 +134,7 @@
             visibility: hidden;
         }
 
-        @keyframes symbolOpen15s {
+        @keyframes symbolOpen30s {
             0% {
                 opacity: 0;
                 transform: scale(0.84);
@@ -159,18 +157,38 @@
             }
         }
 
-        @keyframes symbolClosePulse {
+        @keyframes symbolClose30s {
             0% {
                 opacity: 0;
-                transform: scale(0.86);
+                transform: scale(0.84);
+            }
+            25% {
+                opacity: 0.65;
+                transform: scale(0.96);
+            }
+            70% {
+                opacity: 0.95;
+                transform: scale(1.04);
             }
             100% {
                 opacity: 1;
-                transform: scale(1.04);
+                transform: scale(1.08);
             }
         }
 
-        /* Brilho subindo de forma lenta até os 15 segundos */
+        @keyframes labelClose30s {
+            0% {
+                opacity: 0;
+            }
+            30% {
+                opacity: 0.75;
+            }
+            100% {
+                opacity: 0.95;
+            }
+        }
+
+        /* Brilho subindo ao longo de 30 segundos na entrada e escurecendo em 30s na saída */
         .tribute-shell {
             position: relative;
             z-index: 2;
@@ -180,7 +198,7 @@
             opacity: 0;
             filter: brightness(0.06) blur(8px);
             transform: scale(0.985);
-            transition: opacity 3.8s ease, filter 4.2s cubic-bezier(0.16, 1, 0.3, 1), transform 4.2s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: opacity 8s ease, filter 8.5s cubic-bezier(0.16, 1, 0.3, 1), transform 8.5s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .tribute-shell.is-revealed {
@@ -198,9 +216,9 @@
 
         .tribute-shell.is-exiting {
             opacity: 0;
-            filter: brightness(0.08) blur(6px);
+            filter: brightness(0.05) blur(7px);
             transform: scale(0.985);
-            transition: opacity 0.65s ease, filter 0.65s ease, transform 0.65s ease;
+            transition: opacity 30s ease, filter 30s ease, transform 30s ease;
         }
 
         .topbar {
@@ -474,6 +492,7 @@
             const skipBtn = document.getElementById('skipIntroBtn');
             let isLeaving = false;
             let revealTimer = null;
+            let exitTimer = null;
 
             function revealTribute(fast) {
                 if (revealTimer) {
@@ -497,14 +516,20 @@
             if (reducedMotion) {
                 revealTribute(true);
             } else {
-                // Completa a subida do brilho por volta de 15 segundos
+                // Duração total de 30s na entrada
                 revealTimer = setTimeout(function () {
                     revealTribute(false);
-                }, 11500);
+                }, 22000);
             }
 
             if (skipBtn) {
                 skipBtn.addEventListener('click', function () {
+                    if (isLeaving && exitTimer) {
+                        clearTimeout(exitTimer);
+                        const href = backLink ? backLink.getAttribute('href') : 'equipe.html';
+                        window.location.href = href;
+                        return;
+                    }
                     revealTribute(true);
                 });
             }
@@ -517,9 +542,12 @@
                     event.preventDefault();
                     isLeaving = true;
                     if (revealTimer) clearTimeout(revealTimer);
-                    if (skipBtn) skipBtn.classList.add('is-hidden');
 
                     if (label) label.textContent = 'Voltando para Equipe';
+                    if (skipBtn) {
+                        skipBtn.textContent = 'Sair agora';
+                        skipBtn.classList.remove('is-hidden');
+                    }
                     if (shell) {
                         shell.classList.remove('is-revealed', 'is-fast-revealed');
                         shell.classList.add('is-exiting');
@@ -530,16 +558,19 @@
                         overlay.classList.add('is-closing');
                     }
 
-                    setTimeout(function () {
+                    // Duração total de 30s na saída
+                    exitTimer = setTimeout(function () {
                         window.location.href = targetHref;
-                    }, 720);
+                    }, 30000);
                 });
             }
 
             window.addEventListener('pageshow', function (event) {
                 if (event.persisted) {
                     isLeaving = false;
+                    if (exitTimer) clearTimeout(exitTimer);
                     if (label) label.textContent = 'Universo Lyra';
+                    if (skipBtn) skipBtn.textContent = 'Pular animação';
                     if (overlay) overlay.classList.remove('is-closing');
                     if (shell) shell.classList.remove('is-exiting');
                     revealTribute(true);
