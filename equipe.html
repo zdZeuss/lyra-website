@@ -612,10 +612,13 @@
     </div>
 
     <script>
+        const DEV_API_BASE = 'https://lyra-dev-z396.onrender.com';
+
         const DEFAULT_TEAM_PROFILES = {
             yuki: {
                 id: 'yuki',
                 name: 'Yuki',
+                discordId: '758548606348427294',
                 symbolHtml: '<span class="icon-yuki">☪</span>',
                 nameClass: 'name-yuki',
                 accentColor: '#b86bff',
@@ -629,6 +632,7 @@
             misa: {
                 id: 'misa',
                 name: 'Misa',
+                discordId: '',
                 symbolHtml: '<i class="fa-solid fa-star icon-misa"></i>',
                 nameClass: 'name-misa',
                 accentColor: '#ff2a85',
@@ -642,6 +646,7 @@
             yuko: {
                 id: 'yuko',
                 name: 'Yuko',
+                discordId: '',
                 symbolHtml: '<i class="fa-solid fa-snowflake icon-yuko"></i>',
                 nameClass: 'name-yuko',
                 accentColor: '#00fffc',
@@ -655,6 +660,7 @@
             jpedro: {
                 id: 'jpedro',
                 name: 'JPedro',
+                discordId: '',
                 symbolHtml: '<i class="fa-solid fa-sun icon-jpedro"></i>',
                 nameClass: 'name-jpedro',
                 accentColor: '#fde047',
@@ -668,6 +674,7 @@
             wdzintws: {
                 id: 'wdzintws',
                 name: 'Wdzintws',
+                discordId: '',
                 symbolHtml: '<i class="fa-solid fa-bolt icon-wd"></i>',
                 nameClass: 'name-wd',
                 accentColor: '#5ce1ff',
@@ -681,6 +688,7 @@
             yuna: {
                 id: 'yuna',
                 name: 'Yuna',
+                discordId: '',
                 symbolHtml: '<i class="fa-solid fa-crown icon-yuna"></i>',
                 nameClass: 'name-yuna',
                 accentColor: '#ff69b4',
@@ -694,6 +702,7 @@
             nyra: {
                 id: 'nyra',
                 name: 'Nyra',
+                discordId: '',
                 symbolHtml: '<i class="fa-solid fa-cloud icon-nyra"></i>',
                 nameClass: 'name-nyra',
                 accentColor: '#ffffff',
@@ -707,6 +716,7 @@
             vanilla: {
                 id: 'vanilla',
                 name: 'Vanilla',
+                discordId: '',
                 symbolHtml: '<span class="icon-vanilla">༒</span>',
                 nameClass: 'name-vanilla',
                 accentColor: '#ff0000',
@@ -730,9 +740,10 @@
                         ...DEFAULT_TEAM_PROFILES[key],
                         ...patch,
                         name: patch.name || DEFAULT_TEAM_PROFILES[key].name,
+                        discordId: patch.discordId ?? DEFAULT_TEAM_PROFILES[key].discordId,
                         roles: patch.roles || DEFAULT_TEAM_PROFILES[key].roles,
                         bio: patch.bio || DEFAULT_TEAM_PROFILES[key].bio,
-                        avatar: patch.avatar || DEFAULT_TEAM_PROFILES[key].avatar,
+                        avatar: patch.discordAvatar || patch.avatar || DEFAULT_TEAM_PROFILES[key].avatar,
                         banner: patch.banner || '',
                         bannerType: patch.bannerType === 'animado' ? 'animado' : 'estatico'
                     };
@@ -743,17 +754,14 @@
         async function loadTeamProfilesFromBackend() {
             try {
                 const savedLocal = localStorage.getItem('lyra_team_profiles_override');
-                if (savedLocal) {
-                    mergeProfiles(JSON.parse(savedLocal));
-                }
+                if (savedLocal) mergeProfiles(JSON.parse(savedLocal));
             } catch (_) {}
 
             try {
-                const res = await fetch('/api/team-profiles', { cache: 'no-store' });
+                const res = await fetch(`${DEV_API_BASE}/api/team-profiles`, { cache: 'no-store' });
                 if (res.ok) {
                     const data = await res.json();
-                    const map = data?.profiles || data;
-                    mergeProfiles(map);
+                    mergeProfiles(data?.profiles || data);
                 }
             } catch (_) {}
         }
@@ -788,6 +796,10 @@
 
             avatarFrame.style.borderColor = profile.accentColor;
             avatarFrame.style.boxShadow = `0 8px 26px ${profile.accentColor}44`;
+            avatarImg.onerror = () => {
+                avatarImg.onerror = null;
+                avatarImg.src = 'https://cdn.discordapp.com/embed/avatars/0.png';
+            };
             avatarImg.src = profile.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png';
             avatarImg.alt = `Avatar de ${profile.name}`;
 
