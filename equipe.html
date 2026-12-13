@@ -246,7 +246,7 @@
         .base-font { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
         .name-yuki { color: #a855f7; text-shadow: 0 0 8px rgba(168, 85, 247, 0.6); }
 
-        /* LED de PC vibrante sem verde escuro, em ritmo equilibrado */
+        /* LED de PC sincronizado: nome, ícone e linha mudam juntos suavemente */
         @keyframes pcLedVibrant {
             0%   { color: #ff2a85; text-shadow: 0 0 10px #ff2a85, 0 0 20px rgba(255, 42, 133, 0.7); }
             25%  { color: #c084fc; text-shadow: 0 0 10px #c084fc, 0 0 20px rgba(192, 132, 252, 0.7); }
@@ -269,28 +269,27 @@
         .name-wd { color: #38bdf8; text-shadow: 0 0 8px rgba(56, 189, 248, 0.6); }
         .name-yuna { color: #ec4899; text-shadow: 0 0 8px rgba(236, 72, 153, 0.6); }
 
-        /* Tempo simétrico entre claro e escuro */
+        /* Transição gradual e simétrica estilo LED respirando */
         @keyframes ledNyra {
-            0%   { color: #ffffff; text-shadow: 0 0 10px rgba(255, 255, 255, 0.85); }
-            49%  { color: #ffffff; text-shadow: 0 0 10px rgba(255, 255, 255, 0.85); }
-            50%  { color: #05060b; text-shadow: 0 0 10px rgba(255, 255, 255, 0.25); }
-            99%  { color: #05060b; text-shadow: 0 0 10px rgba(255, 255, 255, 0.25); }
-            100% { color: #ffffff; text-shadow: 0 0 10px rgba(255, 255, 255, 0.85); }
+            0%, 100% { color: #ffffff; text-shadow: 0 0 12px rgba(255, 255, 255, 0.85); }
+            50%      { color: #2b3042; text-shadow: 0 0 6px rgba(255, 255, 255, 0.25); }
         }
-        .name-nyra, .icon-nyra { animation: ledNyra 3.2s linear infinite; }
+        .name-nyra, .icon-nyra { animation: ledNyra 4.2s ease-in-out infinite; }
 
         .name-vanilla { color: #ef4444; text-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
 
         .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; }
 
-        @keyframes pcLedBarVibrant {
-            0%   { background: linear-gradient(90deg, #ff2a85, #c084fc, #22d3ee, #fbbf24); box-shadow: 0 0 10px rgba(255, 42, 133, 0.65); }
-            50%  { background: linear-gradient(90deg, #22d3ee, #fbbf24, #ff2a85, #c084fc); box-shadow: 0 0 10px rgba(34, 211, 238, 0.65); }
-            100% { background: linear-gradient(90deg, #ff2a85, #c084fc, #22d3ee, #fbbf24); box-shadow: 0 0 10px rgba(255, 42, 133, 0.65); }
+        @keyframes pcLedBarSync {
+            0%   { background-color: #ff2a85; box-shadow: 0 0 10px #ff2a85, 0 0 18px rgba(255, 42, 133, 0.75); }
+            25%  { background-color: #c084fc; box-shadow: 0 0 10px #c084fc, 0 0 18px rgba(192, 132, 252, 0.75); }
+            50%  { background-color: #22d3ee; box-shadow: 0 0 10px #22d3ee, 0 0 18px rgba(34, 211, 238, 0.75); }
+            75%  { background-color: #fbbf24; box-shadow: 0 0 10px #fbbf24, 0 0 18px rgba(251, 191, 36, 0.75); }
+            100% { background-color: #ff2a85; box-shadow: 0 0 10px #ff2a85, 0 0 18px rgba(255, 42, 133, 0.75); }
         }
         .bar-misa {
             height: 2.5px;
-            animation: pcLedBarVibrant 4.2s linear infinite;
+            animation: pcLedBarSync 4.2s linear infinite;
             margin: 12px 0 14px 0;
             border-radius: 2px;
         }
@@ -304,7 +303,18 @@
         .bar-jpedro { height: 2px; background-color: #facc15; box-shadow: 0 0 8px #facc15; margin: 12px 0 14px 0; border-radius: 2px; }
         .bar-wd { height: 2px; background-color: #38bdf8; box-shadow: 0 0 8px #38bdf8; margin: 12px 0 14px 0; border-radius: 2px; }
         .bar-yuna { height: 2px; background-color: #ec4899; box-shadow: 0 0 8px #ec4899; margin: 12px 0 14px 0; border-radius: 2px; }
-        .bar-nyra { height: 2px; background-color: #ffffff; box-shadow: 0 0 8px #ffffff; margin: 12px 0 14px 0; border-radius: 2px; }
+
+        @keyframes barNyraSync {
+            0%, 100% { background-color: #ffffff; box-shadow: 0 0 10px rgba(255, 255, 255, 0.8); }
+            50%      { background-color: #2b3042; box-shadow: 0 0 6px rgba(255, 255, 255, 0.2); }
+        }
+        .bar-nyra {
+            height: 2px;
+            animation: barNyraSync 4.2s ease-in-out infinite;
+            margin: 12px 0 14px 0;
+            border-radius: 2px;
+        }
+
         .bar-vanilla { height: 2px; background-color: #ef4444; box-shadow: 0 0 8px #ef4444; margin: 12px 0 14px 0; border-radius: 2px; }
 
         .team-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
