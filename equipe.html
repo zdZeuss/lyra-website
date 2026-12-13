@@ -246,7 +246,6 @@
         .base-font { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
         .name-yuki { color: #a855f7; text-shadow: 0 0 8px rgba(168, 85, 247, 0.6); }
 
-        /* LED de PC sincronizado: nome, ícone e linha mudam juntos suavemente */
         @keyframes pcLedVibrant {
             0%   { color: #ff2a85; text-shadow: 0 0 10px #ff2a85, 0 0 20px rgba(255, 42, 133, 0.7); }
             25%  { color: #c084fc; text-shadow: 0 0 10px #c084fc, 0 0 20px rgba(192, 132, 252, 0.7); }
@@ -269,18 +268,30 @@
         .name-wd { color: #38bdf8; text-shadow: 0 0 8px rgba(56, 189, 248, 0.6); }
         .name-yuna { color: #ec4899; text-shadow: 0 0 8px rgba(236, 72, 153, 0.6); }
 
-        /* Transição gradual entre branco e preto no nome e na nuvem */
+        /* Tempo simétrico exato entre branco e preto no nome e na nuvem */
         @keyframes ledNyra {
-            0%, 100% {
+            0% {
                 color: #ffffff;
-                text-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
+            }
+            25% {
+                color: #ffffff;
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
             }
             50% {
                 color: #000000;
-                text-shadow: 0 0 2px rgba(255, 255, 255, 0.45), 0 0 8px rgba(255, 255, 255, 0.25);
+                text-shadow: 0 0 1px rgba(255, 255, 255, 0.35);
+            }
+            75% {
+                color: #000000;
+                text-shadow: 0 0 1px rgba(255, 255, 255, 0.35);
+            }
+            100% {
+                color: #ffffff;
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
             }
         }
-        .name-nyra, .icon-nyra { animation: ledNyra 4.2s ease-in-out infinite; }
+        .name-nyra, .icon-nyra { animation: ledNyra 4.2s linear infinite; }
 
         .name-vanilla { color: #ef4444; text-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
 
