@@ -8,10 +8,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #070a0f;
-            --card-bg: rgba(16, 22, 34, 0.72);
-            --accent-cyan: #00f2fe;
-            --accent-purple: #a855f7;
+            --bg-dark: #060911;
+            --card-bg: rgba(13, 18, 28, 0.88);
             --text-color: #f8fafc;
             --text-sub: #94a3b8;
         }
@@ -24,110 +22,191 @@
             margin: 0;
             min-height: 100vh;
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: radial-gradient(circle at 20% 20%, rgba(168, 85, 247, 0.16), transparent 45%),
-                        radial-gradient(circle at 80% 80%, rgba(0, 242, 254, 0.14), transparent 45%),
-                        var(--bg-dark);
+            background:
+                radial-gradient(circle at 18% 20%, rgba(139, 92, 246, 0.14), transparent 42%),
+                radial-gradient(circle at 82% 78%, rgba(56, 189, 248, 0.12), transparent 45%),
+                var(--bg-dark);
             color: var(--text-color);
-            padding: 40px 20px 70px;
+            display: flex;
+            flex-direction: column;
         }
 
-        .container {
-            max-width: 1120px;
+        .topbar {
+            width: 100%;
+            height: 68px;
+            padding: 0 36px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(6, 9, 17, 0.72);
+            backdrop-filter: blur(10px);
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .brand-icon {
+            color: #60a5fa;
+            font-size: 0.95rem;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .home-link {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .home-link:hover {
+            color: #ffffff;
+        }
+
+        .discord-btn {
+            background: #e855b8;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .discord-btn:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .page-wrap {
+            width: 100%;
+            max-width: 1080px;
             margin: 0 auto;
+            padding: 52px 24px 72px;
+            flex: 1;
         }
 
-        h1 {
-            font-family: 'Orbitron', sans-serif;
+        .page-title {
             text-align: center;
-            font-size: clamp(1.6rem, 3vw, 2.3rem);
-            margin: 0 0 36px;
+            font-size: clamp(1.7rem, 3vw, 2.35rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin: 0 0 42px;
+            color: #ffffff;
         }
 
         .team-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 20px;
+        }
+
+        @media (max-width: 920px) {
+            .team-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .topbar {
+                padding: 0 18px;
+            }
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .member-card {
             background: var(--card-bg);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 16px;
-            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 20px 22px 22px;
             cursor: pointer;
-            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            min-height: 158px;
         }
 
         .member-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(0, 242, 254, 0.45);
-            box-shadow: 0 14px 36px rgba(0, 242, 254, 0.14);
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
         }
 
-        .member-banner {
-            height: 86px;
-            background: linear-gradient(135deg, rgba(168, 85, 247, 0.4), rgba(0, 242, 254, 0.25));
-            position: relative;
-            z-index: 1;
-            overflow: hidden;
-        }
-
-        .member-banner img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            position: relative;
-            z-index: 1;
-        }
-
-        .member-body {
-            padding: 0 18px 18px;
-            position: relative;
-            z-index: 3;
-        }
-
-        .member-top {
+        .member-header-line {
             display: flex;
-            align-items: flex-end;
-            gap: 12px;
-            margin-top: -28px;
-            margin-bottom: 10px;
-            position: relative;
-            z-index: 4;
-        }
-
-        .member-avatar {
-            width: 58px;
-            height: 58px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid var(--accent-cyan);
-            background: #0d121c;
-            flex-shrink: 0;
-            position: relative;
-            z-index: 5;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
-        }
-
-        .member-name {
+            align-items: center;
+            gap: 8px;
             font-weight: 700;
-            font-size: 1.08rem;
-            color: #fff;
-            padding-bottom: 4px;
+            font-size: 1rem;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 2px solid var(--accent-line, #8b5cf6);
+            color: var(--accent-line, #e2e8f0);
         }
 
-        .member-roles {
-            color: var(--text-sub);
-            font-size: 0.9rem;
+        .member-roles-text {
+            color: #e2e8f0;
+            font-size: 0.88rem;
+            font-weight: 600;
             line-height: 1.45;
+            margin-bottom: 4px;
+        }
+
+        .member-sub-text {
+            color: var(--text-sub);
+            font-size: 0.84rem;
+            line-height: 1.45;
+        }
+
+        .memorial-wrap {
+            margin-top: 38px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .memorial-btn {
+            background: rgba(16, 22, 34, 0.92);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .memorial-btn:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(24, 32, 48, 0.96);
         }
 
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(3, 6, 12, 0.8);
+            background: rgba(3, 6, 12, 0.82);
             backdrop-filter: blur(8px);
             display: none;
             align-items: center;
@@ -142,17 +221,17 @@
 
         .modal-card {
             width: 100%;
-            max-width: 500px;
-            background: #101622;
-            border: 1px solid rgba(0, 242, 254, 0.35);
+            max-width: 490px;
+            background: #0f1522;
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 18px;
             overflow: hidden;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
         }
 
         .modal-banner {
-            height: 125px;
-            background: linear-gradient(135deg, rgba(168, 85, 247, 0.45), rgba(0, 242, 254, 0.3));
+            height: 132px;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.42), rgba(56, 189, 248, 0.28));
             position: relative;
             z-index: 1;
             overflow: hidden;
@@ -174,18 +253,29 @@
         }
 
         .modal-avatar {
-            width: 78px;
-            height: 78px;
+            width: 82px;
+            height: 82px;
             border-radius: 50%;
             object-fit: cover;
-            border: 3px solid var(--accent-cyan);
-            margin-top: -39px;
-            background: #101622;
+            border: 3px solid var(--accent-line, #38bdf8);
+            margin-top: -41px;
+            background: #0f1522;
             display: block;
             margin-bottom: 12px;
             position: relative;
             z-index: 4;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #cbd5e1;
+            margin-bottom: 12px;
         }
 
         .modal-close {
@@ -201,10 +291,30 @@
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>&lt;/&gt; Nossa Equipe (8 Membros)</h1>
+    <header class="topbar">
+        <a href="index.html" class="brand">
+            <i class="fa-solid fa-code brand-icon"></i>
+            <span>Lyra</span>
+        </a>
+        <div class="topbar-actions">
+            <a href="index.html" class="home-link">← Início</a>
+            <a href="https://discord.com" target="_blank" rel="noopener noreferrer" class="discord-btn">
+                <i class="fa-brands fa-discord"></i>
+                <span>Adicionar ao Discord</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="page-wrap">
+        <h1 class="page-title">&lt;/&gt; Nossa Equipe (8 Membros)</h1>
         <div id="teamGrid" class="team-grid"></div>
-    </div>
+        <div class="memorial-wrap">
+            <button type="button" class="memorial-btn" onclick="openMemorialModal()">
+                <i class="fa-solid fa-star"></i>
+                <span>Eterna Mary</span>
+            </button>
+        </div>
+    </main>
 
     <div id="memberModal" class="modal-backdrop" onclick="if(event.target===this) closeMemberModal()">
         <div class="modal-card">
@@ -214,9 +324,26 @@
             <div class="modal-body">
                 <img id="modalAvatarImg" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Avatar" class="modal-avatar">
                 <h2 id="modalName" style="margin: 0 0 6px;"></h2>
-                <div id="modalRoles" style="color: var(--accent-cyan); font-size: 0.9rem; margin-bottom: 12px;"></div>
+                <span id="modalBannerType" class="modal-badge">Banner Estático</span>
+                <div id="modalRoles" style="color: #93c5fd; font-size: 0.9rem; font-weight: 600; margin-bottom: 12px;"></div>
                 <p id="modalBio" style="color: #e2e8f0; line-height: 1.55; margin: 0; white-space: pre-wrap;"></p>
                 <button type="button" class="modal-close" onclick="closeMemberModal()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="memorialModal" class="modal-backdrop" onclick="if(event.target===this) closeMemorialModal()">
+        <div class="modal-card">
+            <div class="modal-banner"></div>
+            <div class="modal-body">
+                <div class="modal-avatar" style="display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fbbf24;">
+                    <i class="fa-solid fa-star"></i>
+                </div>
+                <h2 style="margin: 0 0 8px;">Eterna Mary</h2>
+                <p style="color: #cbd5e1; line-height: 1.6; margin: 0;">
+                    Homenagem permanente da equipe e da comunidade da Lyra à memória de Mary.
+                </p>
+                <button type="button" class="modal-close" onclick="closeMemorialModal()">Fechar</button>
             </div>
         </div>
     </div>
@@ -227,33 +354,41 @@
         const MEMBERS = {
             yuki: {
                 name: 'Yuki',
+                icon: 'fa-code',
+                color: '#8b5cf6',
                 discordId: '758548606348427294',
                 roles: 'Fundador & Dev Principal • Responsável pelo código, comandos e projeto da Lyra.',
-                bio: 'Criador e desenvolvedor principal da Lyra.',
+                bio: 'Criador e desenvolvedor principal da Lyra. Focando na arquitetura do bot, comandos, estabilidade do sistema e na evolução do universo da equipe.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
                 banner: '',
                 bannerType: 'estatico'
             },
             misa: {
                 name: 'Misa',
+                icon: 'fa-star',
+                color: '#f97316',
                 discordId: '',
                 roles: 'Scripter / Dubladora / Designer • Co Owner da Comunidade da Lyra.',
-                bio: 'Co-owner da comunidade da Lyra.',
+                bio: 'Co-owner da comunidade da Lyra, atuando com scripts, dublagem e design.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
                 banner: '',
                 bannerType: 'animado'
             },
             yuko: {
                 name: 'Yuko',
+                icon: 'fa-snowflake',
+                color: '#38bdf8',
                 discordId: '',
                 roles: 'Dubladora / Designer • Lead Manager da Comunidade da Lyra.',
-                bio: 'Lead Manager da comunidade da Lyra.',
+                bio: 'Lead Manager da comunidade da Lyra, cuidando de dublagem e design.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/2.png',
                 banner: '',
                 bannerType: 'estatico'
             },
             jpedro: {
                 name: 'JPedro',
+                icon: 'fa-gear',
+                color: '#eab308',
                 discordId: '',
                 roles: 'Modelador / Animador • Lead Manager da Comunidade da Lyra.',
                 bio: 'Modelador, animador e Lead Manager da comunidade da Lyra.',
@@ -263,15 +398,19 @@
             },
             wdzintws: {
                 name: 'Wdzintws',
+                icon: 'fa-bolt',
+                color: '#22c55e',
                 discordId: '',
                 roles: 'Lead Manager da comunidade da Lyra • Faz Todas as Funções.',
-                bio: 'Lead Manager da comunidade da Lyra.',
+                bio: 'Lead Manager da comunidade da Lyra, atuando em diversas frentes.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/4.png',
                 banner: '',
                 bannerType: 'estatico'
             },
             yuna: {
                 name: 'Yuna',
+                icon: 'fa-crown',
+                color: '#ec4899',
                 discordId: '',
                 roles: 'Lead Manager da comunidade da Lyra • Master e Scripter.',
                 bio: 'Lead Manager, Master e Scripter da Lyra.',
@@ -281,6 +420,8 @@
             },
             nyra: {
                 name: 'Nyra',
+                icon: 'fa-moon',
+                color: '#94a3b8',
                 discordId: '',
                 roles: 'Lead Manager da comunidade da Lyra • Scripter / Dubladora / Designer.',
                 bio: 'Lead Manager da comunidade da Lyra.',
@@ -290,37 +431,49 @@
             },
             vanilla: {
                 name: 'Vanilla',
+                icon: 'fa-wand-sparkles',
+                color: '#ef4444',
                 discordId: '',
                 roles: 'Scripter • Nova integrante da equipe de devs da Lyra.',
-                bio: 'Scripter da equipe da Lyra.',
+                bio: 'Scripter e nova integrante da equipe de devs da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
                 banner: '',
                 bannerType: 'estatico'
             }
         };
 
+        function splitRoleLines(rolesText) {
+            const parts = String(rolesText || '').split('•').map(s => s.trim()).filter(Boolean);
+            return {
+                line1: parts[0] || '',
+                line2: parts.slice(1).join(' • ')
+            };
+        }
+
         function renderTeamGrid() {
             const grid = document.getElementById('teamGrid');
-            grid.innerHTML = Object.entries(MEMBERS).map(([id, m]) => `
-                <div class="member-card" onclick="openMemberModal('${id}')">
-                    <div class="member-banner">
-                        ${m.banner ? `<img src="${m.banner}" alt="Banner de ${m.name}">` : ''}
-                    </div>
-                    <div class="member-body">
-                        <div class="member-top">
-                            <img src="${m.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png'}" alt="Avatar de ${m.name}" class="member-avatar">
-                            <div class="member-name">${m.name}</div>
+            grid.innerHTML = Object.entries(MEMBERS).map(([id, m]) => {
+                const lines = splitRoleLines(m.roles);
+                return `
+                    <div class="member-card" style="--accent-line: ${m.color};" onclick="openMemberModal('${id}')">
+                        <div class="member-header-line">
+                            <i class="fa-solid ${m.icon}"></i>
+                            <span>${m.name}</span>
                         </div>
-                        <div class="member-roles">${m.roles}</div>
+                        <div class="member-roles-text">${lines.line1}</div>
+                        ${lines.line2 ? `<div class="member-sub-text">${lines.line2}</div>` : ''}
                     </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function openMemberModal(id) {
             const m = MEMBERS[id];
             if (!m) return;
+            const modalCard = document.querySelector('#memberModal .modal-card');
+            modalCard.style.setProperty('--accent-line', m.color || '#38bdf8');
             document.getElementById('modalName').innerText = m.name;
+            document.getElementById('modalBannerType').innerText = m.bannerType === 'animado' ? 'Banner Animado' : 'Banner Estático';
             document.getElementById('modalRoles').innerText = m.roles;
             document.getElementById('modalBio').innerText = m.bio;
             document.getElementById('modalAvatarImg').src = m.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png';
@@ -341,6 +494,14 @@
             document.getElementById('memberModal').classList.remove('open');
         }
 
+        function openMemorialModal() {
+            document.getElementById('memorialModal').classList.add('open');
+        }
+
+        function closeMemorialModal() {
+            document.getElementById('memorialModal').classList.remove('open');
+        }
+
         async function hydrateTeamFromApi() {
             try {
                 const res = await fetch(`${DEV_API_BASE}/api/team-profiles`, { cache: 'no-store' });
@@ -354,7 +515,8 @@
                             ...MEMBERS[key],
                             ...remote,
                             avatar: remote.discordAvatar || remote.avatar || MEMBERS[key].avatar,
-                            banner: remote.banner || MEMBERS[key].banner
+                            banner: remote.banner || MEMBERS[key].banner,
+                            bannerType: remote.bannerType === 'animado' ? 'animado' : 'estatico'
                         };
                     }
                 });
