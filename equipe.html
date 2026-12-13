@@ -384,7 +384,7 @@
             height: 82px;
             border-radius: 50%;
             object-fit: cover;
-            border: 3px solid var(--secondary);
+            border: 3px solid var(--member-accent, var(--secondary));
             margin-top: -41px;
             background: #0d1019;
             display: block;
@@ -392,6 +392,13 @@
             position: relative;
             z-index: 4;
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75);
+        }
+
+        .profile-modal-name-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
         }
 
         .profile-modal-tag {
@@ -501,15 +508,19 @@
     </main>
 
     <div id="memberProfileModal" class="profile-modal-backdrop" onclick="if(event.target===this) closeMemberProfile()">
-        <div class="profile-modal-card">
+        <div id="profileModalCard" class="profile-modal-card">
             <div class="profile-modal-banner">
                 <img id="profileModalBannerImg" src="" alt="Banner do membro">
             </div>
             <div class="profile-modal-body">
                 <img id="profileModalAvatarImg" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Avatar do membro" class="profile-modal-avatar">
-                <h2 id="profileModalName" style="margin-bottom: 6px; font-family: 'Outfit', sans-serif;"></h2>
+                <div class="profile-modal-name-row">
+                    <span id="profileModalIcon"></span>
+                    <h2 id="profileModalName" class="base-font"></h2>
+                </div>
+                <br>
                 <span id="profileModalBannerType" class="profile-modal-tag">Banner Estático</span>
-                <div id="profileModalRoles" style="color: var(--secondary); font-size: 0.9rem; font-weight: 600; margin-bottom: 12px;"></div>
+                <div id="profileModalRoles" style="color: var(--text-main); font-size: 0.9rem; font-weight: 600; margin-bottom: 12px;"></div>
                 <p id="profileModalBio" style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.55; white-space: pre-wrap;"></p>
                 <button type="button" class="profile-modal-close" onclick="closeMemberProfile()">Fechar</button>
             </div>
@@ -518,6 +529,17 @@
 
     <script>
         const DEV_API_BASE = 'https://lyra-dev-z396.onrender.com';
+
+        const MEMBER_THEME = {
+            yuki: { nameClass: 'name-yuki', iconClass: 'icon-yuki', iconHtml: '☪', accent: '#a855f7' },
+            misa: { nameClass: 'name-misa', iconClass: 'icon-misa', iconHtml: '<i class="fa-solid fa-star"></i>', accent: '#ff2a85' },
+            yuko: { nameClass: 'name-yuko', iconClass: 'icon-yuko', iconHtml: '<i class="fa-solid fa-snowflake"></i>', accent: '#00fffc' },
+            jpedro: { nameClass: 'name-jpedro', iconClass: 'icon-jpedro', iconHtml: '<i class="fa-solid fa-sun"></i>', accent: '#facc15' },
+            wdzintws: { nameClass: 'name-wd', iconClass: 'icon-wd', iconHtml: '<i class="fa-solid fa-bolt"></i>', accent: '#38bdf8' },
+            yuna: { nameClass: 'name-yuna', iconClass: 'icon-yuna', iconHtml: '<i class="fa-solid fa-crown"></i>', accent: '#ec4899' },
+            nyra: { nameClass: 'name-nyra', iconClass: 'icon-nyra', iconHtml: '<i class="fa-solid fa-cloud"></i>', accent: '#ffffff' },
+            vanilla: { nameClass: 'name-vanilla', iconClass: 'icon-vanilla', iconHtml: '<i class="fa-solid fa-tree"></i>', accent: '#ef4444' }
+        };
 
         const TEAM_PROFILES = {
             yuki: {
@@ -600,10 +622,25 @@
             });
         }
 
+        function applyMemberThemeToModal(memberId) {
+            const theme = MEMBER_THEME[memberId] || MEMBER_THEME.yuki;
+            const modalCard = document.getElementById('profileModalCard');
+            const nameEl = document.getElementById('profileModalName');
+            const iconEl = document.getElementById('profileModalIcon');
+
+            modalCard.style.setProperty('--member-accent', theme.accent);
+            modalCard.style.borderColor = `${theme.accent}66`;
+
+            nameEl.className = `base-font ${theme.nameClass}`;
+            iconEl.className = theme.iconClass;
+            iconEl.innerHTML = theme.iconHtml;
+        }
+
         function openMemberProfile(memberId) {
             const p = TEAM_PROFILES[memberId];
             if (!p) return;
 
+            applyMemberThemeToModal(memberId);
             document.getElementById('profileModalName').innerText = p.name;
             document.getElementById('profileModalRoles').innerText = p.roles;
             document.getElementById('profileModalBio').innerText = p.bio;
