@@ -37,28 +37,36 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 14px;
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        .lyra-exit-screen.is-active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: all;
         }
 
         .lyra-exit-logo {
-            width: 82px;
-            height: 82px;
+            width: 96px;
+            height: 96px;
             object-fit: contain;
-            filter: grayscale(100%) contrast(1.25) drop-shadow(0 0 18px rgba(255, 255, 255, 0.4));
-            transform: scale(0.92);
-            opacity: 0;
+            filter: grayscale(100%) brightness(1.4) contrast(1.25) drop-shadow(0 0 24px rgba(255, 255, 255, 0.75));
+            opacity: 1;
+            transform: scale(1);
         }
 
         .lyra-exit-label {
             font-family: 'Outfit', sans-serif;
-            font-size: 0.8rem;
-            letter-spacing: 2.8px;
+            font-size: 0.9rem;
+            letter-spacing: 3px;
             text-transform: uppercase;
-            color: #d4d4d4;
-            opacity: 0;
+            color: #ffffff;
+            text-shadow: 0 0 14px rgba(255, 255, 255, 0.5);
+            opacity: 1;
         }
 
         .bg-overlay {
@@ -221,9 +229,8 @@
         }
 
         .base-font { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
-        
         .name-yuki { color: #a855f7; text-shadow: 0 0 8px rgba(168, 85, 247, 0.6); }
-        
+
         @keyframes ledRgb {
             0% { color: #ff0055; text-shadow: 0 0 10px #ff0055; }
             33% { color: #00ffcc; text-shadow: 0 0 10px #00ffcc; }
@@ -252,17 +259,12 @@
 
         .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; }
         .bar-misa { height: 2px; background: linear-gradient(90deg, #ff0055, #00ffcc, #ffff00); box-shadow: 0 0 8px #00ffcc; margin: 12px 0 14px 0; border-radius: 2px; }
-        
+
         @keyframes barYukoAnim {
             0%, 100% { background-color: #00fffc; box-shadow: 0 0 10px #00fffc, 0 0 18px rgba(0, 255, 252, 0.8); }
             50% { background-color: #007bff; box-shadow: 0 0 10px #007bff, 0 0 18px rgba(0, 123, 255, 0.8); }
         }
-        .bar-yuko { 
-            height: 2px; 
-            animation: barYukoAnim 3s infinite;
-            margin: 12px 0 14px 0; 
-            border-radius: 2px; 
-        }
+        .bar-yuko { height: 2px; animation: barYukoAnim 3s infinite; margin: 12px 0 14px 0; border-radius: 2px; }
 
         .bar-jpedro { height: 2px; background-color: #facc15; box-shadow: 0 0 8px #facc15; margin: 12px 0 14px 0; border-radius: 2px; }
         .bar-wd { height: 2px; background-color: #38bdf8; box-shadow: 0 0 8px #38bdf8; margin: 12px 0 14px 0; border-radius: 2px; }
@@ -270,12 +272,7 @@
         .bar-nyra { height: 2px; background-color: #ffffff; box-shadow: 0 0 8px #ffffff; margin: 12px 0 14px 0; border-radius: 2px; }
         .bar-vanilla { height: 2px; background-color: #ef4444; box-shadow: 0 0 8px #ef4444; margin: 12px 0 14px 0; border-radius: 2px; }
 
-        .team-card p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            line-height: 1.5;
-        }
-
+        .team-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
         .icon-yuki { color: #a855f7; }
         .icon-jpedro { color: #facc15; }
         .icon-wd { color: #38bdf8; }
@@ -286,17 +283,15 @@
 <body>
 
     <div id="lyraExitScreen" class="lyra-exit-screen" aria-hidden="true">
-        <img id="lyraExitLogo" src="./logo.png" alt="Logo Lyra" class="lyra-exit-logo" onerror="this.style.display='none'">
-        <span id="lyraExitLabel" class="lyra-exit-label">Eterna Mary</span>
+        <img src="./logo.png" alt="Logo Lyra" class="lyra-exit-logo" onerror="this.style.display='none'">
+        <span class="lyra-exit-label">Eterna Mary</span>
     </div>
 
     <div class="bg-overlay"></div>
     <canvas id="particles-canvas"></canvas>
 
     <nav>
-        <div class="logo">
-            <i class="fa-solid fa-gem"></i> Lyra
-        </div>
+        <div class="logo"><i class="fa-solid fa-gem"></i> Lyra</div>
         <div class="nav-links">
             <a href="index.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Início</a>
             <a href="https://discord.com" target="_blank" class="btn-primary"><i class="fa-brands fa-discord"></i> Adicionar ao Discord</a>
@@ -310,73 +305,42 @@
     <main class="team-container">
         <div class="team-grid">
             <div class="team-card">
-                <div class="header-info">
-                    <span class="icon-yuki">☪</span>
-                    <h3 class="base-font name-yuki">Yuki</h3>
-                </div>
+                <div class="header-info"><span class="icon-yuki">☪</span><h3 class="base-font name-yuki">Yuki</h3></div>
                 <div class="bar-yuki"></div>
                 <p>Fundador & Dev Principal<br>Responsável pelo código, comandos e projeto da Lyra.</p>
             </div>
-
             <div class="team-card">
-                <div class="header-info">
-                    <i class="fa-solid fa-star icon-misa"></i>
-                    <h3 class="base-font name-misa">Misa</h3>
-                </div>
+                <div class="header-info"><i class="fa-solid fa-star icon-misa"></i><h3 class="base-font name-misa">Misa</h3></div>
                 <div class="bar-misa"></div>
                 <p>Scripter / Dubladora / Designer<br>Co Owner da Comunidade da Lyra.</p>
             </div>
-
             <div class="team-card">
-                <div class="header-info">
-                    <i class="fa-solid fa-snowflake icon-yuko"></i>
-                    <h3 class="base-font name-yuko">Yuko</h3>
-                </div>
+                <div class="header-info"><i class="fa-solid fa-snowflake icon-yuko"></i><h3 class="base-font name-yuko">Yuko</h3></div>
                 <div class="bar-yuko"></div>
                 <p>Dubladora / Designer<br>Lead Manager da Comunidade da Lyra.</p>
             </div>
-
             <div class="team-card">
-                <div class="header-info">
-                    <i class="fa-solid fa-sun icon-jpedro"></i>
-                    <h3 class="base-font name-jpedro">JPedro</h3>
-                </div>
+                <div class="header-info"><i class="fa-solid fa-sun icon-jpedro"></i><h3 class="base-font name-jpedro">JPedro</h3></div>
                 <div class="bar-jpedro"></div>
                 <p>Modelador / Animador<br>Lead Manager da Comunidade da Lyra.</p>
             </div>
-
             <div class="team-card">
-                <div class="header-info">
-                    <i class="fa-solid fa-bolt icon-wd"></i>
-                    <h3 class="base-font name-wd">Wdzintws</h3>
-                </div>
+                <div class="header-info"><i class="fa-solid fa-bolt icon-wd"></i><h3 class="base-font name-wd">Wdzintws</h3></div>
                 <div class="bar-wd"></div>
                 <p>Lead Manager da comunidade da Lyra.<br>Faz Todas as Funções.</p>
             </div>
-
             <div class="team-card">
-                <div class="header-info">
-                    <i class="fa-solid fa-crown icon-yuna"></i>
-                    <h3 class="base-font name-yuna">Yuna</h3>
-                </div>
+                <div class="header-info"><i class="fa-solid fa-crown icon-yuna"></i><h3 class="base-font name-yuna">Yuna</h3></div>
                 <div class="bar-yuna"></div>
                 <p>Lead Manager da comunidade da Lyra.<br>Master e Scripter.</p>
             </div>
-
             <div class="team-card">
-                <div class="header-info">
-                    <i class="fa-solid fa-cloud icon-nyra"></i>
-                    <h3 class="base-font name-nyra">Nyra</h3>
-                </div>
+                <div class="header-info"><i class="fa-solid fa-cloud icon-nyra"></i><h3 class="base-font name-nyra">Nyra</h3></div>
                 <div class="bar-nyra"></div>
                 <p>Lead Manager da comunidade da Lyra.<br>Scripter / Dubladora / Designer.</p>
             </div>
-
-            <div class="type team-card" style="background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 24px; position: relative;">
-                <div class="header-info">
-                    <i class="fa-solid fa-tree icon-vanilla"></i>
-                    <h3 class="base-font name-vanilla">Vanilla</h3>
-                </div>
+            <div class="team-card">
+                <div class="header-info"><i class="fa-solid fa-tree icon-vanilla"></i><h3 class="base-font name-vanilla">Vanilla</h3></div>
                 <div class="bar-vanilla"></div>
                 <p>Scripter<br>Nova integrante da equipe de devs da Lyra.</p>
             </div>
@@ -401,17 +365,14 @@
             height = canvas.height = window.innerHeight;
         });
 
-        const particles = [];
-        for (let i = 0; i < 60; i++) {
-            particles.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                radius: Math.random() * 2 + 0.5,
-                speedX: (Math.random() - 0.5) * 0.3,
-                speedY: Math.random() * 0.7 + 0.2,
-                opacity: Math.random() * 0.7 + 0.3
-            });
-        }
+        const particles = Array.from({ length: 60 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            radius: Math.random() * 2 + 0.5,
+            speedX: (Math.random() - 0.5) * 0.3,
+            speedY: Math.random() * 0.7 + 0.2,
+            opacity: Math.random() * 0.7 + 0.3
+        }));
 
         function animate() {
             ctx.clearRect(0, 0, width, height);
@@ -429,96 +390,34 @@
         }
         animate();
 
-        // Transição única de 90s com brilho rápido (5s) e navegação automática sem botão extra
         (function () {
-            const CYCLE_MS = 90000;
-            const GLOW_SPEED_MS = 5000;
-
+            const TRANSITION_MS = 5000; // Ajuste aqui se quiser mais longo ou mais curto
             const exitScreen = document.getElementById('lyraExitScreen');
-            const exitLogo = document.getElementById('lyraExitLogo');
-            const exitLabel = document.getElementById('lyraExitLabel');
             const openMaryLink = document.getElementById('openMaryLink');
-
-            let active = false;
-            let startedAt = 0;
-            let targetUrl = 'eterna-mary.html';
-            let rafId = null;
-            let fallbackNavId = null;
-
-            function stopAll() {
-                if (rafId) {
-                    cancelAnimationFrame(rafId);
-                    rafId = null;
-                }
-                if (fallbackNavId) {
-                    clearTimeout(fallbackNavId);
-                    fallbackNavId = null;
-                }
-            }
-
-            function goTo(url) {
-                stopAll();
-                window.location.assign(url || 'eterna-mary.html');
-            }
-
-            function step() {
-                if (!active) return;
-                const elapsed = Math.max(0, Date.now() - startedAt);
-                const cycleRatio = Math.min(1, elapsed / CYCLE_MS);
-                const glowRatio = Math.min(1, elapsed / GLOW_SPEED_MS);
-                const smoothGlow = glowRatio * glowRatio * (3 - 2 * glowRatio);
-
-                if (exitScreen) {
-                    exitScreen.style.background = '#000000';
-                    exitScreen.style.opacity = String(Math.min(1, smoothGlow));
-                }
-                if (exitLogo) {
-                    exitLogo.style.opacity = String(Math.min(1, smoothGlow * 1.15));
-                    exitLogo.style.transform = `scale(${0.92 + smoothGlow * 0.12})`;
-                }
-                if (exitLabel) {
-                    exitLabel.style.opacity = String(Math.min(0.95, smoothGlow));
-                }
-                document.body.style.opacity = String(Math.max(0, 1 - smoothGlow * 0.9));
-
-                if (cycleRatio >= 1) {
-                    goTo(targetUrl);
-                    return;
-                }
-                rafId = requestAnimationFrame(step);
-            }
+            let navTimer = null;
+            let navigating = false;
 
             if (openMaryLink && exitScreen) {
                 openMaryLink.addEventListener('click', function (e) {
-                    const href = openMaryLink.getAttribute('href');
-                    if (!href || active) return;
+                    const href = openMaryLink.getAttribute('href') || 'eterna-mary.html';
+                    if (navigating) return;
                     e.preventDefault();
-                    active = true;
-                    targetUrl = href;
-                    startedAt = Date.now();
-                    stopAll();
-
-                    exitScreen.style.visibility = 'visible';
-                    exitScreen.style.pointerEvents = 'all';
-                    exitScreen.style.opacity = '0';
-
-                    fallbackNavId = setTimeout(function () {
-                        goTo(targetUrl);
-                    }, CYCLE_MS);
-
-                    rafId = requestAnimationFrame(step);
+                    navigating = true;
+                    exitScreen.classList.add('is-active');
+                    if (navTimer) clearTimeout(navTimer);
+                    navTimer = setTimeout(function () {
+                        window.location.href = href;
+                    }, TRANSITION_MS);
                 });
             }
 
             window.addEventListener('pageshow', function () {
-                active = false;
-                stopAll();
-                document.body.style.opacity = '1';
-                if (exitScreen) {
-                    exitScreen.style.opacity = '0';
-                    exitScreen.style.visibility = 'hidden';
-                    exitScreen.style.pointerEvents = 'none';
+                navigating = false;
+                if (navTimer) {
+                    clearTimeout(navTimer);
+                    navTimer = null;
                 }
+                if (exitScreen) exitScreen.classList.remove('is-active');
             });
         })();
     </script>
