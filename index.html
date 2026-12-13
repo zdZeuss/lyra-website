@@ -31,7 +31,6 @@
             overflow-x: hidden;
         }
 
-        /* DUAS LUZES / BOLOTAS ROXA E AZUL EM MOVIMENTO SUAVE */
         .moving-orbs-layer {
             position: fixed;
             inset: 0;
@@ -184,7 +183,6 @@
             50% { transform: translate3d(0, -5px, 0); }
         }
 
-        /* LOGO NO MEIO SEM ANIMAÇÃO (PARADA) */
         .opening-logo {
             width: 84px;
             height: 84px;
@@ -445,10 +443,43 @@
         .user-pill:hover { transform: translate3d(0, -1px, 0); }
 
         .user-pill img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-cyan); }
-        .role-badge { font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; }
+        .role-badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
         .badge-owner { background: rgba(255, 215, 0, 0.16); color: var(--accent-gold); border: 1px solid rgba(255, 215, 0, 0.45); }
         .badge-coowner { background: rgba(236, 72, 153, 0.18); color: #ff85c2; border: 1px solid rgba(236, 72, 153, 0.45); }
         .badge-dev { background: rgba(0, 242, 254, 0.16); color: var(--accent-cyan); border: 1px solid rgba(0, 242, 254, 0.45); }
+
+        .badge-custom-dev {
+            background: rgba(0, 242, 254, 0.18);
+            color: #00f2fe;
+            border: 1px solid rgba(0, 242, 254, 0.55);
+            box-shadow: 0 0 12px rgba(0, 242, 254, 0.25);
+        }
+        .badge-custom-admin {
+            background: rgba(168, 85, 247, 0.22);
+            color: #c084fc;
+            border: 1px solid rgba(168, 85, 247, 0.55);
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.25);
+        }
+        .badge-custom-qa {
+            background: rgba(255, 42, 60, 0.24);
+            color: #ff3b4c;
+            border: 1px solid rgba(255, 42, 60, 0.65);
+            box-shadow: 0 0 14px rgba(255, 42, 60, 0.35);
+        }
+        .badge-custom-tester {
+            background: rgba(252, 165, 165, 0.16);
+            color: #fca5a5;
+            border: 1px solid rgba(252, 165, 165, 0.45);
+        }
 
         .hero { text-align: center; padding: 76px 6% 48px; max-width: 960px; margin: 0 auto; }
         .hero-badge {
