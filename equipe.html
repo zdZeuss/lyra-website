@@ -246,6 +246,7 @@
         .base-font { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
         .name-yuki { color: #a855f7; text-shadow: 0 0 8px rgba(168, 85, 247, 0.6); }
 
+        /* LED de PC sincronizado: nome, ícone e linha mudam juntos suavemente */
         @keyframes pcLedVibrant {
             0%   { color: #ff2a85; text-shadow: 0 0 10px #ff2a85, 0 0 20px rgba(255, 42, 133, 0.7); }
             25%  { color: #c084fc; text-shadow: 0 0 10px #c084fc, 0 0 20px rgba(192, 132, 252, 0.7); }
@@ -293,7 +294,8 @@
         }
         .name-nyra, .icon-nyra { animation: ledNyra 4.2s linear infinite; }
 
-        .name-vanilla { color: #ef4444; text-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
+        /* Vermelho vivo estilo YouTube para a Vanilla */
+        .name-vanilla { color: #ff0000; text-shadow: 0 0 10px rgba(255, 0, 0, 0.75); }
 
         .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; }
 
@@ -321,14 +323,14 @@
         .bar-wd { height: 2px; background-color: #38bdf8; box-shadow: 0 0 8px #38bdf8; margin: 12px 0 14px 0; border-radius: 2px; }
         .bar-yuna { height: 2px; background-color: #ec4899; box-shadow: 0 0 8px #ec4899; margin: 12px 0 14px 0; border-radius: 2px; }
         .bar-nyra { height: 2px; background-color: #ffffff; box-shadow: 0 0 8px #ffffff; margin: 12px 0 14px 0; border-radius: 2px; }
-        .bar-vanilla { height: 2px; background-color: #ef4444; box-shadow: 0 0 8px #ef4444; margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-vanilla { height: 2px; background-color: #ff0000; box-shadow: 0 0 10px rgba(255, 0, 0, 0.75); margin: 12px 0 14px 0; border-radius: 2px; }
 
         .team-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
         .icon-yuki { color: #a855f7; }
         .icon-jpedro { color: #facc15; }
         .icon-wd { color: #38bdf8; }
         .icon-yuna { color: #ec4899; }
-        .icon-vanilla { color: #ef4444; }
+        .icon-vanilla { color: #ff0000; text-shadow: 0 0 10px rgba(255, 0, 0, 0.75); }
     </style>
 </head>
 <body>
@@ -400,7 +402,7 @@
                 <p>Lead Manager da comunidade da Lyra.<br>Scripter / Dubladora / Designer.</p>
             </div>
             <div class="team-card">
-                <div class="header-info"><i class="fa-solid fa-tree icon-vanilla"></i><h3 class="base-font name-vanilla">Vanilla</h3></div>
+                <div class="header-info"><i class="fa-solid fa-sparkles icon-vanilla"></i><h3 class="base-font name-vanilla">Vanilla</h3></div>
                 <div class="bar-vanilla"></div>
                 <p>Scripter<br>Nova integrante da equipe de devs da Lyra.</p>
             </div>
