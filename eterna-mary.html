@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eterna Mary — Universo Lyra</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-pure: #000000;
+            --surface-1: #090909;
+            --surface-2: #111111;
+            --text-white: #ffffff;
+            --text-soft: #d4d4d4;
+            --text-muted: #9a9a9a;
+            --line-white: rgba(255, 255, 255, 0.16);
+            --line-strong: rgba(255, 255, 255, 0.34);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background-color: var(--bg-pure);
+            color: var(--text-white);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Camada de estrelas cadentes em fundo preto absoluto */
+        #starfieldCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Tela de introdução: logo da Lyra aparece e depois some */
+        .intro-splash {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            z-index: 30;
+            opacity: 1;
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+        }
+
+        .intro-splash.is-fading {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .intro-logo {
+            width: 92px;
+            height: 92px;
+            object-fit: contain;
+            filter: grayscale(100%) contrast(1.25) drop-shadow(0 0 18px rgba(255, 255, 255, 0.35));
+            opacity: 0;
+            transform: scale(0.88);
+            animation: logoPulseInOut 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .intro-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--text-soft);
+            opacity: 0;
+            animation: logoPulseInOut 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes logoPulseInOut {
+            0% {
+                opacity: 0;
+                transform: scale(0.88);
+            }
+            38% {
+                opacity: 1;
+                transform: scale(1.04);
+            }
+            72% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.08);
+            }
+        }
+
+        /* Conteúdo principal: surge aumentando brilho e opacidade */
+        .tribute-shell {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            filter: brightness(0.15) blur(6px);
+            transform: scale(0.985);
+            transition: opacity 1.15s ease, filter 1.25s cubic-bezier(0.16, 1, 0.3, 1), transform 1.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .tribute-shell.is-revealed {
+            opacity: 1;
+            filter: brightness(1) blur(0px);
+            transform: scale(1);
+        }
+
+        .topbar {
+            width: 100%;
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 24px 24px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--line-white);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-white);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--line-strong);
+            transform: translateX(-2px);
+        }
+
+        .mini-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .mini-brand img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            filter: grayscale(100%) contrast(1.2);
+            opacity: 0.85;
+        }
+
+        .tribute-main {
+            flex: 1;
+            width: 100%;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 36px 24px 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tribute-card {
+            width: 100%;
+            background: var(--surface-1);
+            border: 1px solid var(--line-white);
+            border-radius: 22px;
+            padding: 40px 32px;
+            text-align: center;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+        }
+
+        .avatar-frame {
+            width: 132px;
+            height: 132px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.16));
+            box-shadow: 0 0 34px rgba(255, 255, 255, 0.14);
+        }
+
+        .avatar-frame img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            background: var(--surface-2);
+            filter: grayscale(100%) contrast(1.08);
+        }
+
+        .tribute-eyebrow {
+            display: inline-block;
+            font-size: 0.75rem;
+            letter-spacing: 2.4px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .tribute-title {
+            margin: 0 0 18px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.7rem, 4vw, 2.35rem);
+            color: var(--text-white);
+            letter-spacing: 1px;
+        }
+
+        .roles-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .role-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--line-white);
+            background: var(--surface-2);
+            color: var(--text-white);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .role-tag i {
+            color: var(--text-soft);
+            font-size: 0.78rem;
+        }
+
+        .divider-line {
+            width: 72px;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.25);
+            margin: 0 auto 28px;
+        }
+
+        .tribute-letter {
+            text-align: left;
+            max-width: 620px;
+            margin: 0 auto;
+            color: var(--text-soft);
+            font-size: 1rem;
+            line-height: 1.78;
+        }
+
+        .tribute-letter p {
+            margin: 0 0 18px;
+        }
+
+        .tribute-letter p:last-child {
+            margin-bottom: 0;
+            color: var(--text-white);
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            .tribute-card {
+                padding: 30px 20px;
+                border-radius: 18px;
+            }
+
+            .tribute-letter {
+                font-size: 0.96rem;
+                line-height: 1.72;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .intro-logo,
+            .intro-label,
+            .tribute-shell {
+                animation: none !important;
+                transition: none !important;
+            }
+
+            .tribute-shell {
+                opacity: 1;
+                filter: none;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="starfieldCanvas" aria-hidden="true"></canvas>
+
+    <!-- Intro: logo da Lyra aparece e depois some -->
+    <div id="introSplash" class="intro-splash" aria-hidden="true">
+        <img src="./logo.png" alt="Logo Lyra" class="intro-logo" onerror="this.style.display='none'">
+        <span class="intro-label">Universo Lyra</span>
+    </div>
+
+    <!-- Tela principal de homenagem em preto e branco -->
+    <div id="tributeShell" class="tribute-shell">
+        <header class="topbar">
+            <a href="equipe.html" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Voltar para Equipe</span>
+            </a>
+
+            <div class="mini-brand">
+                <img src="./logo.png" alt="" onerror="this.style.display='none'">
+                <span>Eterna Mary</span>
+            </div>
+        </header>
+
+        <main class="tribute-main">
+            <article class="tribute-card">
+                <div class="avatar-frame">
+                    <img
+                        id="maryAvatar"
+                        src="./assetsmary-pfp.png.jfif"
+                        alt="Avatar da Mary no Discord"
+                        width="132"
+                        height="132"
+                        loading="eager"
+                        onerror="if (!this.dataset.fallbackTried) { this.dataset.fallbackTried = '1'; this.src = './assets/mary-pfp.png'; }"
+                    >
+                </div>
+
+                <span class="tribute-eyebrow">Homenagem Permanente</span>
+                <h1 class="tribute-title">Eterna Mary</h1>
+
+                <div class="roles-list" aria-label="Cargos e funções na Lyra">
+                    <span class="role-tag"><i class="fa-solid fa-shield-halved"></i> Admin Oficial da Staff da Lyra</span>
+                    <span class="role-tag"><i class="fa-solid fa-users-gear"></i> Lead Manager da Comunidade da Lyra</span>
+                    <span class="role-tag"><i class="fa-solid fa-code"></i> Scripter &amp; Designer da Lyra</span>
+                </div>
+
+                <div class="divider-line"></div>
+
+                <div class="tribute-letter">
+                    <p>
+                        Hoje e em todos os dias, a Lyra guarda com carinho a memória da Mary — uma presença que marcou a nossa história de um jeito que ninguém consegue esquecer. Como Admin Oficial da Staff, Lead Manager da Comunidade, Scripter e Designer, ela ajudou a moldar o projeto e esteve presente em momentos essenciais para todos nós.
+                    </p>
+                    <p>
+                        Além de todo o talento e dedicação, Mary tinha aquele jeito protetor inconfundível: quando alguém mexia com a Lyra ou com a equipe, ela não deixava passar em branco e sempre estava firme defendendo quem caminhava ao seu lado. São tantas histórias, risadas e vezes em que ela nos defendeu que fica impossível contar.
+                    </p>
+                    <p>
+                        Para nós, o dia dela é todo dia. Obrigado por tudo, Mary — seu legado e o seu lugar na equipe continuam vivos para sempre.
+                    </p>
+                </div>
+            </article>
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const splash = document.getElementById('introSplash');
+            const shell = document.getElementById('tributeShell');
+
+            function revealTribute() {
+                if (splash) splash.classList.add('is-fading');
+                if (shell) shell.classList.add('is-revealed');
+            }
+
+            if (reducedMotion) {
+                revealTribute();
+            } else {
+                // Logo aparece e começa a sumir por volta de 1.75s, e a homenagem ganha brilho logo em seguida
+                setTimeout(revealTribute, 1750);
+            }
+
+            // Estrelas cadentes leves em fundo preto absoluto
+            const canvas = document.getElementById('starfieldCanvas');
+            if (!canvas || reducedMotion) return;
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            let width = 0;
+            let height = 0;
+            let stars = [];
+            let shootingStars = [];
+            let lastSpawn = 0;
+
+            function resizeCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const starCount = Math.min(90, Math.floor((width * height) / 16000));
+                stars = Array.from({ length: starCount }, () => ({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 1.4 + 0.4,
+                    alpha: Math.random() * 0.65 + 0.15
+                }));
+            }
+
+            function spawnShootingStar() {
+                shootingStars.push({
+                    x: Math.random() * width * 0.85,
+                    y: Math.random() * height * 0.35 - 20,
+                    len: Math.random() * 90 + 60,
+                    speedX: Math.random() * 5 + 5.5,
+                    speedY: Math.random() * 3.5 + 3.5,
+                    alpha: 1,
+                    decay: Math.random() * 0.014 + 0.012
+                });
+            }
+
+            function renderFrame(now) {
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, width, height);
+
+                for (let i = 0; i < stars.length; i++) {
+                    const s = stars[i];
+                    ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                if (!lastSpawn || now - lastSpawn > 1350) {
+                    lastSpawn = now;
+                    if (shootingStars.length < 4) {
+                        spawnShootingStar();
+                    }
+                }
+
+                for (let i = shootingStars.length - 1; i >= 0; i--) {
+                    const st = shootingStars[i];
+                    const tailX = st.x - st.speedX * (st.len / 8);
+                    const tailY = st.y - st.speedY * (st.len / 8);
+
+                    const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
+                    grad.addColorStop(0, `rgba(255, 255, 255, ${st.alpha})`);
+                    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(st.x, st.y);
+                    ctx.lineTo(tailX, tailY);
+                    ctx.stroke();
+
+                    ctx.fillStyle = `rgba(255, 255, 255, ${st.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(st.x, st.y, 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    st.x += st.speedX;
+                    st.y += st.speedY;
+                    st.alpha -= st.decay;
+
+                    if (st.alpha <= 0 || st.x > width + 120 || st.y > height + 120) {
+                        shootingStars.splice(i, 1);
+                    }
+                }
+
+                requestAnimationFrame(renderFrame);
+            }
+
+            resizeCanvas();
+            spawnShootingStar();
+            window.addEventListener('resize', resizeCanvas, { passive: true });
+            requestAnimationFrame(renderFrame);
+        })();
+    </script>
+</body>
+</html>
