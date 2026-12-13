@@ -59,6 +59,8 @@
             top: 0;
             z-index: 100;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            flex-wrap: wrap;
+            gap: 14px;
         }
 
         .logo {
@@ -75,8 +77,9 @@
 
         .nav-links {
             display: flex;
-            gap: 20px;
+            gap: 16px;
             align-items: center;
+            flex-wrap: wrap;
         }
 
         .btn-back {
@@ -87,6 +90,27 @@
         }
 
         .btn-back:hover { color: var(--text-main); }
+
+        .btn-mary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.04);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: transform 0.2s, background 0.2s, border-color 0.2s;
+        }
+
+        .btn-mary:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.11);
+            border-color: rgba(255, 255, 255, 0.45);
+        }
 
         .btn-primary {
             background: linear-gradient(135deg, var(--primary), var(--accent));
@@ -230,6 +254,7 @@
         </div>
         <div class="nav-links">
             <a href="index.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Início</a>
+            <a href="eterna-mary.html" class="btn-mary"><i class="fa-solid fa-star"></i> Eterna Mary</a>
             <a href="https://discord.com" target="_blank" class="btn-primary"><i class="fa-brands fa-discord"></i> Adicionar ao Discord</a>
         </div>
     </nav>
