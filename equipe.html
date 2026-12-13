@@ -93,7 +93,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 20px 8%;
+            padding: 18px 8%;
             backdrop-filter: blur(12px);
             background: rgba(5, 6, 11, 0.8);
             position: sticky;
@@ -105,23 +105,27 @@
         }
 
         .logo {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             font-family: 'Outfit', sans-serif;
             font-weight: 800;
-            font-size: 1.5rem;
+            font-size: 1.75rem;
+            line-height: 1;
         }
 
         .logo-img {
-            width: 30px;
-            height: 30px;
+            height: 44px;
+            width: auto;
+            max-width: 68px;
             object-fit: contain;
             display: block;
-            filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.35));
+            filter: drop-shadow(0 0 14px rgba(0, 242, 254, 0.45));
         }
 
         .logo-text {
+            font-size: 1.75rem;
+            line-height: 1;
             background: linear-gradient(135deg, var(--secondary), var(--primary));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -242,14 +246,22 @@
         .base-font { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700; }
         .name-yuki { color: #a855f7; text-shadow: 0 0 8px rgba(168, 85, 247, 0.6); }
 
-        @keyframes ledRgb {
-            0% { color: #ff0055; text-shadow: 0 0 10px #ff0055; }
-            25% { color: #a855f7; text-shadow: 0 0 10px #a855f7; }
-            50% { color: #00ffcc; text-shadow: 0 0 10px #00ffcc; }
-            75% { color: #ffff00; text-shadow: 0 0 10px #ffff00; }
-            100% { color: #ff0055; text-shadow: 0 0 10px #ff0055; }
+        @keyframes pcLedHue {
+            0% {
+                color: #ff1e56;
+                text-shadow: 0 0 10px #ff1e56, 0 0 22px rgba(255, 30, 86, 0.75);
+                filter: hue-rotate(0deg);
+            }
+            100% {
+                color: #ff1e56;
+                text-shadow: 0 0 10px #ff1e56, 0 0 22px rgba(255, 30, 86, 0.75);
+                filter: hue-rotate(360deg);
+            }
         }
-        .name-misa, .icon-misa { animation: ledRgb 9s ease-in-out infinite; }
+        .name-misa, .icon-misa {
+            display: inline-block;
+            animation: pcLedHue 2.2s linear infinite;
+        }
 
         @keyframes ledYukoAnim {
             0%, 100% { color: #00fffc; text-shadow: 0 0 10px #00fffc, 0 0 20px rgba(0, 255, 252, 0.8); }
@@ -271,12 +283,24 @@
 
         .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; }
 
-        @keyframes barRgbSlow {
-            0% { background: linear-gradient(90deg, #ff0055, #a855f7); box-shadow: 0 0 8px #ff0055; }
-            50% { background: linear-gradient(90deg, #00ffcc, #ffff00); box-shadow: 0 0 8px #00ffcc; }
-            100% { background: linear-gradient(90deg, #ff0055, #a855f7); box-shadow: 0 0 8px #ff0055; }
+        @keyframes pcLedBar {
+            0% {
+                background: linear-gradient(90deg, #ff1e56, #ffac41, #00f5d4, #3a86ff, #c77dff);
+                box-shadow: 0 0 12px rgba(255, 30, 86, 0.7);
+                filter: hue-rotate(0deg);
+            }
+            100% {
+                background: linear-gradient(90deg, #ff1e56, #ffac41, #00f5d4, #3a86ff, #c77dff);
+                box-shadow: 0 0 12px rgba(255, 30, 86, 0.7);
+                filter: hue-rotate(360deg);
+            }
         }
-        .bar-misa { height: 2px; animation: barRgbSlow 9s ease-in-out infinite; margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-misa {
+            height: 2.5px;
+            animation: pcLedBar 2.2s linear infinite;
+            margin: 12px 0 14px 0;
+            border-radius: 2px;
+        }
 
         @keyframes barYukoAnim {
             0%, 100% { background-color: #00fffc; box-shadow: 0 0 10px #00fffc, 0 0 18px rgba(0, 255, 252, 0.8); }
