@@ -1,4 +1,4 @@
-
+// server.js
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
@@ -6,7 +6,7 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 10000;
 
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -183,6 +183,8 @@ function defaultGuildConfig() {
             channelId: '',
             title: '✨ Bem-vindo(a) ao {server}!',
             message: 'Olá {user}! Você é o membro **#{memberCount}**.\nConvidado por: **{inviter}** (total: **{invites}** convites).',
+            bannerType: 'static',
+            bannerSource: 'link',
             imageUrl: '',
             color: '#a855f7',
             footer: 'Lyra • Boas-vindas'
@@ -274,7 +276,13 @@ function normalizeGuildConfig(saved = {}) {
             trapMessage: String(saved.blackHole?.trapMessage || '').trim() || DEFAULT_BLACKHOLE_NOTICE,
             sendNoticeOnEnable: saved.blackHole?.sendNoticeOnEnable !== false
         },
-        welcome: { ...base.welcome, ...(saved.welcome || {}) },
+        welcome: {
+            ...base.welcome,
+            ...(saved.welcome || {}),
+            bannerType: ['static', 'gif'].includes(saved.welcome?.bannerType) ? saved.welcome.bannerType : 'static',
+            bannerSource: ['link', 'upload'].includes(saved.welcome?.bannerSource) ? saved.welcome.bannerSource : 'link',
+            imageUrl: typeof saved.welcome?.imageUrl === 'string' ? saved.welcome.imageUrl.trim() : ''
+        },
         invites: { ...base.invites, ...(saved.invites || {}) },
         automod: {
             ...base.automod,
