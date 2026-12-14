@@ -693,7 +693,6 @@
 
         .btn-secondary:hover { transform: translate3d(0, -1px, 0); background: rgba(255, 255, 255, 0.14); }
 
-
         .commands-section { max-width: 1180px; margin: 20px auto 80px; padding: 0 6%; }
         .prefix-switcher {
             display: flex;
@@ -1012,6 +1011,39 @@
                             <label>Mensagem ({user}, {server}, {memberCount}, {inviter}, {invites})</label>
                             <textarea id="welcomeMessage" class="form-textarea"></textarea>
                         </div>
+                        <div style="margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08);">
+                            <h4 style="margin-bottom:12px; color:var(--accent-cyan);">Banner da Mensagem de Boas-Vindas</h4>
+                            <div class="form-group">
+                                <label>Tipo de banner</label>
+                                <select id="welcomeBannerType" class="form-select" onchange="onWelcomeBannerTypeChange()">
+                                    <option value="static">Estático (PNG / JPG / WEBP)</option>
+                                    <option value="gif">Animado (GIF)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Origem do banner</label>
+                                <select id="welcomeBannerSource" class="form-select" onchange="onWelcomeBannerSourceChange()">
+                                    <option value="link">Por link (URL)</option>
+                                    <option value="upload">Direto dos arquivos (PC ou celular)</option>
+                                </select>
+                            </div>
+                            <div id="welcomeBannerLinkGroup" class="form-group">
+                                <label id="welcomeBannerUrlLabel">Link do banner (URL)</label>
+                                <input type="url" id="welcomeBannerUrl" class="form-control" placeholder="https://exemplo.com/banner.png">
+                            </div>
+                            <div id="welcomeBannerUploadGroup" class="form-group" style="display:none;">
+                                <label id="welcomeBannerFileLabel">Escolher arquivo do PC ou celular</label>
+                                <input type="file" id="welcomeBannerFile" class="form-control" accept="image/png,image/jpeg,image/webp" onchange="handleWelcomeBannerFile(event)">
+                                <small id="welcomeBannerFileInfo" style="display:block; margin-top:6px; color:var(--text-sub);"></small>
+                            </div>
+                            <div id="welcomeBannerPreviewWrap" style="display:none; margin-top:12px;">
+                                <label style="display:block; margin-bottom:6px; font-weight:600; font-size:0.88rem; color:#e2e8f0;">Prévia do banner</label>
+                                <img id="welcomeBannerPreview" src="" alt="Prévia do banner" style="max-width:100%; max-height:220px; border-radius:12px; border:1px solid rgba(0,242,254,0.3); object-fit:cover;">
+                                <div style="margin-top:8px;">
+                                    <button type="button" class="btn-secondary" onclick="clearWelcomeBanner()"><i class="fa-solid fa-trash"></i> Remover banner</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <div id="panel-automod" class="cfg-pane" style="display:none;">
@@ -1066,6 +1098,121 @@
     <div id="toast" class="toast"></div>
 
     <script>
+        let welcomeUploadedDataUrl = '';
+
+        function onWelcomeBannerTypeChange() {
+            const type = document.getElementById('welcomeBannerType')?.value || 'static';
+            const fileInput = document.getElementById('welcomeBannerFile');
+            const urlInput = document.getElementById('welcomeBannerUrl');
+            const urlLabel = document.getElementById('welcomeBannerUrlLabel');
+            const fileLabel = document.getElementById('welcomeBannerFileLabel');
+
+            if (type === 'gif') {
+                if (fileInput) fileInput.accept = 'image/gif';
+                if (urlLabel) urlLabel.textContent = 'Link do banner animado (.gif)';
+                if (fileLabel) fileLabel.textContent = 'Escolher GIF do PC ou celular';
+                if (urlInput && !urlInput.placeholder.includes('.gif')) {
+                    urlInput.placeholder = 'https://exemplo.com/banner-animado.gif';
+                }
+            } else {
+                if (fileInput) fileInput.accept = 'image/png,image/jpeg,image/webp';
+                if (urlLabel) urlLabel.textContent = 'Link do banner estático (PNG, JPG, WEBP)';
+                if (fileLabel) fileLabel.textContent = 'Escolher imagem estática do PC ou celular';
+                if (urlInput) urlInput.placeholder = 'https://exemplo.com/banner.png';
+            }
+            updateWelcomeBannerPreview();
+        }
+
+        function onWelcomeBannerSourceChange() {
+            const srcMode = document.getElementById('welcomeBannerSource')?.value || 'link';
+            const linkGrp = document.getElementById('welcomeBannerLinkGroup');
+            const uploadGrp = document.getElementById('welcomeBannerUploadGroup');
+            if (linkGrp) linkGrp.style.display = srcMode === 'link' ? 'block' : 'none';
+            if (uploadGrp) uploadGrp.style.display = srcMode === 'upload' ? 'block' : 'none';
+            updateWelcomeBannerPreview();
+        }
+
+        function handleWelcomeBannerFile(event) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            const type = document.getElementById('welcomeBannerType')?.value || 'static';
+            if (type === 'gif' && file.type !== 'image/gif') {
+                showToast('Você selecionou "Animado (GIF)". Escolha um arquivo .gif.');
+                event.target.value = '';
+                return;
+            }
+            if (type === 'static' && file.type === 'image/gif') {
+                showToast('Você selecionou "Estático". Escolha PNG, JPG ou WEBP.');
+                event.target.value = '';
+                return;
+            }
+            if (file.size > 1400000) {
+                showToast('Arquivo muito grande para envio direto (máx. ~1.4 MB). Use um link ou arquivo menor.');
+                event.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                welcomeUploadedDataUrl = String(reader.result || '');
+                const info = document.getElementById('welcomeBannerFileInfo');
+                if (info) info.textContent = `Arquivo selecionado: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+                updateWelcomeBannerPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateWelcomeBannerPreview() {
+            const srcMode = document.getElementById('welcomeBannerSource')?.value || 'link';
+            const urlVal = (document.getElementById('welcomeBannerUrl')?.value || '').trim();
+            const wrap = document.getElementById('welcomeBannerPreviewWrap');
+            const img = document.getElementById('welcomeBannerPreview');
+            const activeSrc = srcMode === 'upload' ? welcomeUploadedDataUrl : urlVal;
+
+            if (activeSrc && wrap && img) {
+                img.src = activeSrc;
+                wrap.style.display = 'block';
+            } else if (wrap && img) {
+                img.src = '';
+                wrap.style.display = 'none';
+            }
+        }
+
+        function clearWelcomeBanner() {
+            welcomeUploadedDataUrl = '';
+            const urlEl = document.getElementById('welcomeBannerUrl');
+            const fileEl = document.getElementById('welcomeBannerFile');
+            const infoEl = document.getElementById('welcomeBannerFileInfo');
+            if (urlEl) urlEl.value = '';
+            if (fileEl) fileEl.value = '';
+            if (infoEl) infoEl.textContent = '';
+            updateWelcomeBannerPreview();
+        }
+
+        function updateCommandPrefixPreview() {
+            const raw = document.getElementById('previewPrefixInput')?.value || '?';
+            const clean = raw.trim().slice(0, 5) || '?';
+            document.querySelectorAll('.dyn-prefix').forEach(el => { el.textContent = clean; });
+            const setText = (sel, txt) => { const n = document.querySelector(sel); if (n) n.textContent = txt; };
+            setText('.cmd-ex-help', `${clean}ajuda`);
+            setText('.cmd-ex-ban', `${clean}ban <User ID> [Motivo]`);
+            setText('.cmd-ex-softban', `${clean}softban <User ID> [Motivo]`);
+            setText('.cmd-ex-mute', `${clean}mute <User ID> <10m|2h|1d> [Motivo]`);
+            setText('.cmd-ex-warn', `${clean}warn <User ID> [Motivo]`);
+            setText('.cmd-ex-modlogs', `${clean}modlogs [User ID]`);
+        }
+
+        function openCommandsSection() {
+            const curtain = document.getElementById('openingCurtain');
+            if (curtain) {
+                curtain.classList.remove('line-dropping');
+                curtain.classList.add('opened');
+            }
+            document.getElementById('dashboardView').style.display = 'none';
+            document.getElementById('homeView').style.display = 'block';
+            const sec = document.getElementById('commandsSection');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+        }
+
         let currentUser = null;
         let currentSessionToken = '';
         let currentGuildId = '';
@@ -1198,32 +1345,6 @@
             renderAuthUI();
             showHome();
             showToast('Sessão encerrada.');
-        }
-
-
-        function updateCommandPrefixPreview() {
-            const raw = document.getElementById('previewPrefixInput')?.value || '?';
-            const clean = raw.trim().slice(0, 5) || '?';
-            document.querySelectorAll('.dyn-prefix').forEach(el => { el.textContent = clean; });
-            const setText = (sel, txt) => { const n = document.querySelector(sel); if (n) n.textContent = txt; };
-            setText('.cmd-ex-help', `${clean}ajuda`);
-            setText('.cmd-ex-ban', `${clean}ban <User ID> [Motivo]`);
-            setText('.cmd-ex-softban', `${clean}softban <User ID> [Motivo]`);
-            setText('.cmd-ex-mute', `${clean}mute <User ID> <10m|2h|1d> [Motivo]`);
-            setText('.cmd-ex-warn', `${clean}warn <User ID> [Motivo]`);
-            setText('.cmd-ex-modlogs', `${clean}modlogs [User ID]`);
-        }
-
-        function openCommandsSection() {
-            const curtain = document.getElementById('openingCurtain');
-            if (curtain) {
-                curtain.classList.remove('line-dropping');
-                curtain.classList.add('opened');
-            }
-            document.getElementById('dashboardView').style.display = 'none';
-            document.getElementById('homeView').style.display = 'block';
-            const sec = document.getElementById('commandsSection');
-            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
         }
 
         function showHome() {
@@ -1372,6 +1493,22 @@
                 document.getElementById('welcomeEnabled').checked = Boolean(guildConfigState.welcome?.enabled);
                 document.getElementById('welcomeTitle').value = guildConfigState.welcome?.title || '';
                 document.getElementById('welcomeMessage').value = guildConfigState.welcome?.message || '';
+                const wBannerType = guildConfigState.welcome?.bannerType || 'static';
+                const wBannerSource = guildConfigState.welcome?.bannerSource || 'link';
+                const wImageUrl = guildConfigState.welcome?.imageUrl || '';
+                document.getElementById('welcomeBannerType').value = wBannerType;
+                document.getElementById('welcomeBannerSource').value = wBannerSource;
+                if (wBannerSource === 'upload' && wImageUrl.startsWith('data:')) {
+                    welcomeUploadedDataUrl = wImageUrl;
+                    document.getElementById('welcomeBannerUrl').value = '';
+                } else {
+                    welcomeUploadedDataUrl = '';
+                    document.getElementById('welcomeBannerUrl').value = wImageUrl;
+                }
+                document.getElementById('welcomeBannerUrl').removeEventListener('input', updateWelcomeBannerPreview);
+                document.getElementById('welcomeBannerUrl').addEventListener('input', updateWelcomeBannerPreview);
+                onWelcomeBannerTypeChange();
+                onWelcomeBannerSourceChange();
 
                 document.getElementById('automodEnabled').checked = Boolean(guildConfigState.automod?.enabled);
                 document.getElementById('automodAntiInvite').checked = Boolean(guildConfigState.automod?.antiInvite);
@@ -1414,13 +1551,22 @@
                     punishment: document.getElementById('blackHolePunishment').value,
                     trapMessage: document.getElementById('blackHoleTrapMessage').value
                 },
-                welcome: {
-                    ...(base.welcome || {}),
-                    enabled: document.getElementById('welcomeEnabled').checked,
-                    channelId: document.getElementById('welcomeChannelId').value,
-                    title: document.getElementById('welcomeTitle').value,
-                    message: document.getElementById('welcomeMessage').value
-                },
+                welcome: (() => {
+                    const bannerType = document.getElementById('welcomeBannerType')?.value || 'static';
+                    const bannerSource = document.getElementById('welcomeBannerSource')?.value || 'link';
+                    const bannerUrl = (document.getElementById('welcomeBannerUrl')?.value || '').trim();
+                    const imageUrl = bannerSource === 'upload' ? welcomeUploadedDataUrl : bannerUrl;
+                    return {
+                        ...(base.welcome || {}),
+                        enabled: document.getElementById('welcomeEnabled').checked,
+                        channelId: document.getElementById('welcomeChannelId').value,
+                        title: document.getElementById('welcomeTitle').value,
+                        message: document.getElementById('welcomeMessage').value,
+                        bannerType,
+                        bannerSource,
+                        imageUrl
+                    };
+                })(),
                 automod: {
                     ...(base.automod || {}),
                     enabled: document.getElementById('automodEnabled').checked,
