@@ -3,6 +3,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { MongoClient } = require('mongodb');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -35,6 +36,8 @@ const WEBSITE_ROLES_CACHE_FILE = path.join(DATA_DIR, 'website_roles_cache.json')
 const INDEX_FILE = path.join(__dirname, 'index.html');
 
 const SESSION_SECRET = (process.env.SESSION_SECRET || 'lyra-default-session-secret-change-in-env').trim();
+const MONGODB_URI = (process.env.MONGODB_URI || '').trim();
+const MONGODB_DB_NAME = (process.env.MONGODB_DB_NAME || '').trim();
 
 const DEFAULT_PREFIX = '?';
 
@@ -119,6 +122,55 @@ const CUSTOM_ROLE_MAP = {
     }
 };
 
+// ==========================================
+// CONEXÃO MONGODB ATLAS
+// ==========================================
+let mongoClient = null;
+let mongoDb = null;
+let mongoConnectPromise = null;
+
+function extractDbNameFromUri(uri) {
+    try {
+        const withoutQuery = uri.split('?')[0];
+        const slashIdx = withoutQuery.indexOf('/', withoutQuery.indexOf('://') + 3);
+        if (slashIdx !== -1) {
+            const dbSegment = withoutQuery.slice(slashIdx + 1).trim();
+            if (dbSegment) return decodeURIComponent(dbSegment);
+        }
+    } catch (_) {}
+    return '';
+}
+
+async function getMongoDb() {
+    if (!MONGODB_URI) return null;
+    if (mongoDb) return mongoDb;
+    if (mongoConnectPromise) return mongoConnectPromise;
+
+    mongoConnectPromise = (async () => {
+        try {
+            const client = new MongoClient(MONGODB_URI, {
+                serverSelectionTimeoutMS: 10000
+            });
+            await client.connect();
+            const targetDbName = MONGODB_DB_NAME || extractDbNameFromUri(MONGODB_URI) || 'lyra_website';
+            const db = client.db(targetDbName);
+            mongoClient = client;
+            mongoDb = db;
+            console.log(`[MONGO] Conectado ao MongoDB Atlas | DB=${targetDbName}`);
+            return db;
+        } catch (err) {
+            console.error('[MONGO] Falha ao conectar ao MongoDB Atlas:', err.message);
+            mongoConnectPromise = null;
+            return null;
+        }
+    })();
+
+    return mongoConnectPromise;
+}
+
+// ==========================================
+// CACHE DE CARGOS EXTERNOS
+// ==========================================
 let cachedExternalRoles = {};
 let lastExternalRolesFetchAt = 0;
 
@@ -140,7 +192,39 @@ function writeLocalRoleCache(mapObj) {
     } catch (_) {}
 }
 
-cachedExternalRoles = readLocalRoleCache();
+async function loadRoleCache() {
+    cachedExternalRoles = readLocalRoleCache();
+    const db = await getMongoDb();
+    if (!db) return cachedExternalRoles;
+
+    try {
+        const doc = await db.collection('role_cache').findOne({ _id: 'website_roles' });
+        if (doc && doc.roles && typeof doc.roles === 'object' && !Array.isArray(doc.roles)) {
+            cachedExternalRoles = doc.roles;
+            writeLocalRoleCache(cachedExternalRoles);
+        }
+    } catch (err) {
+        console.error('[MONGO] Erro ao carregar cache de cargos:', err.message);
+    }
+    return cachedExternalRoles;
+}
+
+async function persistRoleCache(mapObj) {
+    cachedExternalRoles = mapObj;
+    writeLocalRoleCache(mapObj);
+    const db = await getMongoDb();
+    if (!db) return;
+
+    try {
+        await db.collection('role_cache').updateOne(
+            { _id: 'website_roles' },
+            { $set: { _id: 'website_roles', roles: mapObj, updatedAt: Date.now() } },
+            { upsert: true }
+        );
+    } catch (err) {
+        console.error('[MONGO] Erro ao salvar cache de cargos:', err.message);
+    }
+}
 
 async function getWebsiteRolesMap() {
     const now = Date.now();
@@ -159,9 +243,8 @@ async function getWebsiteRolesMap() {
             if (res.ok) {
                 const data = await res.json();
                 if (data && typeof data.roles === 'object' && !Array.isArray(data.roles)) {
-                    cachedExternalRoles = data.roles;
                     lastExternalRolesFetchAt = now;
-                    writeLocalRoleCache(cachedExternalRoles);
+                    await persistRoleCache(data.roles);
                     return cachedExternalRoles;
                 }
             }
@@ -184,6 +267,9 @@ async function resolveUserBadge(userId, rolesMap = null) {
     return { roleLabel: '', roleClass: '', pillClass: '' };
 }
 
+// ==========================================
+// NORMALIZAÇÃO DE CONFIGURAÇÃO DO SERVIDOR
+// ==========================================
 function sanitizePrefix(rawPrefix) {
     const clean = String(rawPrefix ?? '').trim();
     if (!clean) return DEFAULT_PREFIX;
@@ -418,43 +504,166 @@ function normalizeGuildConfig(saved = {}) {
     };
 }
 
-function loadDB() {
-    if (!fs.existsSync(DB_FILE)) {
-        fs.writeFileSync(DB_FILE, JSON.stringify({ guilds: {} }, null, 2));
+// ==========================================
+// PERSISTÊNCIA DE GUILDS (MONGODB + FALLBACK LOCAL)
+// ==========================================
+const guildConfigCache = new Map();
+
+function loadLocalGuilds() {
+    try {
+        if (!fs.existsSync(DB_FILE)) {
+            fs.writeFileSync(DB_FILE, JSON.stringify({ guilds: {} }, null, 2));
+        }
+        const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+        if (!parsed || typeof parsed !== 'object') return {};
+        if (!parsed.guilds || typeof parsed.guilds !== 'object') return {};
+        return parsed.guilds;
+    } catch {
+        return {};
     }
-    const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-    if (!parsed || typeof parsed !== 'object') return { guilds: {} };
-    if (!parsed.guilds || typeof parsed.guilds !== 'object') parsed.guilds = {};
-    return parsed;
 }
 
-function saveDB(data) {
-    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+function saveLocalGuilds(guildsObj) {
+    try {
+        fs.writeFileSync(DB_FILE, JSON.stringify({ guilds: guildsObj }, null, 2));
+    } catch (err) {
+        console.error('[FS] Erro ao salvar database.json local:', err.message);
+    }
 }
 
-function loadSessions() {
+async function getGuildConfig(guildId) {
+    const id = String(guildId || '').trim();
+    if (!id) return normalizeGuildConfig({});
+
+    const db = await getMongoDb();
+    if (db) {
+        try {
+            const doc = await db.collection('guilds').findOne({ _id: id });
+            if (doc && doc.config) {
+                const normalized = normalizeGuildConfig(doc.config);
+                guildConfigCache.set(id, normalized);
+                return normalized;
+            }
+        } catch (err) {
+            console.error('[MONGO] Erro ao ler guild config:', err.message);
+        }
+    }
+
+    if (guildConfigCache.has(id)) {
+        return normalizeGuildConfig(guildConfigCache.get(id));
+    }
+
+    const localGuilds = loadLocalGuilds();
+    const normalized = normalizeGuildConfig(localGuilds[id] || {});
+    guildConfigCache.set(id, normalized);
+    return normalized;
+}
+
+async function saveGuildConfig(guildId, rawConfig) {
+    const id = String(guildId || '').trim();
+    const normalized = normalizeGuildConfig(rawConfig || {});
+    guildConfigCache.set(id, normalized);
+
+    const localGuilds = loadLocalGuilds();
+    localGuilds[id] = normalized;
+    saveLocalGuilds(localGuilds);
+
+    const db = await getMongoDb();
+    if (db) {
+        try {
+            await db.collection('guilds').updateOne(
+                { _id: id },
+                { $set: { _id: id, config: normalized, updatedAt: Date.now() } },
+                { upsert: true }
+            );
+        } catch (err) {
+            console.error('[MONGO] Erro ao salvar guild config:', err.message);
+        }
+    }
+
+    return normalized;
+}
+
+// ==========================================
+// PERSISTÊNCIA DE SESSÕES (MONGODB + FALLBACK LOCAL)
+// ==========================================
+const sessions = new Map();
+
+function loadLocalSessions() {
     try {
         if (!fs.existsSync(SESSIONS_FILE)) {
             fs.writeFileSync(SESSIONS_FILE, JSON.stringify({}, null, 2));
-            return new Map();
+            return {};
         }
         const raw = JSON.parse(fs.readFileSync(SESSIONS_FILE, 'utf8'));
-        return new Map(Object.entries(raw || {}));
+        return raw && typeof raw === 'object' ? raw : {};
     } catch {
-        return new Map();
+        return {};
     }
 }
 
-function persistSessions(map) {
+function saveLocalSessions(obj) {
     try {
-        const obj = Object.fromEntries(map.entries());
         fs.writeFileSync(SESSIONS_FILE, JSON.stringify(obj, null, 2));
     } catch (err) {
-        console.error('Erro ao salvar sessões em disco:', err.message);
+        console.error('[FS] Erro ao salvar sessões em disco:', err.message);
     }
 }
 
-const sessions = loadSessions();
+async function loadAllSessions() {
+    sessions.clear();
+    const localObj = loadLocalSessions();
+    for (const [token, data] of Object.entries(localObj)) {
+        sessions.set(token, data);
+    }
+
+    const db = await getMongoDb();
+    if (db) {
+        try {
+            const docs = await db.collection('sessions').find({}).toArray();
+            for (const doc of docs) {
+                if (doc?._id && doc?.session) {
+                    sessions.set(String(doc._id), doc.session);
+                }
+            }
+            saveLocalSessions(Object.fromEntries(sessions.entries()));
+        } catch (err) {
+            console.error('[MONGO] Erro ao carregar sessões:', err.message);
+        }
+    }
+}
+
+async function setSession(token, sessionData) {
+    sessions.set(token, sessionData);
+    saveLocalSessions(Object.fromEntries(sessions.entries()));
+
+    const db = await getMongoDb();
+    if (db) {
+        try {
+            await db.collection('sessions').updateOne(
+                { _id: token },
+                { $set: { _id: token, session: sessionData, updatedAt: Date.now() } },
+                { upsert: true }
+            );
+        } catch (err) {
+            console.error('[MONGO] Erro ao salvar sessão:', err.message);
+        }
+    }
+}
+
+async function deleteSession(token) {
+    sessions.delete(token);
+    saveLocalSessions(Object.fromEntries(sessions.entries()));
+
+    const db = await getMongoDb();
+    if (db) {
+        try {
+            await db.collection('sessions').deleteOne({ _id: token });
+        } catch (err) {
+            console.error('[MONGO] Erro ao remover sessão:', err.message);
+        }
+    }
+}
 
 function createSignedToken() {
     const raw = crypto.randomBytes(24).toString('hex');
@@ -546,6 +755,9 @@ async function notifyBotBridge(guildId, data, extra = {}) {
     }
 }
 
+// ==========================================
+// ROTAS
+// ==========================================
 app.get('/', (req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.setHeader('Pragma', 'no-cache');
@@ -591,7 +803,7 @@ app.get('/auth/discord/callback', async (req, res) => {
         const badge = await resolveUserBadge(user.id);
 
         const sessionToken = createSignedToken();
-        sessions.set(sessionToken, {
+        const sessionData = {
             accessToken: tokens.access_token,
             refreshToken: tokens.refresh_token || '',
             createdAt: Date.now(),
@@ -604,8 +816,9 @@ app.get('/auth/discord/callback', async (req, res) => {
                     : 'https://cdn.discordapp.com/embed/avatars/0.png',
                 ...badge
             }
-        });
-        persistSessions(sessions);
+        };
+
+        await setSession(sessionToken, sessionData);
 
         res.cookie('lyra_session', sessionToken, {
             maxAge: 30 * 24 * 60 * 60 * 1000,
@@ -619,11 +832,10 @@ app.get('/auth/discord/callback', async (req, res) => {
     }
 });
 
-app.post('/auth/logout', (req, res) => {
+app.post('/auth/logout', async (req, res) => {
     const sess = getSessionFromReq(req);
     if (sess) {
-        sessions.delete(sess.token);
-        persistSessions(sessions);
+        await deleteSession(sess.token);
     }
     res.clearCookie('lyra_session', { path: '/' });
     res.json({ ok: true });
@@ -640,11 +852,12 @@ app.get('/api/me', async (req, res) => {
         ...sess.user,
         ...freshBadge
     };
-    sessions.set(sess.token, {
-        ...sess,
+    await setSession(sess.token, {
+        accessToken: sess.accessToken,
+        refreshToken: sess.refreshToken || '',
+        createdAt: sess.createdAt || Date.now(),
         user: updatedUser
     });
-    persistSessions(sessions);
 
     res.json({ authenticated: true, loggedIn: true, sessionToken: sess.token, user: updatedUser, inviteUrl });
 });
@@ -726,8 +939,7 @@ app.get('/api/guild/:guildId/resources', async (req, res) => {
             ? rolesData.filter(r => r.name !== '@everyone' && !r.managed).map(r => ({ id: r.id, name: r.name }))
             : [];
 
-        const db = loadDB();
-        const config = normalizeGuildConfig(db.guilds[guildId] || {});
+        let config = await getGuildConfig(guildId);
 
         const bridgeUrl = process.env.BRIDGE_URL?.trim();
         if (bridgeUrl) {
@@ -737,9 +949,10 @@ app.get('/api/guild/:guildId/resources', async (req, res) => {
                 if (pRes.ok) {
                     const pData = await pRes.json();
                     if (pData && typeof pData.prefix === 'string' && pData.prefix.trim()) {
-                        config.prefix = sanitizePrefix(pData.prefix);
-                        db.guilds[guildId] = config;
-                        saveDB(db);
+                        const syncedPrefix = sanitizePrefix(pData.prefix);
+                        if (config.prefix !== syncedPrefix) {
+                            config = await saveGuildConfig(guildId, { ...config, prefix: syncedPrefix });
+                        }
                     }
                 }
             } catch (_) {}
@@ -762,10 +975,7 @@ app.post('/api/guild/:guildId/config', async (req, res) => {
     }
 
     const sendBlackHoleNow = Boolean(req.body?.sendBlackHoleNow);
-    const normalized = normalizeGuildConfig(req.body);
-    const db = loadDB();
-    db.guilds[guildId] = normalized;
-    saveDB(db);
+    const normalized = await saveGuildConfig(guildId, req.body);
 
     await notifyBotBridge(guildId, normalized, { sendBlackHoleNow });
 
@@ -780,12 +990,12 @@ app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
     const { channelId, ticketConfig } = req.body;
     if (!channelId) return res.status(400).json({ error: 'Escolha um canal para enviar o painel de tickets.' });
 
-    const db = loadDB();
-    const currentGuild = normalizeGuildConfig(db.guilds[guildId] || {});
+    let currentGuild = await getGuildConfig(guildId);
     if (ticketConfig) {
-        currentGuild.tickets = normalizeGuildConfig({ tickets: ticketConfig }).tickets;
-        db.guilds[guildId] = currentGuild;
-        saveDB(db);
+        currentGuild = await saveGuildConfig(guildId, {
+            ...currentGuild,
+            tickets: normalizeGuildConfig({ tickets: ticketConfig }).tickets
+        });
         await notifyBotBridge(guildId, currentGuild);
     }
 
@@ -808,13 +1018,13 @@ app.post('/api/guild/:guildId/blackhole/send-notice', async (req, res) => {
     if (!sess) return res.status(401).json({ error: 'Não autenticado' });
 
     const { guildId } = req.params;
-    const db = loadDB();
-    const currentGuild = normalizeGuildConfig(db.guilds[guildId] || {});
+    let currentGuild = await getGuildConfig(guildId);
 
     if (req.body?.blackHoleConfig) {
-        currentGuild.blackHole = normalizeGuildConfig({ blackHole: req.body.blackHoleConfig }).blackHole;
-        db.guilds[guildId] = currentGuild;
-        saveDB(db);
+        currentGuild = await saveGuildConfig(guildId, {
+            ...currentGuild,
+            blackHole: normalizeGuildConfig({ blackHole: req.body.blackHoleConfig }).blackHole
+        });
     }
 
     const bridgeResult = await callBotBridge('/api/bridge/blackhole/send-notice', {
@@ -829,16 +1039,30 @@ app.post('/api/guild/:guildId/blackhole/send-notice', async (req, res) => {
     res.json({ ok: true, message: 'Aviso do Buraco Negro enviado com sucesso!' });
 });
 
-app.get('/api/bot/config/:guildId', (req, res) => {
+app.get('/api/bot/config/:guildId', async (req, res) => {
     const { guildId } = req.params;
-    const db = loadDB();
-    res.json(normalizeGuildConfig(db.guilds[guildId] || {}));
+    const config = await getGuildConfig(guildId);
+    res.json(config);
 });
 
-app.get('/health', (req, res) => {
-    res.json({ ok: true, service: 'lyra-website', dataDir: DATA_DIR });
+app.get('/health', async (req, res) => {
+    const db = await getMongoDb();
+    res.json({
+        ok: true,
+        service: 'lyra-website',
+        mongodbConnected: Boolean(db),
+        dataDir: DATA_DIR
+    });
 });
 
-app.listen(PORT, () => {
-    console.log(`[LYRA WEBSITE] Rodando na porta ${PORT} | DATA_DIR=${DATA_DIR}`);
-});
+async function startServer() {
+    await getMongoDb();
+    await loadAllSessions();
+    await loadRoleCache();
+
+    app.listen(PORT, () => {
+        console.log(`[LYRA WEBSITE] Rodando na porta ${PORT} | DATA_DIR=${DATA_DIR}`);
+    });
+}
+
+startServer();
