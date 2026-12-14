@@ -2,6 +2,7 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -13,10 +14,27 @@ app.use((req, res, next) => {
     next();
 });
 
-const DB_FILE = path.join(__dirname, 'database.json');
-const SESSIONS_FILE = path.join(__dirname, 'sessions.json');
-const WEBSITE_ROLES_CACHE_FILE = path.join(__dirname, 'website_roles_cache.json');
+function resolveDataDir() {
+    if (process.env.DATA_DIR && String(process.env.DATA_DIR).trim()) {
+        return path.resolve(String(process.env.DATA_DIR).trim());
+    }
+    if (fs.existsSync('/var/data')) {
+        return '/var/data';
+    }
+    return __dirname;
+}
+
+const DATA_DIR = resolveDataDir();
+if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
+const DB_FILE = path.join(DATA_DIR, 'database.json');
+const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
+const WEBSITE_ROLES_CACHE_FILE = path.join(DATA_DIR, 'website_roles_cache.json');
 const INDEX_FILE = path.join(__dirname, 'index.html');
+
+const SESSION_SECRET = (process.env.SESSION_SECRET || 'lyra-default-session-secret-change-in-env').trim();
 
 const DEFAULT_PREFIX = '?';
 
@@ -404,7 +422,10 @@ function loadDB() {
     if (!fs.existsSync(DB_FILE)) {
         fs.writeFileSync(DB_FILE, JSON.stringify({ guilds: {} }, null, 2));
     }
-    return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+    const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+    if (!parsed || typeof parsed !== 'object') return { guilds: {} };
+    if (!parsed.guilds || typeof parsed.guilds !== 'object') parsed.guilds = {};
+    return parsed;
 }
 
 function saveDB(data) {
@@ -434,6 +455,12 @@ function persistSessions(map) {
 }
 
 const sessions = loadSessions();
+
+function createSignedToken() {
+    const raw = crypto.randomBytes(24).toString('hex');
+    const sig = crypto.createHmac('sha256', SESSION_SECRET).update(raw).digest('hex').slice(0, 16);
+    return `${raw}.${sig}`;
+}
 
 function parseCookies(req) {
     const header = req.headers?.cookie || '';
@@ -563,7 +590,7 @@ app.get('/auth/discord/callback', async (req, res) => {
         const user = await userRes.json();
         const badge = await resolveUserBadge(user.id);
 
-        const sessionToken = Math.random().toString(36).substring(2) + Date.now().toString(36) + Math.random().toString(36).substring(2);
+        const sessionToken = createSignedToken();
         sessions.set(sessionToken, {
             accessToken: tokens.access_token,
             refreshToken: tokens.refresh_token || '',
@@ -585,7 +612,7 @@ app.get('/auth/discord/callback', async (req, res) => {
             sameSite: 'lax',
             path: '/'
         });
-        res.redirect(`/?session=${sessionToken}`);
+        res.redirect(`/?session=${encodeURIComponent(sessionToken)}`);
     } catch (err) {
         console.error('Erro OAuth2:', err);
         res.redirect('/?error=auth_failed');
@@ -809,9 +836,9 @@ app.get('/api/bot/config/:guildId', (req, res) => {
 });
 
 app.get('/health', (req, res) => {
-    res.json({ ok: true, service: 'lyra-website' });
+    res.json({ ok: true, service: 'lyra-website', dataDir: DATA_DIR });
 });
 
 app.listen(PORT, () => {
-    console.log(`[LYRA WEBSITE] Rodando na porta ${PORT}`);
+    console.log(`[LYRA WEBSITE] Rodando na porta ${PORT} | DATA_DIR=${DATA_DIR}`);
 });
