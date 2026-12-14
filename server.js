@@ -693,4 +693,3 @@ app.get('/health', (req, res) => {
 app.listen(PORT, () => {
     console.log(`[LYRA WEBSITE] Rodando na porta ${PORT}`);
 });
-```[cite: 14]
