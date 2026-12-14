@@ -789,8 +789,4 @@ app.get('/health', (req, res) => {
 app.listen(PORT, () => {
     console.log(`[LYRA WEBSITE] Rodando na porta ${PORT}`);
 });
-```[cite: 29]
 
-*Verificação:* Após substituir o `server.js` e fazer deploy no Render, envie um `POST` para `/api/guild/:guildId/config` ou `/api/guild/:guildId/tickets/send-panel` com `"panelFooter": ""` e confira no `database.json` (ou em `GET /api/bot/config/:guildId`) se `tickets.panelFooter` ficou `""`[cite: 29].
-
-Lembre-se de também colocar o campo no `index.html` enviando `panelFooter` e ajustar a montagem do embed no serviço do bot para não chamar `.setFooter` quando `panelFooter.trim()` estiver vazio. Quer que eu monte o trecho do `index.html` e do bot também?
