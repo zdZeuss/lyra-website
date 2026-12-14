@@ -342,7 +342,7 @@
             text-shadow: 0 0 10px #ff0000, 0 0 20px rgba(255, 0, 0, 0.85);
         }
 
-        /* Animação sincronizada do perfil da Misa (mesmo ciclo 4.2s de pcLedVibrant) */
+        /* Animação sincronizada da Misa (mesmo ciclo 4.2s de pcLedVibrant) */
         @keyframes misaModalSync {
             0%   { border-color: #ff2a85; box-shadow: 0 0 22px rgba(255, 42, 133, 0.45), 0 26px 65px rgba(0, 0, 0, 0.85); }
             25%  { border-color: #c084fc; box-shadow: 0 0 22px rgba(192, 132, 252, 0.45), 0 26px 65px rgba(0, 0, 0, 0.85); }
@@ -367,6 +367,22 @@
             100% { border-color: rgba(255, 42, 133, 0.35); background: rgba(255, 42, 133, 0.05); }
         }
 
+        /* Animação sincronizada da Yuko (mesmo ciclo 6s de ledYukoAnim) */
+        @keyframes yukoModalSync {
+            0%, 100% { border-color: #00fffc; box-shadow: 0 0 22px rgba(0, 255, 252, 0.42), 0 26px 65px rgba(0, 0, 0, 0.85); }
+            50%      { border-color: #007bff; box-shadow: 0 0 22px rgba(0, 123, 255, 0.42), 0 26px 65px rgba(0, 0, 0, 0.85); }
+        }
+
+        @keyframes yukoAvatarSync {
+            0%, 100% { border-color: #00fffc; box-shadow: 0 0 14px rgba(0, 255, 252, 0.75); }
+            50%      { border-color: #007bff; box-shadow: 0 0 14px rgba(0, 123, 255, 0.75); }
+        }
+
+        @keyframes yukoBoxSync {
+            0%, 100% { border-color: rgba(0, 255, 252, 0.35); background: rgba(0, 255, 252, 0.05); }
+            50%      { border-color: rgba(0, 123, 255, 0.35); background: rgba(0, 123, 255, 0.05); }
+        }
+
         .profile-modal-card.is-misa-sync {
             animation: misaModalSync 4.2s linear infinite;
         }
@@ -377,6 +393,18 @@
 
         .profile-modal-card.is-misa-sync .profile-modal-box {
             animation: misaBoxSync 4.2s linear infinite;
+        }
+
+        .profile-modal-card.is-yuko-sync {
+            animation: yukoModalSync 6s ease-in-out infinite;
+        }
+
+        .profile-modal-card.is-yuko-sync .profile-modal-avatar {
+            animation: yukoAvatarSync 6s ease-in-out infinite;
+        }
+
+        .profile-modal-card.is-yuko-sync .profile-modal-box {
+            animation: yukoBoxSync 6s ease-in-out infinite;
         }
 
         /* Adaptação máxima ao tamanho real do banner/GIF sem cortar */
@@ -403,7 +431,7 @@
             max-height: 92vh;
             overflow-y: auto;
             background: #11131c;
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            border: 1px solid var(--member-accent, rgba(255, 255, 255, 0.14));
             border-radius: 20px;
             box-shadow: 0 26px 65px rgba(0, 0, 0, 0.85);
         }
@@ -480,8 +508,8 @@
             margin-top: 12px;
             padding: 12px 14px;
             border-radius: 12px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.07);
+            background: color-mix(in srgb, var(--member-accent, #ffffff) 5%, rgba(255, 255, 255, 0.04));
+            border: 1px solid color-mix(in srgb, var(--member-accent, #ffffff) 28%, transparent);
         }
 
         .profile-modal-label {
@@ -729,8 +757,11 @@
             const iconEl = document.getElementById('profileModalIcon');
 
             modalCard.classList.toggle('is-misa-sync', memberId === 'misa');
+            modalCard.classList.toggle('is-yuko-sync', memberId === 'yuko');
             modalCard.style.setProperty('--member-accent', theme.accent);
-            modalCard.style.borderColor = `${theme.accent}66`;
+            modalCard.style.boxShadow = memberId === 'misa' || memberId === 'yuko'
+                ? ''
+                : `0 0 22px ${theme.accent}38, 0 26px 65px rgba(0, 0, 0, 0.85)`;
 
             nameEl.className = `base-font ${theme.nameClass}`;
             iconEl.className = theme.iconClass;
