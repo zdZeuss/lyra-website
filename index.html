@@ -662,6 +662,26 @@
         }
         .form-textarea { min-height: 90px; resize: vertical; }
 
+        .logs-group-box {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .logs-group-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logs-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 12px;
+        }
+
         .multi-role-list {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -762,7 +782,7 @@
             <div class="semi-login-card">
                 <img src="logo.png" alt="Lyra" class="opening-logo" onerror="this.style.display='none'">
                 <div class="opening-title">LYRA</div>
-                <p class="opening-sub">Moderação inteligente, tickets, buraco negro e painel completo para o seu servidor.</p>
+                <p class="opening-sub">Moderação inteligente, tickets, buraco negro, logs completos e painel para o seu servidor.</p>
                 <div id="gateLoggedBox" class="logged-welcome-box" style="display:none;">
                     <img id="gateAvatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Avatar">
                     <div style="text-align:left;">
@@ -800,7 +820,7 @@
         <section class="hero smooth-anim">
             <div class="hero-badge"><i class="fa-solid fa-sparkles"></i> UNIVERSO LYRA</div>
             <h1>Controle total do seu servidor com <span>Lyra</span></h1>
-            <p>Configure tickets, boas-vindas, auto-moderação, canal armadilha e muito mais em um painel rápido e intuitivo.</p>
+            <p>Configure tickets, boas-vindas, auto-moderação, canal armadilha, logs detalhados e muito mais em um painel rápido e intuitivo.</p>
             <div class="hero-buttons">
                 <button type="button" class="btn-save" onclick="openServersSection()">
                     <i class="fa-solid fa-sliders"></i> Abrir Painel
@@ -830,9 +850,9 @@
                     <p style="color:var(--text-sub); margin-top:8px; line-height:1.5;">Canal armadilha para detectar contas comprometidas ou bots de spam automaticamente.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-door-open"></i></div>
-                    <h3>Boas-Vindas & Níveis</h3>
-                    <p style="color:var(--text-sub); margin-top:8px; line-height:1.5;">Mensagens personalizadas de entrada, convites e evolução de nível no servidor.</p>
+                    <div class="feature-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+                    <h3>Logs Detalhadas</h3>
+                    <p style="color:var(--text-sub); margin-top:8px; line-height:1.5;">Registro completo de mensagens, membros, cargos, moderação, canais, voz, servidor e buraco negro.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon"><i class="fa-solid fa-terminal"></i></div>
@@ -868,6 +888,7 @@
                     <button type="button" class="config-tab-btn" data-tab="blackHole" onclick="selectConfigTab('blackHole')"><i class="fa-solid fa-skull-crossbones"></i> Buraco Negro</button>
                     <button type="button" class="config-tab-btn" data-tab="welcome" onclick="selectConfigTab('welcome')"><i class="fa-solid fa-hand-sparkles"></i> Boas-Vindas</button>
                     <button type="button" class="config-tab-btn" data-tab="automod" onclick="selectConfigTab('automod')"><i class="fa-solid fa-robot"></i> AutoMod</button>
+                    <button type="button" class="config-tab-btn" data-tab="logs" onclick="selectConfigTab('logs')"><i class="fa-solid fa-clipboard-list"></i> Logs</button>
                     <button type="button" class="config-tab-btn" data-tab="leveling" onclick="selectConfigTab('leveling')"><i class="fa-solid fa-chart-line"></i> Níveis</button>
                 </div>
 
@@ -1069,6 +1090,216 @@
                         <div class="form-group">
                             <label>Canal de logs do AutoMod</label>
                             <select id="automodLogChannelId" class="form-select"></select>
+                        </div>
+                    </div>
+
+                    <div id="panel-logs" class="cfg-pane" style="display:none;">
+                        <h3 style="margin-bottom:16px;">Sistema de Logs Completo</h3>
+                        <p style="color:var(--text-sub); font-size:0.88rem; line-height:1.5; margin-bottom:14px;">
+                            Escolha os canais para cada tipo de log no Discord. Você pode usar canais separados (como <code>message • logs</code>, <code>members • logs</code>, <code>commands • logs</code>, <code>channel • logs</code>, <code>role • logs</code> e <code>buraco negro • logs</code>) ou concentrar vários eventos no mesmo canal.
+                        </p>
+
+                        <div class="form-group">
+                            <label><input type="checkbox" id="logsEnabled"> Ativar sistema de logs do servidor</label>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Cor padrão dos Embeds de Logs</label>
+                            <input type="color" id="logsEmbedColor" class="form-control" style="height:44px; padding:4px;" value="#00f2fe">
+                        </div>
+
+                        <div class="logs-group-box">
+                            <div class="logs-group-title"><i class="fa-solid fa-skull-crossbones"></i> Buraco Negro (Honeypot)</div>
+                            <div class="logs-grid-2">
+                                <div class="form-group">
+                                    <label>Logs do Buraco Negro (acionamento, punição e ID)</label>
+                                    <select id="logCh_blackHole" class="form-select log-channel-select" data-log-key="blackHole"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="logs-group-box">
+                            <div class="logs-group-title"><i class="fa-solid fa-message"></i> Mensagens (Message Logs)</div>
+                            <div class="logs-grid-2">
+                                <div class="form-group">
+                                    <label>Mensagem apagada (autor, canal, conteúdo, anexos e stickers)</label>
+                                    <select id="logCh_messageDelete" class="form-select log-channel-select" data-log-key="messageDelete"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Mensagem editada (antes e depois)</label>
+                                    <select id="logCh_messageUpdate" class="form-select log-channel-select" data-log-key="messageUpdate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Mensagens apagadas em massa (Bulk Delete)</label>
+                                    <select id="logCh_messageDeleteBulk" class="form-select log-channel-select" data-log-key="messageDeleteBulk"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Mensagens fixadas ou desafixadas</label>
+                                    <select id="logCh_messagePin" class="form-select log-channel-select" data-log-key="messagePin"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="logs-group-box">
+                            <div class="logs-group-title"><i class="fa-solid fa-user-check"></i> Membros & Cargos de Usuário (Members Logs)</div>
+                            <div class="logs-grid-2">
+                                <div class="form-group">
+                                    <label>Entrada de membros no servidor</label>
+                                    <select id="logCh_memberJoin" class="form-select log-channel-select" data-log-key="memberJoin"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Saída de membros do servidor</label>
+                                    <select id="logCh_memberLeave" class="form-select log-channel-select" data-log-key="memberLeave"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Cargos adicionados ou removidos em membros</label>
+                                    <select id="logCh_memberRoleUpdate" class="form-select log-channel-select" data-log-key="memberRoleUpdate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Apelido, timeout/silenciamento e perfil de membro</label>
+                                    <select id="logCh_memberUpdate" class="form-select log-channel-select" data-log-key="memberUpdate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Banimentos aplicados (Ban)</label>
+                                    <select id="logCh_memberBanAdd" class="form-select log-channel-select" data-log-key="memberBanAdd"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Banimentos removidos (Unban)</label>
+                                    <select id="logCh_memberBanRemove" class="form-select log-channel-select" data-log-key="memberBanRemove"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Expulsões de membros (Kick / Prune)</label>
+                                    <select id="logCh_memberKick" class="form-select log-channel-select" data-log-key="memberKick"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="logs-group-box">
+                            <div class="logs-group-title"><i class="fa-solid fa-gavel"></i> Moderação & Comandos (Commands / Moderation Logs)</div>
+                            <div class="logs-grid-2">
+                                <div class="form-group">
+                                    <label>Ações de moderação (mute, ban, warn, motivo e provas)</label>
+                                    <select id="logCh_moderationAudit" class="form-select log-channel-select" data-log-key="moderationAudit"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Uso de comandos (prefixo e slash commands)</label>
+                                    <select id="logCh_commandUsage" class="form-select log-channel-select" data-log-key="commandUsage"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="logs-group-box">
+                            <div class="logs-group-title"><i class="fa-solid fa-hashtag"></i> Canais, Threads & Voz (Channel Logs)</div>
+                            <div class="logs-grid-2">
+                                <div class="form-group">
+                                    <label>Canais criados (nome, ID, categoria, posição)</label>
+                                    <select id="logCh_channelCreate" class="form-select log-channel-select" data-log-key="channelCreate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Canais editados (nome, tópico, slowmode, tipo)</label>
+                                    <select id="logCh_channelUpdate" class="form-select log-channel-select" data-log-key="channelUpdate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Canais apagados (nome, ID, categoria, tópico)</label>
+                                    <select id="logCh_channelDelete" class="form-select log-channel-select" data-log-key="channelDelete"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Alteração de permissões do canal (Overwrites)</label>
+                                    <select id="logCh_channelOverwrite" class="form-select log-channel-select" data-log-key="channelOverwrite"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Tópicos / Threads criados</label>
+                                    <select id="logCh_threadCreate" class="form-select log-channel-select" data-log-key="threadCreate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Tópicos / Threads editados</label>
+                                    <select id="logCh_threadUpdate" class="form-select log-channel-select" data-log-key="threadUpdate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Tópicos / Threads apagados</label>
+                                    <select id="logCh_threadDelete" class="form-select log-channel-select" data-log-key="threadDelete"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Canais de voz (entrar, sair, mover, desconectar, mute/deaf)</label>
+                                    <select id="logCh_voiceState" class="form-select log-channel-select" data-log-key="voiceState"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Status de canal de voz (criar/alterar/remover)</label>
+                                    <select id="logCh_voiceChannelStatus" class="form-select log-channel-select" data-log-key="voiceChannelStatus"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="logs-group-box">
+                            <div class="logs-group-title"><i class="fa-solid fa-user-shield"></i> Cargos do Servidor (Role Logs)</div>
+                            <div class="logs-grid-2">
+                                <div class="form-group">
+                                    <label>Cargos criados</label>
+                                    <select id="logCh_roleCreate" class="form-select log-channel-select" data-log-key="roleCreate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Cargos editados (nome, cor, permissões, posição)</label>
+                                    <select id="logCh_roleUpdate" class="form-select log-channel-select" data-log-key="roleUpdate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Cargos apagados</label>
+                                    <select id="logCh_roleDelete" class="form-select log-channel-select" data-log-key="roleDelete"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="logs-group-box">
+                            <div class="logs-group-title"><i class="fa-solid fa-server"></i> Servidor, AutoMod & Recursos Extras</div>
+                            <div class="logs-grid-2">
+                                <div class="form-group">
+                                    <label>Alterações nas configurações do servidor</label>
+                                    <select id="logCh_guildUpdate" class="form-select log-channel-select" data-log-key="guildUpdate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Convites criados ou atualizados</label>
+                                    <select id="logCh_inviteCreate" class="form-select log-channel-select" data-log-key="inviteCreate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Convites apagados</label>
+                                    <select id="logCh_inviteDelete" class="form-select log-channel-select" data-log-key="inviteDelete"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Webhooks (criados, editados e removidos)</label>
+                                    <select id="logCh_webhookUpdate" class="form-select log-channel-select" data-log-key="webhookUpdate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Emojis (criados, renomeados e removidos)</label>
+                                    <select id="logCh_emojiUpdate" class="form-select log-channel-select" data-log-key="emojiUpdate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Figurinhas / Stickers (criados, editados e removidos)</label>
+                                    <select id="logCh_stickerUpdate" class="form-select log-channel-select" data-log-key="stickerUpdate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Soundboard (sons criados, editados e removidos)</label>
+                                    <select id="logCh_soundboardUpdate" class="form-select log-channel-select" data-log-key="soundboardUpdate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Eventos agendados (criados, editados e cancelados)</label>
+                                    <select id="logCh_scheduledEventUpdate" class="form-select log-channel-select" data-log-key="scheduledEventUpdate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Canais de palco / Stage (iniciar, editar e encerrar)</label>
+                                    <select id="logCh_stageInstanceUpdate" class="form-select log-channel-select" data-log-key="stageInstanceUpdate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Integrações & Bots adicionados/removidos</label>
+                                    <select id="logCh_integrationUpdate" class="form-select log-channel-select" data-log-key="integrationUpdate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Regras do AutoMod (criadas, editadas e removidas)</label>
+                                    <select id="logCh_automodRuleUpdate" class="form-select log-channel-select" data-log-key="automodRuleUpdate"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Bloqueios e ações do AutoMod</label>
+                                    <select id="logCh_automodAction" class="form-select log-channel-select" data-log-key="automodAction"></select>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -1551,6 +1782,14 @@
                 fillSelect('automodLogChannelId', data.textChannels, guildConfigState.automod?.logChannelId, 'Escolha um canal');
                 fillSelect('levelingChannelId', data.textChannels, guildConfigState.leveling?.channelId, 'Mesmo canal da mensagem');
 
+                const savedLogChannels = guildConfigState.logs?.channels || {};
+                const fallbackBlackHoleLog = savedLogChannels.blackHole || guildConfigState.blackHole?.logChannelId || '';
+                document.querySelectorAll('.log-channel-select').forEach(sel => {
+                    const logKey = sel.dataset.logKey;
+                    const chosen = savedLogChannels[logKey] || (logKey === 'blackHole' ? fallbackBlackHoleLog : '');
+                    fillSelect(sel.id, data.textChannels, chosen, 'Desativado / Sem canal');
+                });
+
                 document.getElementById('guildPrefixInput').value = guildConfigState.prefix || '?';
                 document.getElementById('autoroleEnabled').checked = Boolean(guildConfigState.autorole?.enabled);
 
@@ -1598,6 +1837,9 @@
                 document.getElementById('automodCustomBlockedMessage').value = guildConfigState.automod?.customBlockedMessage || '';
                 document.getElementById('automodBlockedWords').value = (guildConfigState.automod?.blockedWords || []).join(', ');
 
+                document.getElementById('logsEnabled').checked = Boolean(guildConfigState.logs?.enabled);
+                document.getElementById('logsEmbedColor').value = guildConfigState.logs?.embedColor || '#00f2fe';
+
                 document.getElementById('levelingEnabled').checked = Boolean(guildConfigState.leveling?.enabled);
                 document.getElementById('levelingXpPerMessage').value = guildConfigState.leveling?.xpPerMessage || 15;
                 document.getElementById('levelingXpMultiplier').value = guildConfigState.leveling?.xpMultiplier || 1;
@@ -1625,6 +1867,11 @@
                 .map(w => w.trim())
                 .filter(Boolean);
 
+            const logChannels = { ...(base.logs?.channels || {}) };
+            document.querySelectorAll('.log-channel-select').forEach(sel => {
+                logChannels[sel.dataset.logKey] = sel.value || '';
+            });
+
             return {
                 ...base,
                 prefix: rawPrefix,
@@ -1650,7 +1897,7 @@
                     ...(base.blackHole || {}),
                     enabled: document.getElementById('blackHoleEnabled').checked,
                     channelId: document.getElementById('blackHoleChannelId').value,
-                    logChannelId: document.getElementById('blackHoleLogChannelId').value,
+                    logChannelId: document.getElementById('blackHoleLogChannelId').value || logChannels.blackHole || '',
                     punishment: document.getElementById('blackHolePunishment').value,
                     embedColor: document.getElementById('blackHoleEmbedColor').value,
                     noticeTitle: document.getElementById('blackHoleNoticeTitle').value,
@@ -1685,6 +1932,12 @@
                     customBlockedMessage: document.getElementById('automodCustomBlockedMessage').value,
                     blockedWords,
                     logChannelId: document.getElementById('automodLogChannelId').value
+                },
+                logs: {
+                    ...(base.logs || {}),
+                    enabled: document.getElementById('logsEnabled').checked,
+                    embedColor: document.getElementById('logsEmbedColor').value,
+                    channels: logChannels
                 },
                 leveling: {
                     ...(base.leveling || {}),
