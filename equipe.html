@@ -342,6 +342,44 @@
             text-shadow: 0 0 10px #ff0000, 0 0 20px rgba(255, 0, 0, 0.85);
         }
 
+        /* Animação sincronizada do perfil da Misa (mesmo ciclo 4.2s de pcLedVibrant) */
+        @keyframes misaModalSync {
+            0%   { border-color: #ff2a85; box-shadow: 0 0 22px rgba(255, 42, 133, 0.45), 0 26px 65px rgba(0, 0, 0, 0.85); }
+            25%  { border-color: #c084fc; box-shadow: 0 0 22px rgba(192, 132, 252, 0.45), 0 26px 65px rgba(0, 0, 0, 0.85); }
+            50%  { border-color: #22d3ee; box-shadow: 0 0 22px rgba(34, 211, 238, 0.45), 0 26px 65px rgba(0, 0, 0, 0.85); }
+            75%  { border-color: #fbbf24; box-shadow: 0 0 22px rgba(251, 191, 36, 0.45), 0 26px 65px rgba(0, 0, 0, 0.85); }
+            100% { border-color: #ff2a85; box-shadow: 0 0 22px rgba(255, 42, 133, 0.45), 0 26px 65px rgba(0, 0, 0, 0.85); }
+        }
+
+        @keyframes misaAvatarSync {
+            0%   { border-color: #ff2a85; box-shadow: 0 0 14px rgba(255, 42, 133, 0.75); }
+            25%  { border-color: #c084fc; box-shadow: 0 0 14px rgba(192, 132, 252, 0.75); }
+            50%  { border-color: #22d3ee; box-shadow: 0 0 14px rgba(34, 211, 238, 0.75); }
+            75%  { border-color: #fbbf24; box-shadow: 0 0 14px rgba(251, 191, 36, 0.75); }
+            100% { border-color: #ff2a85; box-shadow: 0 0 14px rgba(255, 42, 133, 0.75); }
+        }
+
+        @keyframes misaBoxSync {
+            0%   { border-color: rgba(255, 42, 133, 0.35); background: rgba(255, 42, 133, 0.05); }
+            25%  { border-color: rgba(192, 132, 252, 0.35); background: rgba(192, 132, 252, 0.05); }
+            50%  { border-color: rgba(34, 211, 238, 0.35); background: rgba(34, 211, 238, 0.05); }
+            75%  { border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.05); }
+            100% { border-color: rgba(255, 42, 133, 0.35); background: rgba(255, 42, 133, 0.05); }
+        }
+
+        .profile-modal-card.is-misa-sync {
+            animation: misaModalSync 4.2s linear infinite;
+        }
+
+        .profile-modal-card.is-misa-sync .profile-modal-avatar {
+            animation: misaAvatarSync 4.2s linear infinite;
+        }
+
+        .profile-modal-card.is-misa-sync .profile-modal-box {
+            animation: misaBoxSync 4.2s linear infinite;
+        }
+
+        /* Adaptação máxima ao tamanho real do banner/GIF sem cortar */
         .profile-modal-backdrop {
             position: fixed;
             inset: 0;
@@ -690,6 +728,7 @@
             const nameEl = document.getElementById('profileModalName');
             const iconEl = document.getElementById('profileModalIcon');
 
+            modalCard.classList.toggle('is-misa-sync', memberId === 'misa');
             modalCard.style.setProperty('--member-accent', theme.accent);
             modalCard.style.borderColor = `${theme.accent}66`;
 
