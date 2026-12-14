@@ -662,6 +662,42 @@
         }
         .form-textarea { min-height: 90px; resize: vertical; }
 
+        .multi-role-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 8px;
+            background: rgba(7, 10, 18, 0.7);
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .multi-role-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.86rem;
+            color: #e2e8f0;
+            cursor: pointer;
+        }
+
+        .reward-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.4fr auto;
+            gap: 10px;
+            align-items: center;
+            background: rgba(7, 10, 18, 0.75);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 10px;
+        }
+        @media(max-width: 700px) {
+            .reward-row { grid-template-columns: 1fr; }
+        }
+
         .btn-save {
             background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
             color: #05070e;
@@ -848,13 +884,13 @@
                     </div>
 
                     <div id="panel-autorole" class="cfg-pane" style="display:none;">
-                        <h3 style="margin-bottom:16px;">Autorole</h3>
+                        <h3 style="margin-bottom:16px;">Autorole (Múltiplos Cargos)</h3>
                         <div class="form-group">
-                            <label><input type="checkbox" id="autoroleEnabled"> Ativar cargo automático ao entrar</label>
+                            <label><input type="checkbox" id="autoroleEnabled"> Ativar cargos automáticos ao entrar</label>
                         </div>
                         <div class="form-group">
-                            <label>Cargo inicial</label>
-                            <select id="autoroleRoleId" class="form-select"></select>
+                            <label>Selecione um ou mais cargos iniciais</label>
+                            <div id="autoroleRolesList" class="multi-role-list"></div>
                         </div>
                     </div>
 
@@ -862,6 +898,13 @@
                         <h3 style="margin-bottom:16px;">Tickets</h3>
                         <div class="form-group">
                             <label><input type="checkbox" id="ticketsEnabled"> Ativar sistema de tickets</label>
+                        </div>
+                        <div class="form-group">
+                            <label>Modo do painel</label>
+                            <select id="ticketsPanelMode" class="form-select">
+                                <option value="select">Menu suspenso (Select Menu)</option>
+                                <option value="button">Botões</option>
+                            </select>
                         </div>
                         <div class="form-group">
                             <label>Canal do painel de tickets</label>
@@ -874,6 +917,10 @@
                         <div class="form-group">
                             <label>Cargo de suporte</label>
                             <select id="ticketsSupportRoleId" class="form-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Cor do Embed dos Tickets</label>
+                            <input type="color" id="ticketsPanelColor" class="form-control" style="height:44px; padding:4px;" value="#a855f7">
                         </div>
                         <div class="form-group">
                             <label>Título do painel</label>
@@ -910,8 +957,20 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label>Mensagem de aviso no canal</label>
+                            <label>Cor do Embed do Buraco Negro</label>
+                            <input type="color" id="blackHoleEmbedColor" class="form-control" style="height:44px; padding:4px;" value="#9333ea">
+                        </div>
+                        <div class="form-group">
+                            <label>Título do aviso</label>
+                            <input type="text" id="blackHoleNoticeTitle" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Descrição / Mensagem de aviso no canal</label>
                             <textarea id="blackHoleTrapMessage" class="form-textarea"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Rodapé do aviso</label>
+                            <input type="text" id="blackHoleNoticeFooter" class="form-control">
                         </div>
                         <button type="button" class="btn-secondary" onclick="sendBlackHoleNoticeNow()" style="margin-bottom:16px;">
                             <i class="fa-solid fa-triangle-exclamation"></i> Enviar Aviso no Canal
@@ -926,6 +985,10 @@
                         <div class="form-group">
                             <label>Canal de boas-vindas</label>
                             <select id="welcomeChannelId" class="form-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Cor do Embed de Boas-Vindas</label>
+                            <input type="color" id="welcomeEmbedColor" class="form-control" style="height:44px; padding:4px;" value="#a855f7">
                         </div>
                         <div class="form-group">
                             <label>Título</label>
@@ -956,7 +1019,7 @@
                                 <input type="url" id="welcomeBannerUrl" class="form-control" placeholder="https://exemplo.com/banner.png">
                             </div>
                             <div id="welcomeBannerUploadGroup" class="form-group" style="display:none;">
-                                <label id="welcomeBannerFileLabel">Escolher arquivo do PC ou celular</label>
+                                <label id="welcomeBannerFileLabel">Escolher arquivo do PC ou celular (até 4.5 MB)</label>
                                 <input type="file" id="welcomeBannerFile" class="form-control" accept="image/png,image/jpeg,image/webp" onchange="handleWelcomeBannerFile(event)">
                                 <small id="welcomeBannerFileInfo" style="display:block; margin-top:6px; color:var(--text-sub);"></small>
                             </div>
@@ -976,6 +1039,9 @@
                             <label><input type="checkbox" id="automodEnabled"> Ativar AutoMod</label>
                         </div>
                         <div class="form-group">
+                            <label><input type="checkbox" id="automodSyncDiscord"> Sincronizar palavras bloqueadas com o AutoMod oficial do Discord</label>
+                        </div>
+                        <div class="form-group">
                             <label><input type="checkbox" id="automodAntiInvite"> Bloquear convites de servidores</label>
                         </div>
                         <div class="form-group">
@@ -985,13 +1051,25 @@
                             <label><input type="checkbox" id="automodAntiSpam"> Ativar anti-spam</label>
                         </div>
                         <div class="form-group">
+                            <label>Cor do Embed do AutoMod</label>
+                            <input type="color" id="automodEmbedColor" class="form-control" style="height:44px; padding:4px;" value="#f59e0b">
+                        </div>
+                        <div class="form-group">
+                            <label>Mensagem personalizada ao bloquear mensagem</label>
+                            <input type="text" id="automodCustomBlockedMessage" class="form-control" placeholder="🚫 Sua mensagem foi bloqueada pelo AutoMod da Lyra.">
+                        </div>
+                        <div class="form-group">
+                            <label>Palavras bloqueadas (separadas por vírgula ou linha)</label>
+                            <textarea id="automodBlockedWords" class="form-textarea" placeholder="palavra1, palavra2, termo proibido"></textarea>
+                        </div>
+                        <div class="form-group">
                             <label>Canal de logs do AutoMod</label>
                             <select id="automodLogChannelId" class="form-select"></select>
                         </div>
                     </div>
 
                     <div id="panel-leveling" class="cfg-pane" style="display:none;">
-                        <h3 style="margin-bottom:16px;">Sistema de Níveis</h3>
+                        <h3 style="margin-bottom:16px;">Sistema de Níveis Infinitos & Cargos</h3>
                         <div class="form-group">
                             <label><input type="checkbox" id="levelingEnabled"> Ativar níveis por mensagem</label>
                         </div>
@@ -999,13 +1077,34 @@
                             <label>Canal de avisos de level up (vazio = no próprio canal)</label>
                             <select id="levelingChannelId" class="form-select"></select>
                         </div>
-                        <div class="form-group">
-                            <label>XP por mensagem</label>
-                            <input type="number" id="levelingXpPerMessage" class="form-control" min="1" max="500">
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:12px;">
+                            <div class="form-group">
+                                <label>XP base por mensagem</label>
+                                <input type="number" id="levelingXpPerMessage" class="form-control" min="1" max="500">
+                            </div>
+                            <div class="form-group">
+                                <label>Multiplicador de XP</label>
+                                <input type="number" id="levelingXpMultiplier" class="form-control" min="0.1" max="20" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>XP necessário por Nível (ex.: 1000)</label>
+                                <input type="number" id="levelingXpPerLevel" class="form-control" min="50" max="1000000">
+                            </div>
+                            <div class="form-group">
+                                <label>Cor do Embed de Level Up</label>
+                                <input type="color" id="levelingEmbedColor" class="form-control" style="height:44px; padding:4px;" value="#a855f7">
+                            </div>
                         </div>
                         <div class="form-group">
-                            <label>Mensagem ao subir de nível ({user}, {level})</label>
+                            <label>Mensagem ao subir de nível ({user}, {level}, {xp}, {role})</label>
                             <input type="text" id="levelingMessage" class="form-control">
+                        </div>
+                        <div style="margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.08);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                                <label style="margin:0;">Cargos por XP / Nível (ex.: 1000 XP / Level 1 = Rank A)</label>
+                                <button type="button" class="btn-secondary" onclick="addRoleRewardRow()"><i class="fa-solid fa-plus"></i> Adicionar Cargo</button>
+                            </div>
+                            <div id="roleRewardsContainer"></div>
                         </div>
                     </div>
 
@@ -1023,6 +1122,7 @@
 
     <script>
         let welcomeUploadedDataUrl = '';
+        let guildRolesCache = [];
 
         function onWelcomeBannerTypeChange() {
             const type = document.getElementById('welcomeBannerType')?.value || 'static';
@@ -1034,14 +1134,14 @@
             if (type === 'gif') {
                 if (fileInput) fileInput.accept = 'image/gif';
                 if (urlLabel) urlLabel.textContent = 'Link do banner animado (.gif)';
-                if (fileLabel) fileLabel.textContent = 'Escolher GIF do PC ou celular';
+                if (fileLabel) fileLabel.textContent = 'Escolher GIF do PC ou celular (até 4.5 MB)';
                 if (urlInput && !urlInput.placeholder.includes('.gif')) {
                     urlInput.placeholder = 'https://exemplo.com/banner-animado.gif';
                 }
             } else {
                 if (fileInput) fileInput.accept = 'image/png,image/jpeg,image/webp';
                 if (urlLabel) urlLabel.textContent = 'Link do banner estático (PNG, JPG, WEBP)';
-                if (fileLabel) fileLabel.textContent = 'Escolher imagem estática do PC ou celular';
+                if (fileLabel) fileLabel.textContent = 'Escolher imagem estática do PC ou celular (até 4.5 MB)';
                 if (urlInput) urlInput.placeholder = 'https://exemplo.com/banner.png';
             }
             updateWelcomeBannerPreview();
@@ -1070,8 +1170,8 @@
                 event.target.value = '';
                 return;
             }
-            if (file.size > 1400000) {
-                showToast('Arquivo muito grande para envio direto (máx. ~1.4 MB). Use um link ou arquivo menor.');
+            if (file.size > 4600000) {
+                showToast('Arquivo muito grande (máx. ~4.5 MB). Use um link ou arquivo menor.');
                 event.target.value = '';
                 return;
             }
@@ -1110,6 +1210,69 @@
             if (fileEl) fileEl.value = '';
             if (infoEl) infoEl.textContent = '';
             updateWelcomeBannerPreview();
+        }
+
+        function renderMultiRoleCheckboxes(containerId, roles, selectedIds = []) {
+            const box = document.getElementById(containerId);
+            if (!box) return;
+            const selectedSet = new Set(selectedIds || []);
+            if (!Array.isArray(roles) || roles.length === 0) {
+                box.innerHTML = '<span style="color:var(--text-sub); font-size:0.85rem;">Nenhum cargo disponível.</span>';
+                return;
+            }
+            box.innerHTML = roles.map(r => `
+                <label class="multi-role-item">
+                    <input type="checkbox" class="autorole-role-cb" value="${r.id}" ${selectedSet.has(r.id) ? 'checked' : ''}>
+                    <span>${r.name}</span>
+                </label>
+            `).join('');
+        }
+
+        function addRoleRewardRow(reward = {}) {
+            const container = document.getElementById('roleRewardsContainer');
+            if (!container) return;
+            const xpPerLevel = Math.max(1, Number(document.getElementById('levelingXpPerLevel')?.value) || 1000);
+            const lvl = Number(reward.level) || 1;
+            const xp = Number(reward.requiredXp) || (lvl * xpPerLevel);
+            const roleId = reward.roleId || (guildRolesCache[0]?.id || '');
+
+            const row = document.createElement('div');
+            row.className = 'reward-row';
+            row.innerHTML = `
+                <div>
+                    <label style="font-size:0.78rem; color:var(--text-sub);">XP Necessário</label>
+                    <input type="number" class="form-control reward-xp" min="1" value="${xp}">
+                </div>
+                <div>
+                    <label style="font-size:0.78rem; color:var(--text-sub);">Nível (Level)</label>
+                    <input type="number" class="form-control reward-level" min="1" value="${lvl}">
+                </div>
+                <div>
+                    <label style="font-size:0.78rem; color:var(--text-sub);">Cargo (ex.: Rank A)</label>
+                    <select class="form-select reward-role">
+                        ${(guildRolesCache || []).map(r => `<option value="${r.id}" ${r.id === roleId ? 'selected' : ''}>${r.name}</option>`).join('')}
+                    </select>
+                </div>
+                <div style="padding-top:18px;">
+                    <button type="button" class="btn-secondary" onclick="this.closest('.reward-row').remove()" title="Remover"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `;
+            container.appendChild(row);
+        }
+
+        function collectRoleRewards() {
+            const rows = document.querySelectorAll('#roleRewardsContainer .reward-row');
+            const xpPerLevel = Math.max(1, Number(document.getElementById('levelingXpPerLevel')?.value) || 1000);
+            const out = [];
+            rows.forEach((row, idx) => {
+                const level = Math.max(1, Number(row.querySelector('.reward-level')?.value) || 1);
+                const requiredXp = Math.max(1, Number(row.querySelector('.reward-xp')?.value) || (level * xpPerLevel));
+                const roleId = row.querySelector('.reward-role')?.value || '';
+                if (roleId) {
+                    out.push({ id: `reward_${idx + 1}`, requiredXp, level, roleId });
+                }
+            });
+            return out;
         }
 
         let currentUser = null;
@@ -1368,8 +1531,13 @@
                 const res = await fetch(`/api/guild/${guildId}/resources`, { headers: apiHeaders() });
                 const data = await res.json();
                 guildConfigState = data.config || {};
+                guildRolesCache = data.roles || [];
 
-                fillSelect('autoroleRoleId', data.roles, guildConfigState.autorole?.roleId, 'Escolha um cargo');
+                const selectedAutoRoles = Array.isArray(guildConfigState.autorole?.roleIds) && guildConfigState.autorole.roleIds.length
+                    ? guildConfigState.autorole.roleIds
+                    : (guildConfigState.autorole?.roleId ? [guildConfigState.autorole.roleId] : []);
+                renderMultiRoleCheckboxes('autoroleRolesList', guildRolesCache, selectedAutoRoles);
+
                 fillSelect('ticketsPanelChannelId', data.textChannels, guildConfigState.tickets?.panelChannelId, 'Escolha um canal');
                 fillSelect('ticketsCategoryId', data.categories, guildConfigState.tickets?.categoryId, 'Escolha uma categoria');
                 fillSelect('ticketsSupportRoleId', data.roles, guildConfigState.tickets?.supportRoleId, 'Escolha um cargo');
@@ -1381,15 +1549,22 @@
 
                 document.getElementById('guildPrefixInput').value = guildConfigState.prefix || '?';
                 document.getElementById('autoroleEnabled').checked = Boolean(guildConfigState.autorole?.enabled);
+
                 document.getElementById('ticketsEnabled').checked = Boolean(guildConfigState.tickets?.enabled);
+                document.getElementById('ticketsPanelMode').value = guildConfigState.tickets?.panelMode || 'select';
+                document.getElementById('ticketsPanelColor').value = guildConfigState.tickets?.panelColor || '#a855f7';
                 document.getElementById('ticketsPanelTitle').value = guildConfigState.tickets?.panelTitle || '';
                 document.getElementById('ticketsPanelDescription').value = guildConfigState.tickets?.panelDescription || '';
 
                 document.getElementById('blackHoleEnabled').checked = Boolean(guildConfigState.blackHole?.enabled);
                 document.getElementById('blackHolePunishment').value = guildConfigState.blackHole?.punishment || 'softban';
+                document.getElementById('blackHoleEmbedColor').value = guildConfigState.blackHole?.embedColor || '#9333ea';
+                document.getElementById('blackHoleNoticeTitle').value = guildConfigState.blackHole?.noticeTitle || '';
                 document.getElementById('blackHoleTrapMessage').value = guildConfigState.blackHole?.trapMessage || '';
+                document.getElementById('blackHoleNoticeFooter').value = guildConfigState.blackHole?.noticeFooter || '';
 
                 document.getElementById('welcomeEnabled').checked = Boolean(guildConfigState.welcome?.enabled);
+                document.getElementById('welcomeEmbedColor').value = guildConfigState.welcome?.color || '#a855f7';
                 document.getElementById('welcomeTitle').value = guildConfigState.welcome?.title || '';
                 document.getElementById('welcomeMessage').value = guildConfigState.welcome?.message || '';
                 const wBannerType = guildConfigState.welcome?.bannerType || 'static';
@@ -1410,13 +1585,26 @@
                 onWelcomeBannerSourceChange();
 
                 document.getElementById('automodEnabled').checked = Boolean(guildConfigState.automod?.enabled);
+                document.getElementById('automodSyncDiscord').checked = guildConfigState.automod?.syncDiscordRules !== false;
                 document.getElementById('automodAntiInvite').checked = Boolean(guildConfigState.automod?.antiInvite);
                 document.getElementById('automodAntiLink').checked = Boolean(guildConfigState.automod?.antiLink);
                 document.getElementById('automodAntiSpam').checked = Boolean(guildConfigState.automod?.antiSpam);
+                document.getElementById('automodEmbedColor').value = guildConfigState.automod?.embedColor || '#f59e0b';
+                document.getElementById('automodCustomBlockedMessage').value = guildConfigState.automod?.customBlockedMessage || '';
+                document.getElementById('automodBlockedWords').value = (guildConfigState.automod?.blockedWords || []).join(', ');
 
                 document.getElementById('levelingEnabled').checked = Boolean(guildConfigState.leveling?.enabled);
                 document.getElementById('levelingXpPerMessage').value = guildConfigState.leveling?.xpPerMessage || 15;
+                document.getElementById('levelingXpMultiplier').value = guildConfigState.leveling?.xpMultiplier || 1;
+                document.getElementById('levelingXpPerLevel').value = guildConfigState.leveling?.xpPerLevel || 1000;
+                document.getElementById('levelingEmbedColor').value = guildConfigState.leveling?.embedColor || '#a855f7';
                 document.getElementById('levelingMessage').value = guildConfigState.leveling?.levelUpMessage || '';
+
+                const rewardsContainer = document.getElementById('roleRewardsContainer');
+                if (rewardsContainer) rewardsContainer.innerHTML = '';
+                for (const rw of (guildConfigState.leveling?.roleRewards || [])) {
+                    addRoleRewardRow(rw);
+                }
             } catch (_) {
                 showToast('Erro ao carregar configurações do servidor.');
             }
@@ -1425,17 +1613,27 @@
         function collectGuildPayload() {
             const base = guildConfigState || {};
             const rawPrefix = String(document.getElementById('guildPrefixInput')?.value ?? '').trim() || '?';
+            const selectedRoleIds = Array.from(document.querySelectorAll('#autoroleRolesList .autorole-role-cb:checked')).map(cb => cb.value);
+            const blockedWordsRaw = String(document.getElementById('automodBlockedWords')?.value || '');
+            const blockedWords = blockedWordsRaw
+                .split(/[\n,]+/)
+                .map(w => w.trim())
+                .filter(Boolean);
+
             return {
                 ...base,
                 prefix: rawPrefix,
                 autorole: {
                     ...(base.autorole || {}),
                     enabled: document.getElementById('autoroleEnabled').checked,
-                    roleId: document.getElementById('autoroleRoleId').value
+                    roleIds: selectedRoleIds,
+                    roleId: selectedRoleIds[0] || ''
                 },
                 tickets: {
                     ...(base.tickets || {}),
                     enabled: document.getElementById('ticketsEnabled').checked,
+                    panelMode: document.getElementById('ticketsPanelMode').value,
+                    panelColor: document.getElementById('ticketsPanelColor').value,
                     panelChannelId: document.getElementById('ticketsPanelChannelId').value,
                     categoryId: document.getElementById('ticketsCategoryId').value,
                     supportRoleId: document.getElementById('ticketsSupportRoleId').value,
@@ -1448,7 +1646,10 @@
                     channelId: document.getElementById('blackHoleChannelId').value,
                     logChannelId: document.getElementById('blackHoleLogChannelId').value,
                     punishment: document.getElementById('blackHolePunishment').value,
-                    trapMessage: document.getElementById('blackHoleTrapMessage').value
+                    embedColor: document.getElementById('blackHoleEmbedColor').value,
+                    noticeTitle: document.getElementById('blackHoleNoticeTitle').value,
+                    trapMessage: document.getElementById('blackHoleTrapMessage').value,
+                    noticeFooter: document.getElementById('blackHoleNoticeFooter').value
                 },
                 welcome: (() => {
                     const bannerType = document.getElementById('welcomeBannerType')?.value || 'static';
@@ -1459,6 +1660,7 @@
                         ...(base.welcome || {}),
                         enabled: document.getElementById('welcomeEnabled').checked,
                         channelId: document.getElementById('welcomeChannelId').value,
+                        color: document.getElementById('welcomeEmbedColor').value,
                         title: document.getElementById('welcomeTitle').value,
                         message: document.getElementById('welcomeMessage').value,
                         bannerType,
@@ -1469,9 +1671,13 @@
                 automod: {
                     ...(base.automod || {}),
                     enabled: document.getElementById('automodEnabled').checked,
+                    syncDiscordRules: document.getElementById('automodSyncDiscord').checked,
                     antiInvite: document.getElementById('automodAntiInvite').checked,
                     antiLink: document.getElementById('automodAntiLink').checked,
                     antiSpam: document.getElementById('automodAntiSpam').checked,
+                    embedColor: document.getElementById('automodEmbedColor').value,
+                    customBlockedMessage: document.getElementById('automodCustomBlockedMessage').value,
+                    blockedWords,
                     logChannelId: document.getElementById('automodLogChannelId').value
                 },
                 leveling: {
@@ -1479,7 +1685,11 @@
                     enabled: document.getElementById('levelingEnabled').checked,
                     channelId: document.getElementById('levelingChannelId').value,
                     xpPerMessage: Number(document.getElementById('levelingXpPerMessage').value) || 15,
-                    levelUpMessage: document.getElementById('levelingMessage').value
+                    xpMultiplier: Number(document.getElementById('levelingXpMultiplier').value) || 1,
+                    xpPerLevel: Number(document.getElementById('levelingXpPerLevel').value) || 1000,
+                    embedColor: document.getElementById('levelingEmbedColor').value,
+                    levelUpMessage: document.getElementById('levelingMessage').value,
+                    roleRewards: collectRoleRewards()
                 }
             };
         }
