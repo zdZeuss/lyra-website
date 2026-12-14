@@ -25,6 +25,47 @@ const DEFAULT_BLACKHOLE_NOTICE =
     'Este canal existe para detectar bots de spam e contas comprometidas. **Não envie mensagens aqui.**\n' +
     'Qualquer mensagem enviada neste canal resulta em punição automática.';
 
+const DEFAULT_LOG_CHANNELS = {
+    blackHole: '',
+    messageDelete: '',
+    messageUpdate: '',
+    messageDeleteBulk: '',
+    messagePin: '',
+    memberJoin: '',
+    memberLeave: '',
+    memberRoleUpdate: '',
+    memberUpdate: '',
+    memberBanAdd: '',
+    memberBanRemove: '',
+    memberKick: '',
+    moderationAudit: '',
+    commandUsage: '',
+    channelCreate: '',
+    channelUpdate: '',
+    channelDelete: '',
+    channelOverwrite: '',
+    threadCreate: '',
+    threadUpdate: '',
+    threadDelete: '',
+    voiceState: '',
+    voiceChannelStatus: '',
+    roleCreate: '',
+    roleUpdate: '',
+    roleDelete: '',
+    guildUpdate: '',
+    inviteCreate: '',
+    inviteDelete: '',
+    webhookUpdate: '',
+    emojiUpdate: '',
+    stickerUpdate: '',
+    soundboardUpdate: '',
+    scheduledEventUpdate: '',
+    stageInstanceUpdate: '',
+    integrationUpdate: '',
+    automodRuleUpdate: '',
+    automodAction: ''
+};
+
 app.use(express.static(__dirname, { index: false }));
 
 const ADMIN_BADGES = {
@@ -235,32 +276,7 @@ function defaultGuildConfig() {
         logs: {
             enabled: false,
             embedColor: '#00f2fe',
-            channels: {
-                messageDelete: '',
-                messageUpdate: '',
-                messageDeleteBulk: '',
-                memberJoin: '',
-                memberLeave: '',
-                memberUpdate: '',
-                voiceState: '',
-                presenceUpdate: '',
-                channelCreate: '',
-                channelUpdate: '',
-                channelDelete: '',
-                roleCreate: '',
-                roleUpdate: '',
-                roleDelete: '',
-                guildUpdate: '',
-                emojiUpdate: '',
-                stickerUpdate: '',
-                scheduledEventUpdate: '',
-                banAdd: '',
-                banRemove: '',
-                moderationAudit: '',
-                inviteCreate: '',
-                inviteDelete: '',
-                commandUsage: ''
-            }
+            channels: { ...DEFAULT_LOG_CHANNELS }
         },
         leveling: {
             enabled: false,
@@ -295,6 +311,15 @@ function normalizeGuildConfig(saved = {}) {
             }))
             .filter(r => r.roleId)
         : [];
+
+    const normalizedLogChannels = { ...DEFAULT_LOG_CHANNELS };
+    if (saved.logs?.channels && typeof saved.logs.channels === 'object') {
+        for (const key of Object.keys(DEFAULT_LOG_CHANNELS)) {
+            if (typeof saved.logs.channels[key] === 'string') {
+                normalizedLogChannels[key] = saved.logs.channels[key].trim();
+            }
+        }
+    }
 
     return {
         ...base,
@@ -359,8 +384,9 @@ function normalizeGuildConfig(saved = {}) {
         logs: {
             ...base.logs,
             ...(saved.logs || {}),
+            enabled: Boolean(saved.logs?.enabled),
             embedColor: saved.logs?.embedColor || base.logs.embedColor,
-            channels: { ...base.logs.channels, ...(saved.logs?.channels || {}) }
+            channels: normalizedLogChannels
         },
         leveling: {
             ...base.leveling,
@@ -789,4 +815,3 @@ app.get('/health', (req, res) => {
 app.listen(PORT, () => {
     console.log(`[LYRA WEBSITE] Rodando na porta ${PORT}`);
 });
-
