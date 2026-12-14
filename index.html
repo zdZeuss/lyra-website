@@ -523,6 +523,7 @@
         .feature-card:nth-child(2) { animation-delay: 0.06s; }
         .feature-card:nth-child(3) { animation-delay: 0.12s; }
         .feature-card:nth-child(4) { animation-delay: 0.18s; }
+        .feature-card:nth-child(5) { animation-delay: 0.24s; }
         .feature-card:hover {
             transform: translate3d(0, -4px, 0);
             border-color: rgba(0, 242, 254, 0.34);
@@ -693,48 +694,6 @@
 
         .btn-secondary:hover { transform: translate3d(0, -1px, 0); background: rgba(255, 255, 255, 0.14); }
 
-        .commands-section { max-width: 1180px; margin: 20px auto 80px; padding: 0 6%; }
-        .prefix-switcher {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 28px;
-        }
-        .prefix-switcher input {
-            width: 90px;
-            text-align: center;
-            padding: 9px 12px;
-            border-radius: 10px;
-            border: 1px solid rgba(0, 242, 254, 0.35);
-            background: rgba(7, 10, 18, 0.9);
-            color: var(--accent-cyan);
-            font-weight: 800;
-            font-family: 'Orbitron', sans-serif;
-        }
-        .commands-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
-        .cmd-card {
-            background: var(--card-bg);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            padding: 24px;
-            animation: softAppear 0.5s var(--ease-smooth) both;
-        }
-        .cmd-card h3 { font-family: 'Orbitron', sans-serif; font-size: 1.05rem; margin-bottom: 14px; color: var(--accent-cyan); }
-        .cmd-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-        .cmd-item {
-            background: rgba(7, 10, 18, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 10px;
-            padding: 10px 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-        }
-        .cmd-item code { color: #f472b6; font-weight: 700; font-size: 0.92rem; }
-        .cmd-item span { color: var(--text-sub); font-size: 0.86rem; }
-
         .toast {
             position: fixed;
             bottom: 24px;
@@ -793,7 +752,6 @@
             <span>LYRA</span>
         </div>
         <div class="nav-actions" id="navActions">
-            <button type="button" class="nav-link" onclick="openCommandsSection()"><i class="fa-solid fa-terminal"></i> Comandos</button>
             <a href="equipe.html" class="nav-link"><i class="fa-solid fa-users"></i> Equipe</a>
             <a id="navInviteBtn" href="#" target="_blank" class="btn-invite"><i class="fa-solid fa-plus"></i> Adicionar Bot</a>
             <div id="authArea">
@@ -840,44 +798,10 @@
                     <h3>Boas-Vindas & Níveis</h3>
                     <p style="color:var(--text-sub); margin-top:8px; line-height:1.5;">Mensagens personalizadas de entrada, convites e evolução de nível no servidor.</p>
                 </div>
-            </div>
-        </section>
-
-        <section id="commandsSection" class="commands-section">
-            <h2 class="section-title">Central de Comandos</h2>
-            <p style="text-align:center; color:var(--text-sub); max-width:720px; margin:-18px auto 20px; line-height:1.55;">
-                Mencione <strong>@Lyra</strong> no chat para receber uma saudação rápida e saber como acessar a ajuda. Teste abaixo como ficam os comandos com o prefixo escolhido:
-            </p>
-            <div class="prefix-switcher">
-                <label for="previewPrefixInput" style="color:#e2e8f0; font-weight:700;">Prefixo de exemplo:</label>
-                <input type="text" id="previewPrefixInput" value="?" maxlength="5" oninput="updateCommandPrefixPreview()">
-            </div>
-            <div class="commands-grid">
-                <div class="cmd-card">
-                    <h3><i class="fa-solid fa-slash"></i> Comandos em Barra (/)</h3>
-                    <ul class="cmd-list">
-                        <li class="cmd-item"><code>/ajuda</code><span>Mostra a central de comandos e o link para o site.</span></li>
-                        <li class="cmd-item"><code>/ping</code><span>Exibe a latência atual da Lyra.</span></li>
-                        <li class="cmd-item"><code>/clear &lt;quantidade&gt;</code><span>Apaga de 1 até 1000 mensagens do canal (em lotes de 100).</span></li>
-                        <li class="cmd-item"><code>/userinfo [usuario]</code><span>Mostra informações e cargos de um membro.</span></li>
-                        <li class="cmd-item"><code>/serverinfo</code><span>Exibe estatísticas e informações do servidor.</span></li>
-                        <li class="cmd-item"><code>/avatar [usuario]</code><span>Mostra o avatar de um usuário.</span></li>
-                        <li class="cmd-item"><code>/lock</code> &amp; <code>/unlock</code><span>Bloqueia ou libera o envio de mensagens no canal.</span></li>
-                        <li class="cmd-item"><code>/timeout &lt;usuario&gt; &lt;duracao&gt; [motivo]</code><span>Aplica castigo temporário (até 28 dias).</span></li>
-                        <li class="cmd-item"><code>/kick &lt;usuario&gt; [motivo]</code><span>Expulsa um membro do servidor.</span></li>
-                        <li class="cmd-item"><code>/ban &lt;usuario&gt; [motivo]</code><span>Bane um membro do servidor.</span></li>
-                    </ul>
-                </div>
-                <div class="cmd-card">
-                    <h3><i class="fa-solid fa-shield-halved"></i> Comandos por Prefixo (<span class="dyn-prefix">?</span>)</h3>
-                    <ul class="cmd-list">
-                        <li class="cmd-item"><code class="cmd-ex-help">?ajuda</code><span>Abre a central de ajuda com o prefixo configurado.</span></li>
-                        <li class="cmd-item"><code class="cmd-ex-ban">?ban &lt;User ID&gt; [Motivo]</code><span>Bane um usuário diretamente pelo ID do Discord.</span></li>
-                        <li class="cmd-item"><code class="cmd-ex-softban">?softban &lt;User ID&gt; [Motivo]</code><span>Bane e desbane para limpar mensagens recentes pelo ID.</span></li>
-                        <li class="cmd-item"><code class="cmd-ex-mute">?mute &lt;User ID&gt; &lt;10m|2h|1d&gt; [Motivo]</code><span>Aplica mute temporário pelo ID do Discord.</span></li>
-                        <li class="cmd-item"><code class="cmd-ex-warn">?warn &lt;User ID&gt; [Motivo]</code><span>Registra um aviso de moderação para o ID informado.</span></li>
-                        <li class="cmd-item"><code class="cmd-ex-modlogs">?modlogs [User ID]</code><span>Consulta o histórico de casos de moderação.</span></li>
-                    </ul>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-terminal"></i></div>
+                    <h3>Prefixos</h3>
+                    <p style="color:var(--text-sub); margin-top:8px; line-height:1.5;">Cada servidor pode definir seu próprio prefixo individual para comandos de moderação direto nas configurações do servidor.</p>
                 </div>
             </div>
         </section>
@@ -1186,31 +1110,6 @@
             if (fileEl) fileEl.value = '';
             if (infoEl) infoEl.textContent = '';
             updateWelcomeBannerPreview();
-        }
-
-        function updateCommandPrefixPreview() {
-            const raw = document.getElementById('previewPrefixInput')?.value || '?';
-            const clean = raw.trim().slice(0, 5) || '?';
-            document.querySelectorAll('.dyn-prefix').forEach(el => { el.textContent = clean; });
-            const setText = (sel, txt) => { const n = document.querySelector(sel); if (n) n.textContent = txt; };
-            setText('.cmd-ex-help', `${clean}ajuda`);
-            setText('.cmd-ex-ban', `${clean}ban <User ID> [Motivo]`);
-            setText('.cmd-ex-softban', `${clean}softban <User ID> [Motivo]`);
-            setText('.cmd-ex-mute', `${clean}mute <User ID> <10m|2h|1d> [Motivo]`);
-            setText('.cmd-ex-warn', `${clean}warn <User ID> [Motivo]`);
-            setText('.cmd-ex-modlogs', `${clean}modlogs [User ID]`);
-        }
-
-        function openCommandsSection() {
-            const curtain = document.getElementById('openingCurtain');
-            if (curtain) {
-                curtain.classList.remove('line-dropping');
-                curtain.classList.add('opened');
-            }
-            document.getElementById('dashboardView').style.display = 'none';
-            document.getElementById('homeView').style.display = 'block';
-            const sec = document.getElementById('commandsSection');
-            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
         }
 
         let currentUser = null;
@@ -1669,7 +1568,6 @@
             draw();
         })();
 
-        updateCommandPrefixPreview();
         checkAuth();
     </script>
 </body>
