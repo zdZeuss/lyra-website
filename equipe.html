@@ -293,7 +293,10 @@
         }
         .name-nyra, .icon-nyra { animation: ledNyra 4.2s linear infinite; }
 
-        .name-vanilla { color: #ef4444; text-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
+        .name-vanilla {
+            color: #ff0000;
+            text-shadow: 0 0 10px #ff0000, 0 0 22px rgba(255, 0, 0, 0.85);
+        }
 
         .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; }
 
@@ -321,16 +324,24 @@
         .bar-wd { height: 2px; background-color: #38bdf8; box-shadow: 0 0 8px #38bdf8; margin: 12px 0 14px 0; border-radius: 2px; }
         .bar-yuna { height: 2px; background-color: #ec4899; box-shadow: 0 0 8px #ec4899; margin: 12px 0 14px 0; border-radius: 2px; }
         .bar-nyra { height: 2px; background-color: #ffffff; box-shadow: 0 0 8px #ffffff; margin: 12px 0 14px 0; border-radius: 2px; }
-        .bar-vanilla { height: 2px; background-color: #ef4444; box-shadow: 0 0 8px #ef4444; margin: 12px 0 14px 0; border-radius: 2px; }
+        .bar-vanilla {
+            height: 2px;
+            background-color: #ff0000;
+            box-shadow: 0 0 10px #ff0000, 0 0 18px rgba(255, 0, 0, 0.8);
+            margin: 12px 0 14px 0;
+            border-radius: 2px;
+        }
 
         .team-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
         .icon-yuki { color: #a855f7; }
         .icon-jpedro { color: #facc15; }
         .icon-wd { color: #38bdf8; }
         .icon-yuna { color: #ec4899; }
-        .icon-vanilla { color: #ef4444; }
+        .icon-vanilla {
+            color: #ff0000;
+            text-shadow: 0 0 10px #ff0000, 0 0 20px rgba(255, 0, 0, 0.85);
+        }
 
-        /* Adaptação máxima ao tamanho real do banner/GIF sem cortar */
         .profile-modal-backdrop {
             position: fixed;
             inset: 0;
@@ -532,7 +543,7 @@
                 <p class="member-card-copy">Lead Manager da comunidade da Lyra.<br>Scripter / Dubladora / Designer.</p>
             </div>
             <div class="team-card" data-member-id="vanilla" onclick="openMemberProfile('vanilla')">
-                <div class="header-info"><i class="fa-solid fa-tree icon-vanilla"></i><h3 class="base-font name-vanilla">Vanilla</h3></div>
+                <div class="header-info"><span class="icon-vanilla">༒</span><h3 class="base-font name-vanilla">Vanilla</h3></div>
                 <div class="bar-vanilla"></div>
                 <p class="member-card-copy">Scripter<br>Nova integrante da equipe de devs da Lyra.</p>
             </div>
@@ -585,7 +596,7 @@
             wdzintws: { nameClass: 'name-wd', iconClass: 'icon-wd', iconHtml: '<i class="fa-solid fa-bolt"></i>', accent: '#38bdf8' },
             yuna: { nameClass: 'name-yuna', iconClass: 'icon-yuna', iconHtml: '<i class="fa-solid fa-crown"></i>', accent: '#ec4899' },
             nyra: { nameClass: 'name-nyra', iconClass: 'icon-nyra', iconHtml: '<i class="fa-solid fa-cloud"></i>', accent: '#ffffff' },
-            vanilla: { nameClass: 'name-vanilla', iconClass: 'icon-vanilla', iconHtml: '<i class="fa-solid fa-tree"></i>', accent: '#ef4444' }
+            vanilla: { nameClass: 'name-vanilla', iconClass: 'icon-vanilla', iconHtml: '༒', accent: '#ff0000' }
         };
 
         const TEAM_PROFILES = {
@@ -660,6 +671,10 @@
                 const id = card.getAttribute('data-member-id');
                 const p = TEAM_PROFILES[id];
                 const copyEl = card.querySelector('.member-card-copy');
+                const nameEl = card.querySelector('.base-font');
+                if (p && nameEl && p.name) {
+                    nameEl.textContent = p.name;
+                }
                 if (p && copyEl && p.roles) {
                     const parts = String(p.roles).split('•').map(s => s.trim()).filter(Boolean);
                     copyEl.innerHTML = parts.length > 1
