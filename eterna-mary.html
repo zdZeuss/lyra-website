@@ -170,7 +170,7 @@
 
         .tribute-card {
             width: 100%;
-            background: rgba(9, 9, 9, 0.78);
+            background: rgba(9, 9, 9, 0.82);
             border: 1px solid var(--line-white);
             border-radius: 22px;
             padding: 40px 32px;
@@ -384,7 +384,7 @@
                 showMemorial();
             });
 
-            // Estrelas brilhantes animadas (4 pontas cintilantes) + estrelas cadentes
+            // Céu noturno calmo: estrelas discretas e raras estrelas cadentes
             const canvas = document.getElementById('starfieldCanvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
@@ -392,8 +392,7 @@
 
             let width = Math.max(window.innerWidth || 1280, 320);
             let height = Math.max(window.innerHeight || 720, 320);
-            let dustStars = [];
-            let sparkleStars = [];
+            let stars = [];
             let shootingStars = [];
             let lastSpawn = 0;
 
@@ -405,81 +404,26 @@
                 canvas.height = Math.max(Math.floor(height * dpr), 1);
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-                // Poeira estelar suave ao fundo
-                const dustCount = Math.min(130, Math.max(70, Math.floor((width * height) / 11000)));
-                dustStars = Array.from({ length: dustCount }, () => ({
+                const starCount = Math.min(130, Math.max(75, Math.floor((width * height) / 11500)));
+                stars = Array.from({ length: starCount }, () => ({
                     x: Math.random() * width,
                     y: Math.random() * height,
-                    r: Math.random() * 1.15 + 0.4,
-                    baseAlpha: Math.random() * 0.45 + 0.15,
-                    speed: Math.random() * 0.02 + 0.008,
+                    r: Math.random() * 1.25 + 0.45,
+                    baseAlpha: Math.random() * 0.48 + 0.16,
+                    twinkleSpeed: Math.random() * 0.008 + 0.003,
                     phase: Math.random() * Math.PI * 2
                 }));
-
-                // Estrelas brilhantes de 4 pontas animadas
-                const sparkleCount = Math.min(48, Math.max(26, Math.floor((width * height) / 28000)));
-                sparkleStars = Array.from({ length: sparkleCount }, () => ({
-                    x: Math.random() * width,
-                    y: Math.random() * height,
-                    size: Math.random() * 6.5 + 4.5,
-                    pulseSpeed: Math.random() * 0.032 + 0.015,
-                    phase: Math.random() * Math.PI * 2,
-                    angle: Math.random() * Math.PI,
-                    rotSpeed: (Math.random() - 0.5) * 0.008,
-                    driftY: Math.random() * 0.08 + 0.02
-                }));
-            }
-
-            function drawFourPointStar(x, y, outerR, rotation, alpha) {
-                const innerR = outerR * 0.22;
-                ctx.save();
-                ctx.translate(x, y);
-                ctx.rotate(rotation);
-
-                // Halo suave
-                const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, outerR * 1.9);
-                halo.addColorStop(0, `rgba(255, 255, 255, ${alpha * 0.55})`);
-                halo.addColorStop(0.5, `rgba(255, 255, 255, ${alpha * 0.16})`);
-                halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
-                ctx.fillStyle = halo;
-                ctx.beginPath();
-                ctx.arc(0, 0, outerR * 1.9, 0, Math.PI * 2);
-                ctx.fill();
-
-                // Forma da estrela de 4 pontas afiladas
-                ctx.shadowColor = 'rgba(255, 255, 255, 0.95)';
-                ctx.shadowBlur = 10;
-                ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-                ctx.beginPath();
-                for (let i = 0; i < 8; i++) {
-                    const r = i % 2 === 0 ? outerR : innerR;
-                    const a = (i * Math.PI) / 4;
-                    const px = Math.cos(a) * r;
-                    const py = Math.sin(a) * r;
-                    if (i === 0) ctx.moveTo(px, py);
-                    else ctx.lineTo(px, py);
-                }
-                ctx.closePath();
-                ctx.fill();
-
-                // Núcleo brilhante
-                ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, alpha + 0.2)})`;
-                ctx.beginPath();
-                ctx.arc(0, 0, outerR * 0.16, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.restore();
             }
 
             function spawnShootingStar() {
                 shootingStars.push({
-                    x: Math.random() * (width * 0.92),
-                    y: Math.random() * (height * 0.55),
-                    len: Math.random() * 130 + 90,
-                    speedX: Math.random() * 5.5 + 6,
-                    speedY: Math.random() * 3.8 + 4,
-                    alpha: 1,
-                    decay: Math.random() * 0.0085 + 0.007
+                    x: Math.random() * (width * 0.85),
+                    y: Math.random() * (height * 0.45),
+                    len: Math.random() * 110 + 75,
+                    speedX: Math.random() * 4.2 + 4.8,
+                    speedY: Math.random() * 3.0 + 3.2,
+                    alpha: 0.78,
+                    decay: Math.random() * 0.0065 + 0.0055
                 });
             }
 
@@ -488,38 +432,20 @@
                     ctx.fillStyle = '#000000';
                     ctx.fillRect(0, 0, width, height);
 
-                    // Pontinhos estelares cintilantes
-                    for (let i = 0; i < dustStars.length; i++) {
-                        const d = dustStars[i];
-                        d.phase += d.speed;
-                        const alpha = d.baseAlpha * (0.45 + 0.55 * ((Math.sin(d.phase) + 1) * 0.5));
+                    for (let i = 0; i < stars.length; i++) {
+                        const s = stars[i];
+                        s.phase += s.twinkleSpeed;
+                        const softPulse = 0.72 + 0.28 * Math.sin(s.phase);
+                        const alpha = Math.max(0.06, Math.min(0.85, s.baseAlpha * softPulse));
                         ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
                         ctx.beginPath();
-                        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
                         ctx.fill();
                     }
 
-                    // Estrelas animadas com pontas brilhando
-                    for (let i = 0; i < sparkleStars.length; i++) {
-                        const s = sparkleStars[i];
-                        s.phase += s.pulseSpeed;
-                        s.angle += s.rotSpeed;
-                        s.y -= s.driftY;
-                        if (s.y < -20) {
-                            s.y = height + 20;
-                            s.x = Math.random() * width;
-                        }
-
-                        const wave = (Math.sin(s.phase) + 1) * 0.5;
-                        const currentSize = s.size * (0.55 + wave * 0.7);
-                        const alpha = 0.25 + wave * 0.75;
-                        drawFourPointStar(s.x, s.y, currentSize, s.angle, alpha);
-                    }
-
-                    // Estrelas cadentes
-                    if (!lastSpawn || now - lastSpawn > 1300) {
+                    if (!lastSpawn || now - lastSpawn > 2800) {
                         lastSpawn = now;
-                        if (shootingStars.length < 5) spawnShootingStar();
+                        if (shootingStars.length < 2) spawnShootingStar();
                     }
 
                     for (let i = shootingStars.length - 1; i >= 0; i--) {
@@ -532,17 +458,12 @@
                             grad.addColorStop(0, `rgba(255, 255, 255, ${Math.max(st.alpha, 0)})`);
                             grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
                             ctx.strokeStyle = grad;
-                            ctx.lineWidth = 2.2;
+                            ctx.lineWidth = 1.6;
                             ctx.beginPath();
                             ctx.moveTo(st.x, st.y);
                             ctx.lineTo(tailX, tailY);
                             ctx.stroke();
                         }
-
-                        ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(st.alpha, 0)})`;
-                        ctx.beginPath();
-                        ctx.arc(st.x, st.y, 2.2, 0, Math.PI * 2);
-                        ctx.fill();
 
                         st.x += st.speedX;
                         st.y += st.speedY;
@@ -558,7 +479,6 @@
             }
 
             resizeCanvas();
-            spawnShootingStar();
             spawnShootingStar();
             window.addEventListener('resize', resizeCanvas, { passive: true });
             requestAnimationFrame(renderFrame);
