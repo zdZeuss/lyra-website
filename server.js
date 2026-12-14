@@ -1,3 +1,4 @@
+
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
@@ -595,6 +596,22 @@ app.get('/api/guild/:guildId/resources', async (req, res) => {
 
         const db = loadDB();
         const config = normalizeGuildConfig(db.guilds[guildId] || {});
+
+        const bridgeUrl = process.env.BRIDGE_URL?.trim();
+        if (bridgeUrl) {
+            try {
+                const cleanBase = bridgeUrl.replace(/\/$/, '');
+                const pRes = await fetch(`${cleanBase}/api/bot/guild/${encodeURIComponent(guildId)}/prefix`);
+                if (pRes.ok) {
+                    const pData = await pRes.json();
+                    if (pData && typeof pData.prefix === 'string' && pData.prefix.trim()) {
+                        config.prefix = sanitizePrefix(pData.prefix);
+                        db.guilds[guildId] = config;
+                        saveDB(db);
+                    }
+                }
+            } catch (_) {}
+        }
 
         res.json({ textChannels, categories, roles, config });
     } catch (err) {
