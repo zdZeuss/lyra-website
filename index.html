@@ -820,7 +820,8 @@
 
             <div class="config-layout">
                 <div class="config-menu">
-                    <button type="button" class="config-tab-btn active" data-tab="autorole" onclick="selectConfigTab('autorole')"><i class="fa-solid fa-user-plus"></i> Autorole</button>
+                    <button type="button" class="config-tab-btn active" data-tab="prefix" onclick="selectConfigTab('prefix')"><i class="fa-solid fa-terminal"></i> Prefixo</button>
+                    <button type="button" class="config-tab-btn" data-tab="autorole" onclick="selectConfigTab('autorole')"><i class="fa-solid fa-user-plus"></i> Autorole</button>
                     <button type="button" class="config-tab-btn" data-tab="tickets" onclick="selectConfigTab('tickets')"><i class="fa-solid fa-ticket"></i> Tickets</button>
                     <button type="button" class="config-tab-btn" data-tab="blackHole" onclick="selectConfigTab('blackHole')"><i class="fa-solid fa-skull-crossbones"></i> Buraco Negro</button>
                     <button type="button" class="config-tab-btn" data-tab="welcome" onclick="selectConfigTab('welcome')"><i class="fa-solid fa-hand-sparkles"></i> Boas-Vindas</button>
@@ -829,7 +830,18 @@
                 </div>
 
                 <div class="config-panel">
-                    <div id="panel-autorole" class="cfg-pane">
+                    <div id="panel-prefix" class="cfg-pane">
+                        <h3 style="margin-bottom:16px;">Prefixo do Servidor</h3>
+                        <div class="form-group">
+                            <label>Prefixo dos comandos de moderação (padrão: ?)</label>
+                            <input type="text" id="guildPrefixInput" class="form-control" maxlength="5" placeholder="?">
+                        </div>
+                        <p style="color:var(--text-sub); font-size:0.88rem; line-height:1.5;">
+                            Defina o prefixo usado para comandos por ID como <code>ban</code>, <code>mute</code>, <code>softban</code>, <code>warn</code> e <code>modlogs</code> neste servidor (ex.: <code>?</code> ou <code>67</code>). Máximo de 5 caracteres, sem espaços.
+                        </p>
+                    </div>
+
+                    <div id="panel-autorole" class="cfg-pane" style="display:none;">
                         <h3 style="margin-bottom:16px;">Autorole</h3>
                         <div class="form-group">
                             <label><input type="checkbox" id="autoroleEnabled"> Ativar cargo automático ao entrar</label>
@@ -1221,7 +1233,7 @@
             const box = document.getElementById('guildConfigBox');
             box.style.display = 'block';
             document.getElementById('selectedGuildTitle').textContent = guildName;
-            selectConfigTab('autorole');
+            selectConfigTab('prefix');
 
             try {
                 const res = await fetch(`/api/guild/${guildId}/resources`, { headers: apiHeaders() });
@@ -1238,6 +1250,7 @@
                 fillSelect('automodLogChannelId', data.textChannels, guildConfigState.automod?.logChannelId, 'Escolha um canal');
                 fillSelect('levelingChannelId', data.textChannels, guildConfigState.leveling?.channelId, 'Mesmo canal da mensagem');
 
+                document.getElementById('guildPrefixInput').value = guildConfigState.prefix || '?';
                 document.getElementById('autoroleEnabled').checked = Boolean(guildConfigState.autorole?.enabled);
                 document.getElementById('ticketsEnabled').checked = Boolean(guildConfigState.tickets?.enabled);
                 document.getElementById('ticketsPanelTitle').value = guildConfigState.tickets?.panelTitle || '';
@@ -1266,8 +1279,10 @@
 
         function collectGuildPayload() {
             const base = guildConfigState || {};
+            const rawPrefix = String(document.getElementById('guildPrefixInput')?.value ?? '').trim() || '?';
             return {
                 ...base,
+                prefix: rawPrefix,
                 autorole: {
                     ...(base.autorole || {}),
                     enabled: document.getElementById('autoroleEnabled').checked,
@@ -1318,6 +1333,9 @@
         async function saveCurrentGuildConfig() {
             if (!currentGuildId) return;
             const payload = collectGuildPayload();
+            if (payload.prefix.length > 5 || /\s/.test(payload.prefix)) {
+                return showToast('O prefixo deve ter até 5 caracteres e não pode ter espaços.');
+            }
             const res = await fetch(`/api/guild/${currentGuildId}/config`, {
                 method: 'POST',
                 headers: apiHeaders({ 'Content-Type': 'application/json' }),
@@ -1325,6 +1343,8 @@
             });
             const data = await res.json();
             if (res.ok && data.success) {
+                payload.prefix = data.prefix || payload.prefix;
+                document.getElementById('guildPrefixInput').value = payload.prefix;
                 guildConfigState = payload;
                 showToast('Configurações salvas!');
             } else {
