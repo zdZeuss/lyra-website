@@ -6,7 +6,7 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 10000;
 
-app.use(express.json({ limit: '5mb' }));
+app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -135,7 +135,7 @@ function sanitizePrefix(rawPrefix) {
 function defaultGuildConfig() {
     return {
         prefix: DEFAULT_PREFIX,
-        autorole: { enabled: false, roleId: '' },
+        autorole: { enabled: false, roleIds: [], roleId: '' },
         tickets: {
             enabled: false,
             panelMode: 'select',
@@ -154,11 +154,18 @@ function defaultGuildConfig() {
             controlFooter: 'Lyra • Atendimento Privado',
             options: [
                 {
-                    id: 'denuncia',
-                    label: 'Fazer denúncia',
-                    description: 'Denuncie infrações, comportamentos inadequados ou problemas no servidor.',
-                    emoji: '🚨',
-                    channelPrefix: 'denuncia'
+                    id: 'staff',
+                    label: 'Falar com a Staff',
+                    description: 'Tire dúvidas, peça suporte ou fale diretamente com a equipe.',
+                    emoji: '💬',
+                    channelPrefix: 'staff'
+                },
+                {
+                    id: 'sugestao',
+                    label: 'Dar uma Sugestão',
+                    description: 'Envie ideias e melhorias para o servidor ou comunidade.',
+                    emoji: '💡',
+                    channelPrefix: 'sugestao'
                 },
                 {
                     id: 'content_creator',
@@ -166,6 +173,13 @@ function defaultGuildConfig() {
                     description: 'Solicite o cargo e benefícios de Content Creator para seu canal ou live.',
                     emoji: '🎬',
                     channelPrefix: 'creator'
+                },
+                {
+                    id: 'denuncia',
+                    label: 'Fazer Denúncia',
+                    description: 'Denuncie infrações, comportamentos inadequados ou problemas no servidor.',
+                    emoji: '🚨',
+                    channelPrefix: 'denuncia'
                 }
             ]
         },
@@ -175,7 +189,10 @@ function defaultGuildConfig() {
             logChannelId: '',
             punishment: 'softban',
             exemptRoleIds: [],
+            noticeTitle: '🕳️ Buraco Negro — Aviso do Canal',
             trapMessage: DEFAULT_BLACKHOLE_NOTICE,
+            noticeFooter: 'Lyra • Sistema de Segurança',
+            embedColor: '#9333ea',
             sendNoticeOnEnable: true
         },
         welcome: {
@@ -198,6 +215,8 @@ function defaultGuildConfig() {
             enabled: false,
             syncDiscordRules: true,
             logChannelId: '',
+            embedColor: '#f59e0b',
+            customBlockedMessage: '🚫 Sua mensagem foi bloqueada pelo AutoMod da Lyra.',
             antiInvite: true,
             antiLink: false,
             allowedDomains: ['discord.com', 'discordapp.com', 'youtube.com', 'youtu.be', 'twitch.tv'],
@@ -215,6 +234,7 @@ function defaultGuildConfig() {
         },
         logs: {
             enabled: false,
+            embedColor: '#00f2fe',
             channels: {
                 messageDelete: '',
                 messageUpdate: '',
@@ -246,21 +266,51 @@ function defaultGuildConfig() {
             enabled: false,
             channelId: '',
             xpPerMessage: 15,
-            levelUpMessage: 'Parabéns {user}! Você subiu para o **Nível {level}**! 🎉'
+            xpMultiplier: 1,
+            xpPerLevel: 1000,
+            embedColor: '#a855f7',
+            levelUpMessage: 'Parabéns {user}! Você subiu para o **Nível {level}** (**{xp} XP**)! 🎉',
+            roleRewards: []
         }
     };
 }
 
 function normalizeGuildConfig(saved = {}) {
     const base = defaultGuildConfig();
+    const rawAutoRoleIds = Array.isArray(saved.autorole?.roleIds)
+        ? saved.autorole.roleIds.filter(Boolean)
+        : [];
+    if (saved.autorole?.roleId && !rawAutoRoleIds.includes(saved.autorole.roleId)) {
+        rawAutoRoleIds.unshift(saved.autorole.roleId);
+    }
+
+    const xpPerLevel = Math.max(1, Number(saved.leveling?.xpPerLevel) || 1000);
+    const roleRewards = Array.isArray(saved.leveling?.roleRewards)
+        ? saved.leveling.roleRewards
+            .map((r, idx) => ({
+                id: String(r?.id || `reward_${idx + 1}`),
+                requiredXp: Math.max(1, Number(r?.requiredXp ?? r?.xp ?? ((Number(r?.level) || 1) * xpPerLevel)) || xpPerLevel),
+                level: Math.max(1, Number(r?.level) || Math.floor((Number(r?.requiredXp || r?.xp || xpPerLevel)) / xpPerLevel) || 1),
+                roleId: String(r?.roleId || '').trim()
+            }))
+            .filter(r => r.roleId)
+        : [];
+
     return {
         ...base,
         ...saved,
         prefix: sanitizePrefix(saved.prefix),
-        autorole: { ...base.autorole, ...(saved.autorole || {}) },
+        autorole: {
+            ...base.autorole,
+            ...(saved.autorole || {}),
+            roleIds: rawAutoRoleIds,
+            roleId: rawAutoRoleIds[0] || String(saved.autorole?.roleId || '')
+        },
         tickets: {
             ...base.tickets,
             ...(saved.tickets || {}),
+            panelMode: ['select', 'button'].includes(saved.tickets?.panelMode) ? saved.tickets.panelMode : 'select',
+            panelColor: saved.tickets?.panelColor || base.tickets.panelColor,
             viewRoleIds: Array.isArray(saved.tickets?.viewRoleIds) ? saved.tickets.viewRoleIds : [],
             options: Array.isArray(saved.tickets?.options) && saved.tickets.options.length > 0
                 ? saved.tickets.options
@@ -273,7 +323,10 @@ function normalizeGuildConfig(saved = {}) {
                 ? saved.blackHole.punishment
                 : base.blackHole.punishment,
             exemptRoleIds: Array.isArray(saved.blackHole?.exemptRoleIds) ? saved.blackHole.exemptRoleIds : [],
+            noticeTitle: String(saved.blackHole?.noticeTitle || '').trim() || base.blackHole.noticeTitle,
             trapMessage: String(saved.blackHole?.trapMessage || '').trim() || DEFAULT_BLACKHOLE_NOTICE,
+            noticeFooter: String(saved.blackHole?.noticeFooter || '').trim() || base.blackHole.noticeFooter,
+            embedColor: saved.blackHole?.embedColor || base.blackHole.embedColor,
             sendNoticeOnEnable: saved.blackHole?.sendNoticeOnEnable !== false
         },
         welcome: {
@@ -281,12 +334,15 @@ function normalizeGuildConfig(saved = {}) {
             ...(saved.welcome || {}),
             bannerType: ['static', 'gif'].includes(saved.welcome?.bannerType) ? saved.welcome.bannerType : 'static',
             bannerSource: ['link', 'upload'].includes(saved.welcome?.bannerSource) ? saved.welcome.bannerSource : 'link',
-            imageUrl: typeof saved.welcome?.imageUrl === 'string' ? saved.welcome.imageUrl.trim() : ''
+            imageUrl: typeof saved.welcome?.imageUrl === 'string' ? saved.welcome.imageUrl.trim() : '',
+            color: saved.welcome?.color || base.welcome.color
         },
         invites: { ...base.invites, ...(saved.invites || {}) },
         automod: {
             ...base.automod,
             ...(saved.automod || {}),
+            embedColor: saved.automod?.embedColor || base.automod.embedColor,
+            customBlockedMessage: String(saved.automod?.customBlockedMessage || '').trim() || base.automod.customBlockedMessage,
             allowedDomains: Array.isArray(saved.automod?.allowedDomains)
                 ? saved.automod.allowedDomains
                 : base.automod.allowedDomains,
@@ -297,9 +353,18 @@ function normalizeGuildConfig(saved = {}) {
         logs: {
             ...base.logs,
             ...(saved.logs || {}),
+            embedColor: saved.logs?.embedColor || base.logs.embedColor,
             channels: { ...base.logs.channels, ...(saved.logs?.channels || {}) }
         },
-        leveling: { ...base.leveling, ...(saved.leveling || {}) }
+        leveling: {
+            ...base.leveling,
+            ...(saved.leveling || {}),
+            xpPerMessage: Math.max(1, Number(saved.leveling?.xpPerMessage) || 15),
+            xpMultiplier: Math.max(0.1, Number(saved.leveling?.xpMultiplier) || 1),
+            xpPerLevel,
+            embedColor: saved.leveling?.embedColor || base.leveling.embedColor,
+            roleRewards
+        }
     };
 }
 
