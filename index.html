@@ -930,6 +930,10 @@
                             <label>Descrição do painel</label>
                             <textarea id="ticketsPanelDescription" class="form-textarea"></textarea>
                         </div>
+                        <div class="form-group">
+                            <label>Rodapé do painel (opcional — deixe em branco para remover)</label>
+                            <input type="text" id="ticketsPanelFooter" class="form-control" placeholder="Ex.: Lyra • Sistema de Tickets">
+                        </div>
                         <button type="button" class="btn-secondary" onclick="sendTicketPanelNow()" style="margin-bottom:16px;">
                             <i class="fa-solid fa-paper-plane"></i> Enviar Painel no Canal
                         </button>
@@ -1555,6 +1559,7 @@
                 document.getElementById('ticketsPanelColor').value = guildConfigState.tickets?.panelColor || '#a855f7';
                 document.getElementById('ticketsPanelTitle').value = guildConfigState.tickets?.panelTitle || '';
                 document.getElementById('ticketsPanelDescription').value = guildConfigState.tickets?.panelDescription || '';
+                document.getElementById('ticketsPanelFooter').value = guildConfigState.tickets?.panelFooter ?? 'Lyra • Sistema de Tickets';
 
                 document.getElementById('blackHoleEnabled').checked = Boolean(guildConfigState.blackHole?.enabled);
                 document.getElementById('blackHolePunishment').value = guildConfigState.blackHole?.punishment || 'softban';
@@ -1638,7 +1643,8 @@
                     categoryId: document.getElementById('ticketsCategoryId').value,
                     supportRoleId: document.getElementById('ticketsSupportRoleId').value,
                     panelTitle: document.getElementById('ticketsPanelTitle').value,
-                    panelDescription: document.getElementById('ticketsPanelDescription').value
+                    panelDescription: document.getElementById('ticketsPanelDescription').value,
+                    panelFooter: document.getElementById('ticketsPanelFooter').value
                 },
                 blackHole: {
                     ...(base.blackHole || {}),
