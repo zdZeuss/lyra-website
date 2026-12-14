@@ -391,7 +391,7 @@
         .profile-modal-header-top {
             display: flex;
             align-items: flex-end;
-            justify-content: space-between;
+            justify-content: flex-start;
             gap: 12px;
             margin-top: -46px;
             margin-bottom: 10px;
@@ -443,17 +443,6 @@
             color: var(--text-muted);
             margin-bottom: 6px;
             display: block;
-        }
-
-        .profile-modal-tag {
-            display: inline-block;
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: rgba(17, 19, 28, 0.92);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #e2e8f0;
         }
 
         .profile-modal-close {
@@ -567,7 +556,6 @@
                     <div class="profile-modal-avatar-wrap">
                         <img id="profileModalAvatarImg" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Avatar do membro" class="profile-modal-avatar">
                     </div>
-                    <span id="profileModalBannerType" class="profile-modal-tag">Banner Estático</span>
                 </div>
                 <div class="profile-modal-name-row">
                     <span id="profileModalIcon"></span>
@@ -704,9 +692,6 @@
             document.getElementById('profileModalRoles').innerText = p.roles;
             document.getElementById('profileModalBio').innerText = p.bio;
             document.getElementById('profileModalAvatarImg').src = p.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png';
-
-            const isAnimatedBanner = p.bannerType === 'animado' || /\.gif(\?|$)|^data:image\/gif/i.test(String(p.banner || ''));
-            document.getElementById('profileModalBannerType').innerText = isAnimatedBanner ? 'Banner Animado' : 'Banner Estático';
 
             const bannerWrap = document.getElementById('profileModalBannerWrap');
             const bannerImg = document.getElementById('profileModalBannerImg');
