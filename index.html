@@ -662,6 +662,83 @@
         }
         .form-textarea { min-height: 90px; resize: vertical; }
 
+        .picker-search-input {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 9px;
+            border: 1px solid rgba(0, 242, 254, 0.26);
+            background: rgba(7, 10, 18, 0.94);
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.86rem;
+            margin-bottom: 8px;
+        }
+        .picker-search-input:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 12px rgba(0, 242, 254, 0.22);
+        }
+        .searchable-select-wrap {
+            position: relative;
+            width: 100%;
+        }
+        .searchable-select-trigger {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(7, 10, 18, 0.85);
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.92rem;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+        .searchable-select-trigger:hover {
+            border-color: rgba(0, 242, 254, 0.45);
+        }
+        .searchable-select-popover {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            z-index: 90;
+            background: rgba(11, 16, 29, 0.98);
+            border: 1px solid rgba(0, 242, 254, 0.38);
+            border-radius: 12px;
+            padding: 10px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78);
+        }
+        .searchable-select-popover.open {
+            display: block;
+        }
+        .searchable-select-options {
+            max-height: 220px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .searchable-select-option {
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            color: #e2e8f0;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .searchable-select-option:hover,
+        .searchable-select-option.selected {
+            background: rgba(0, 242, 254, 0.15);
+            color: var(--accent-cyan);
+        }
+
         .logs-group-box {
             margin-top: 18px;
             padding-top: 16px;
@@ -857,7 +934,7 @@
                 <div class="feature-card">
                     <div class="feature-icon"><i class="fa-solid fa-terminal"></i></div>
                     <h3>Prefixos</h3>
-                    <p style="color:var(--text-sub); margin-top:8px; line-height:1.5;">Cada servidor pode definir seu próprio prefixo individual para comandos de moderação direto nas configurações do servidor.</p>
+                    <p style="color:var(--text-sub); margin-top:8px; line-height:1.5;">Cada servidor pode definir seu próprio prefixo, ligar/desligar ou usá-lo nos comandos de barra.</p>
                 </div>
             </div>
         </section>
@@ -896,11 +973,17 @@
                     <div id="panel-prefix" class="cfg-pane">
                         <h3 style="margin-bottom:16px;">Prefixo do Servidor</h3>
                         <div class="form-group">
-                            <label>Prefixo dos comandos de moderação (padrão: ?)</label>
+                            <label><input type="checkbox" id="prefixEnabledInput"> Ativar comandos por prefixo neste servidor</label>
+                        </div>
+                        <div class="form-group">
+                            <label><input type="checkbox" id="prefixForSlashInput"> Permitir usar o prefixo também nos comandos de barra (ex.: <code>?ping</code>, <code>?ajuda</code>)</label>
+                        </div>
+                        <div class="form-group">
+                            <label>Prefixo dos comandos (padrão: ?)</label>
                             <input type="text" id="guildPrefixInput" class="form-control" maxlength="5" placeholder="?">
                         </div>
                         <p style="color:var(--text-sub); font-size:0.88rem; line-height:1.5;">
-                            Defina o prefixo usado para comandos por ID como <code>ban</code>, <code>mute</code>, <code>softban</code>, <code>warn</code> e <code>modlogs</code> neste servidor (ex.: <code>?</code> ou <code>67</code>). Máximo de 5 caracteres, sem espaços.
+                            Defina o prefixo usado para comandos por ID como <code>ban</code>, <code>mute</code>, <code>softban</code>, <code>warn</code> e <code>modlogs</code> neste servidor (ex.: <code>?</code> ou <code>67</code>). Se ativar a segunda opção, os comandos gerais/de barra (<code>ping</code>, <code>ajuda</code>, <code>avatar</code>, <code>userinfo</code>, <code>serverinfo</code>, <code>clear</code>, <code>lock</code>, <code>unlock</code>, <code>timeout</code> e <code>kick</code>) também funcionarão com o prefixo escolhido. Máximo de 5 caracteres, sem espaços.
                         </p>
                     </div>
 
@@ -1359,6 +1442,14 @@
         let welcomeUploadedDataUrl = '';
         let guildRolesCache = [];
 
+        function normalizeSearchText(str) {
+            return String(str || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+        }
+
         function onWelcomeBannerTypeChange() {
             const type = document.getElementById('welcomeBannerType')?.value || 'static';
             const fileInput = document.getElementById('welcomeBannerFile');
@@ -1450,18 +1541,129 @@
         function renderMultiRoleCheckboxes(containerId, roles, selectedIds = []) {
             const box = document.getElementById(containerId);
             if (!box) return;
+
+            const searchId = `${containerId}_search`;
+            let searchEl = document.getElementById(searchId);
+            if (!searchEl) {
+                searchEl = document.createElement('input');
+                searchEl.type = 'search';
+                searchEl.id = searchId;
+                searchEl.className = 'picker-search-input';
+                searchEl.placeholder = 'Pesquisar cargo pelo nome...';
+                box.parentNode.insertBefore(searchEl, box);
+            }
+            searchEl.value = '';
+
             const selectedSet = new Set(selectedIds || []);
             if (!Array.isArray(roles) || roles.length === 0) {
                 box.innerHTML = '<span style="color:var(--text-sub); font-size:0.85rem;">Nenhum cargo disponível.</span>';
                 return;
             }
             box.innerHTML = roles.map(r => `
-                <label class="multi-role-item">
+                <label class="multi-role-item" data-search-label="${normalizeSearchText(r.name)}">
                     <input type="checkbox" class="autorole-role-cb" value="${r.id}" ${selectedSet.has(r.id) ? 'checked' : ''}>
                     <span>${r.name}</span>
                 </label>
             `).join('');
+
+            searchEl.oninput = () => {
+                const q = normalizeSearchText(searchEl.value);
+                box.querySelectorAll('.multi-role-item').forEach(item => {
+                    const label = item.getAttribute('data-search-label') || '';
+                    item.style.display = !q || label.includes(q) ? 'flex' : 'none';
+                });
+            };
         }
+
+        function attachSearchToSelect(sel) {
+            if (!sel) return;
+            let wrap = sel.nextElementSibling;
+            if (!wrap || !wrap.classList.contains('searchable-select-wrap')) {
+                wrap = document.createElement('div');
+                wrap.className = 'searchable-select-wrap';
+                sel.style.display = 'none';
+
+                const trigger = document.createElement('button');
+                trigger.type = 'button';
+                trigger.className = 'searchable-select-trigger';
+
+                const labelSpan = document.createElement('span');
+                const arrowSpan = document.createElement('span');
+                arrowSpan.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i>';
+                trigger.appendChild(labelSpan);
+                trigger.appendChild(arrowSpan);
+
+                const popover = document.createElement('div');
+                popover.className = 'searchable-select-popover';
+
+                const searchInput = document.createElement('input');
+                searchInput.type = 'search';
+                searchInput.className = 'picker-search-input';
+                searchInput.placeholder = 'Digite para pesquisar...';
+
+                const optsBox = document.createElement('div');
+                optsBox.className = 'searchable-select-options';
+
+                popover.appendChild(searchInput);
+                popover.appendChild(optsBox);
+                wrap.appendChild(trigger);
+                wrap.appendChild(popover);
+                sel.parentNode.insertBefore(wrap, sel.nextSibling);
+
+                function filterOptions(q) {
+                    const nq = normalizeSearchText(q);
+                    optsBox.querySelectorAll('.searchable-select-option').forEach(optEl => {
+                        const text = optEl.getAttribute('data-search') || '';
+                        optEl.style.display = !nq || text.includes(nq) ? 'block' : 'none';
+                    });
+                }
+
+                trigger.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOpen = popover.classList.contains('open');
+                    document.querySelectorAll('.searchable-select-popover.open').forEach(p => p.classList.remove('open'));
+                    if (!isOpen) {
+                        popover.classList.add('open');
+                        searchInput.value = '';
+                        filterOptions('');
+                        setTimeout(() => searchInput.focus(), 10);
+                    }
+                });
+
+                popover.addEventListener('click', (e) => e.stopPropagation());
+                searchInput.addEventListener('input', () => filterOptions(searchInput.value));
+
+                wrap.__rebuildOptions = () => {
+                    const currentVal = sel.value;
+                    const selectedOpt = sel.options[sel.selectedIndex];
+                    labelSpan.textContent = selectedOpt ? selectedOpt.textContent : 'Selecione...';
+                    optsBox.innerHTML = Array.from(sel.options).map(o => `
+                        <div class="searchable-select-option ${o.value === currentVal ? 'selected' : ''}" data-value="${o.value}" data-search="${normalizeSearchText(o.textContent)}">
+                            ${o.textContent}
+                        </div>
+                    `).join('');
+                    optsBox.querySelectorAll('.searchable-select-option').forEach(optEl => {
+                        optEl.addEventListener('click', () => {
+                            sel.value = optEl.getAttribute('data-value') || '';
+                            sel.dispatchEvent(new Event('change', { bubbles: true }));
+                            wrap.__rebuildOptions();
+                            popover.classList.remove('open');
+                        });
+                    });
+                };
+            }
+            if (typeof wrap.__rebuildOptions === 'function') {
+                wrap.__rebuildOptions();
+            }
+        }
+
+        function enhanceAllSelectorsWithSearch() {
+            document.querySelectorAll('select.form-select').forEach(sel => attachSearchToSelect(sel));
+        }
+
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.searchable-select-popover.open').forEach(p => p.classList.remove('open'));
+        });
 
         function addRoleRewardRow(reward = {}) {
             const container = document.getElementById('roleRewardsContainer');
@@ -1493,6 +1695,8 @@
                 </div>
             `;
             container.appendChild(row);
+            const newSelect = row.querySelector('.reward-role');
+            if (newSelect) attachSearchToSelect(newSelect);
         }
 
         function collectRoleRewards() {
@@ -1751,6 +1955,7 @@
             );
             sel.innerHTML = opts.join('');
             if (selectedValue) sel.value = selectedValue;
+            attachSearchToSelect(sel);
         }
 
         async function openGuildConfig(guildId, guildName) {
@@ -1791,6 +1996,8 @@
                 });
 
                 document.getElementById('guildPrefixInput').value = guildConfigState.prefix || '?';
+                document.getElementById('prefixEnabledInput').checked = guildConfigState.prefixEnabled !== false;
+                document.getElementById('prefixForSlashInput').checked = Boolean(guildConfigState.prefixForSlashCommands);
                 document.getElementById('autoroleEnabled').checked = Boolean(guildConfigState.autorole?.enabled);
 
                 document.getElementById('ticketsEnabled').checked = Boolean(guildConfigState.tickets?.enabled);
@@ -1852,6 +2059,8 @@
                 for (const rw of (guildConfigState.leveling?.roleRewards || [])) {
                     addRoleRewardRow(rw);
                 }
+
+                enhanceAllSelectorsWithSearch();
             } catch (_) {
                 showToast('Erro ao carregar configurações do servidor.');
             }
@@ -1875,6 +2084,8 @@
             return {
                 ...base,
                 prefix: rawPrefix,
+                prefixEnabled: document.getElementById('prefixEnabledInput')?.checked !== false,
+                prefixForSlashCommands: Boolean(document.getElementById('prefixForSlashInput')?.checked),
                 autorole: {
                     ...(base.autorole || {}),
                     enabled: document.getElementById('autoroleEnabled').checked,
@@ -1967,7 +2178,13 @@
             const data = await res.json();
             if (res.ok && data.success) {
                 payload.prefix = data.prefix || payload.prefix;
+                payload.prefixEnabled = typeof data.prefixEnabled === 'boolean' ? data.prefixEnabled : payload.prefixEnabled;
+                payload.prefixForSlashCommands = typeof data.prefixForSlashCommands === 'boolean'
+                    ? data.prefixForSlashCommands
+                    : payload.prefixForSlashCommands;
                 document.getElementById('guildPrefixInput').value = payload.prefix;
+                document.getElementById('prefixEnabledInput').checked = payload.prefixEnabled;
+                document.getElementById('prefixForSlashInput').checked = payload.prefixForSlashCommands;
                 guildConfigState = payload;
                 showToast('Configurações salvas!');
             } else {
