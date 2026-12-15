@@ -277,11 +277,77 @@ function sanitizePrefix(rawPrefix) {
     return clean;
 }
 
+function normalizeNestedEmbed(raw = {}) {
+    return {
+        enabled: Boolean(raw.enabled),
+        content: String(raw.content || ''),
+        title: String(raw.title || ''),
+        description: String(raw.description || ''),
+        color: String(raw.color || '#a855f7'),
+        imageUrl: String(raw.imageUrl || '').trim(),
+        footerText: String(raw.footerText || ''),
+        footerIconUrl: String(raw.footerIconUrl || '').trim(),
+        ephemeral: raw.ephemeral !== false
+    };
+}
+
+function normalizeCustomEmbedItem(raw = {}, idx = 0) {
+    const buttons = Array.isArray(raw.buttons)
+        ? raw.buttons.slice(0, 5).map((b, bIdx) => ({
+            id: String(b?.id || `btn_${idx + 1}_${bIdx + 1}`),
+            label: String(b?.label || `Botão ${bIdx + 1}`).slice(0, 80),
+            emoji: String(b?.emoji || '').trim().slice(0, 32),
+            style: ['primary', 'secondary', 'success', 'danger', 'link'].includes(b?.style) ? b.style : 'secondary',
+            url: String(b?.url || '').trim(),
+            actionType: b?.actionType === 'reply_text' ? 'reply_text' : 'embed',
+            replyText: String(b?.replyText || ''),
+            embed: normalizeNestedEmbed(b?.embed || {})
+        }))
+        : [];
+
+    const selectMenu = {
+        enabled: Boolean(raw.selectMenu?.enabled),
+        placeholder: String(raw.selectMenu?.placeholder || 'Escolha uma opção...').slice(0, 150),
+        options: Array.isArray(raw.selectMenu?.options)
+            ? raw.selectMenu.options.slice(0, 25).map((o, oIdx) => ({
+                id: String(o?.id || `opt_${idx + 1}_${oIdx + 1}`),
+                value: String(o?.value || `opt_${oIdx + 1}`).slice(0, 100),
+                label: String(o?.label || `Opção ${oIdx + 1}`).slice(0, 100),
+                description: String(o?.description || '').slice(0, 100),
+                emoji: String(o?.emoji || '').trim().slice(0, 32),
+                actionType: o?.actionType === 'reply_text' ? 'reply_text' : 'embed',
+                replyText: String(o?.replyText || ''),
+                embed: normalizeNestedEmbed(o?.embed || {})
+            }))
+            : []
+    };
+
+    return {
+        id: String(raw.id || `embed_${Date.now()}_${idx + 1}`),
+        name: String(raw.name || `Embed ${idx + 1}`).trim().slice(0, 80) || `Embed ${idx + 1}`,
+        content: String(raw.content || ''),
+        title: String(raw.title || ''),
+        description: String(raw.description || ''),
+        color: String(raw.color || '#a855f7'),
+        imageUrl: String(raw.imageUrl || '').trim(),
+        thumbnailUrl: String(raw.thumbnailUrl || '').trim(),
+        footerText: String(raw.footerText || ''),
+        footerIconUrl: String(raw.footerIconUrl || '').trim(),
+        channelId: String(raw.channelId || '').trim(),
+        lastMessageId: String(raw.lastMessageId || '').trim(),
+        lastChannelId: String(raw.lastChannelId || '').trim(),
+        buttons,
+        selectMenu,
+        updatedAt: Number(raw.updatedAt) || Date.now()
+    };
+}
+
 function defaultGuildConfig() {
     return {
         prefix: DEFAULT_PREFIX,
         prefixEnabled: true,
         prefixForSlashCommands: false,
+        customEmbeds: [],
         autorole: { enabled: false, roleIds: [], roleId: '' },
         tickets: {
             enabled: false,
@@ -427,12 +493,17 @@ function normalizeGuildConfig(saved = {}) {
         }
     }
 
+    const customEmbeds = Array.isArray(saved.customEmbeds)
+        ? saved.customEmbeds.map((item, idx) => normalizeCustomEmbedItem(item, idx))
+        : [];
+
     return {
         ...base,
         ...saved,
         prefix: sanitizePrefix(saved.prefix),
         prefixEnabled: typeof saved.prefixEnabled === 'boolean' ? saved.prefixEnabled : true,
         prefixForSlashCommands: Boolean(saved.prefixForSlashCommands),
+        customEmbeds,
         autorole: {
             ...base.autorole,
             ...(saved.autorole || {}),
@@ -1000,7 +1071,89 @@ app.post('/api/guild/:guildId/config', async (req, res) => {
         prefix: normalized.prefix,
         prefixEnabled: normalized.prefixEnabled,
         prefixForSlashCommands: normalized.prefixForSlashCommands,
+        customEmbeds: normalized.customEmbeds,
         message: 'Configurações salvas com sucesso!'
+    });
+});
+
+app.post('/api/guild/:guildId/embeds/send', async (req, res) => {
+    const sess = getSessionFromReq(req);
+    if (!sess) return res.status(401).json({ error: 'Não autenticado' });
+
+    const { guildId } = req.params;
+    const channelId = String(req.body?.channelId || '').trim();
+    if (!channelId) return res.status(400).json({ error: 'Escolha um canal para enviar o embed.' });
+
+    const normalizedEmbed = normalizeCustomEmbedItem(req.body?.embed || {}, 0);
+    let currentGuild = await getGuildConfig(guildId);
+
+    const bridgeResult = await callBotBridge('/api/bridge/embeds/send', {
+        guildId,
+        channelId,
+        embed: normalizedEmbed
+    });
+
+    if (!bridgeResult.ok) {
+        return res.status(502).json({ error: bridgeResult.error || 'Falha ao enviar embed pelo bot.' });
+    }
+
+    const sentMessageId = String(bridgeResult.data?.messageId || '').trim();
+    const updatedEmbeds = (currentGuild.customEmbeds || []).map(item =>
+        item.id === normalizedEmbed.id
+            ? { ...normalizedEmbed, channelId, lastMessageId: sentMessageId || item.lastMessageId, lastChannelId: channelId }
+            : item
+    );
+    currentGuild = await saveGuildConfig(guildId, { ...currentGuild, customEmbeds: updatedEmbeds });
+    await notifyBotBridge(guildId, currentGuild);
+
+    res.json({
+        ok: true,
+        messageId: sentMessageId,
+        channelId,
+        customEmbeds: currentGuild.customEmbeds,
+        message: 'Embed enviado com sucesso no Discord!'
+    });
+});
+
+app.patch('/api/guild/:guildId/embeds/edit', async (req, res) => {
+    const sess = getSessionFromReq(req);
+    if (!sess) return res.status(401).json({ error: 'Não autenticado' });
+
+    const { guildId } = req.params;
+    const channelId = String(req.body?.channelId || '').trim();
+    const messageId = String(req.body?.messageId || '').trim();
+    if (!channelId || !messageId) {
+        return res.status(400).json({ error: 'Informe o canal e o ID da mensagem a ser editada.' });
+    }
+
+    const normalizedEmbed = normalizeCustomEmbedItem(req.body?.embed || {}, 0);
+    let currentGuild = await getGuildConfig(guildId);
+
+    const bridgeResult = await callBotBridge('/api/bridge/embeds/edit', {
+        guildId,
+        channelId,
+        messageId,
+        embed: normalizedEmbed
+    });
+
+    if (!bridgeResult.ok) {
+        return res.status(502).json({ error: bridgeResult.error || 'Falha ao editar mensagem no Discord.' });
+    }
+
+    const updatedEmbeds = (currentGuild.customEmbeds || []).map(item =>
+        item.id === normalizedEmbed.id
+            ? { ...normalizedEmbed, channelId, lastMessageId: messageId, lastChannelId: channelId }
+            : item
+    );
+    currentGuild = await saveGuildConfig(guildId, { ...currentGuild, customEmbeds: updatedEmbeds });
+    await notifyBotBridge(guildId, currentGuild);
+
+    res.json({
+        ok: true,
+        messageId,
+        channelId,
+        customEmbeds: currentGuild.customEmbeds,
+        message: 'Mensagem do embed editada com sucesso no Discord!'
     });
 });
 
