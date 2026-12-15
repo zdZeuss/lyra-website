@@ -277,9 +277,42 @@ function sanitizePrefix(rawPrefix) {
     return clean;
 }
 
+function sanitizeChannelPrefix(raw, fallback = 'ticket') {
+    const clean = String(raw || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 14);
+    return clean || fallback;
+}
+
+function normalizeTicketOptions(rawOptions, fallbackOptions) {
+    if (!Array.isArray(rawOptions) || rawOptions.length === 0) {
+        return fallbackOptions;
+    }
+    const normalized = rawOptions
+        .map((opt, idx) => {
+            const label = String(opt?.label || '').trim().slice(0, 100);
+            if (!label) return null;
+            const channelPrefix = sanitizeChannelPrefix(opt?.channelPrefix || label, `ticket-${idx + 1}`);
+            const id = String(opt?.id || `${channelPrefix}_${idx + 1}`).trim().slice(0, 80) || `opt_${idx + 1}`;
+            const description = String(opt?.description || '').trim().slice(0, 100);
+            const emoji = String(opt?.emoji || '').trim().slice(0, 32);
+            return { id, label, description, emoji, channelPrefix };
+        })
+        .filter(Boolean)
+        .slice(0, 25);
+
+    return normalized.length > 0 ? normalized : fallbackOptions;
+}
+
 function defaultGuildConfig() {
     return {
         prefix: DEFAULT_PREFIX,
+        prefixEnabled: true,
+        prefixForSlashCommands: false,
         autorole: { enabled: false, roleIds: [], roleId: '' },
         tickets: {
             enabled: false,
@@ -425,10 +458,17 @@ function normalizeGuildConfig(saved = {}) {
         }
     }
 
+    const rawTicketCfg = saved.tickets || {};
+    const ticketLogChannelId = typeof rawTicketCfg.logChannelId === 'string'
+        ? rawTicketCfg.logChannelId.trim()
+        : (typeof rawTicketCfg.transcriptChannelId === 'string' ? rawTicketCfg.transcriptChannelId.trim() : '');
+
     return {
         ...base,
         ...saved,
         prefix: sanitizePrefix(saved.prefix),
+        prefixEnabled: typeof saved.prefixEnabled === 'boolean' ? saved.prefixEnabled : true,
+        prefixForSlashCommands: Boolean(saved.prefixForSlashCommands),
         autorole: {
             ...base.autorole,
             ...(saved.autorole || {}),
@@ -437,19 +477,18 @@ function normalizeGuildConfig(saved = {}) {
         },
         tickets: {
             ...base.tickets,
-            ...(saved.tickets || {}),
-            panelMode: ['select', 'button'].includes(saved.tickets?.panelMode) ? saved.tickets.panelMode : 'select',
-            panelColor: saved.tickets?.panelColor || base.tickets.panelColor,
-            panelFooter: typeof saved.tickets?.panelFooter === 'string'
-                ? saved.tickets.panelFooter
+            ...rawTicketCfg,
+            panelMode: ['select', 'button'].includes(rawTicketCfg.panelMode) ? rawTicketCfg.panelMode : 'select',
+            panelColor: rawTicketCfg.panelColor || base.tickets.panelColor,
+            logChannelId: ticketLogChannelId,
+            panelFooter: typeof rawTicketCfg.panelFooter === 'string'
+                ? rawTicketCfg.panelFooter
                 : base.tickets.panelFooter,
-            controlFooter: typeof saved.tickets?.controlFooter === 'string'
-                ? saved.tickets.controlFooter
+            controlFooter: typeof rawTicketCfg.controlFooter === 'string'
+                ? rawTicketCfg.controlFooter
                 : base.tickets.controlFooter,
-            viewRoleIds: Array.isArray(saved.tickets?.viewRoleIds) ? saved.tickets.viewRoleIds : [],
-            options: Array.isArray(saved.tickets?.options) && saved.tickets.options.length > 0
-                ? saved.tickets.options
-                : base.tickets.options
+            viewRoleIds: Array.isArray(rawTicketCfg.viewRoleIds) ? rawTicketCfg.viewRoleIds : [],
+            options: normalizeTicketOptions(rawTicketCfg.options, base.tickets.options)
         },
         blackHole: {
             ...base.blackHole,
@@ -728,7 +767,7 @@ async function callBotBridge(endpoint, payload) {
     return { ok: true, data };
 }
 
-async function syncGuildPrefixToBot(guildId, prefix) {
+async function syncGuildPrefixToBot(guildId, prefix, prefixEnabled = true, prefixForSlashCommands = false) {
     const bridgeUrl = process.env.BRIDGE_URL?.trim();
     if (!bridgeUrl) return;
     const cleanBase = bridgeUrl.replace(/\/$/, '');
@@ -739,7 +778,11 @@ async function syncGuildPrefixToBot(guildId, prefix) {
                 'Content-Type': 'application/json',
                 ...(process.env.BRIDGE_SECRET?.trim() ? { 'x-bridge-secret': process.env.BRIDGE_SECRET.trim() } : {})
             },
-            body: JSON.stringify({ prefix })
+            body: JSON.stringify({
+                prefix,
+                prefixEnabled,
+                prefixForSlashCommands
+            })
         });
     } catch (err) {
         console.error('Erro ao sincronizar prefixo com o bot:', err.message);
@@ -747,7 +790,12 @@ async function syncGuildPrefixToBot(guildId, prefix) {
 }
 
 async function notifyBotBridge(guildId, data, extra = {}) {
-    await syncGuildPrefixToBot(guildId, sanitizePrefix(data?.prefix));
+    await syncGuildPrefixToBot(
+        guildId,
+        sanitizePrefix(data?.prefix),
+        typeof data?.prefixEnabled === 'boolean' ? data.prefixEnabled : true,
+        Boolean(data?.prefixForSlashCommands)
+    );
     try {
         await callBotBridge('/api/bridge/sync', { guildId, module: 'dashboard', data, ...extra });
     } catch (err) {
@@ -979,7 +1027,13 @@ app.post('/api/guild/:guildId/config', async (req, res) => {
 
     await notifyBotBridge(guildId, normalized, { sendBlackHoleNow });
 
-    res.json({ success: true, prefix: normalized.prefix, message: 'Configurações salvas com sucesso!' });
+    res.json({
+        success: true,
+        prefix: normalized.prefix,
+        prefixEnabled: normalized.prefixEnabled,
+        prefixForSlashCommands: normalized.prefixForSlashCommands,
+        message: 'Configurações salvas com sucesso!'
+    });
 });
 
 app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
