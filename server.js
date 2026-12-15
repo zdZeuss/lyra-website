@@ -1,3 +1,32 @@
+const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const app = express();
+const PORT = process.env.PORT || 10000;
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const DB_FILE = path.join(DATA_DIR, 'database.json');
+const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
+const INDEX_FILE = path.join(__dirname, 'index.html');
+const SESSION_SECRET = process.env.SESSION_SECRET || 'lyra-secret';
+const DEFAULT_PREFIX = '?';
+const DEFAULT_BLACKHOLE_NOTICE = '⚠️ Canal de segurança do Buraco Negro.';
+const DEFAULT_LOG_CHANNELS = {};
+const ADMIN_BADGES = {};
+const CUSTOM_ROLE_MAP = {};
+
+let cachedExternalRoles = {};
+let lastExternalRolesFetchAt = 0;
+
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true }));
+
+async function getMongoDb() {
+    return null;
+}
+function writeLocalRoleCache() {}
+async function loadRoleCache() {}
 async function persistRoleCache(mapObj) {
     cachedExternalRoles = mapObj;
     writeLocalRoleCache(mapObj);
