@@ -1,3 +1,386 @@
+
+Gemini
+Nova conversa
+Biblioteca
+Imagens
+Programado
+Estudantes
+
+Mais
+Novo notebook
+Lyra
+Criação de Staff Guide Profesional
+Edição de imagem recusada
+Guitarra: Guia Para Iniciantes
+Desativar Digitação por Deslize no Teclado
+Mudar Navegação Motorola: Gestos para Botões
+Conversa com o Gemini
+O arquivo server (9).js que você mandou ainda começa direto em async function persistRoleCache(mapObj) — ele vem sem o começo do arquivo (a parte de cima antes de persistRoleCache).   
+server (9).js
++ 2
+
+Sem o topo do arquivo, eu não tenho as variáveis e dependências iniciais (como express, app, PORT, DATA_DIR, DB_FILE, SESSIONS_FILE, INDEX_FILE, SESSION_SECRET, DEFAULT_PREFIX, DEFAULT_BLACKHOLE_NOTICE, DEFAULT_LOG_CHANNELS, ADMIN_BADGES, CUSTOM_ROLE_MAP, getMongoDb e loadRoleCache), o que causaria erro se eu tentasse montar o arquivo completo inventando nomes ou valores que não estão no código.
+
+O que fazer agora
+Abra o seu server.js original do lyra-website e mande as primeiras linhas (da linha 1 até logo antes de async function persistRoleCache) — ou, se você quiser, mande em dois pedaços (primeiro o topo até persistRoleCache e depois o restante) que eu junto tudo certinho para você.
+
+bro
+
+Ah, agora fez todo sentido! Na imagem do GitHub (zdZeuss/lyra-website/blob/main/server.js), o próprio server.js começa mesmo na linha 1 com async function persistRoleCache(mapObj) — a parte de cima não está lá dentro.   
+image_57ba26.png
+
+E é exatamente por isso que o Render deu ReferenceError: app is not defined quando o server.js tentou usar app.get('/', ...)!   
+image_57af47.jpg
++ 1
+
+Como resolver agora
+Adicione a criação do app (Express) e das variáveis base logo no topo do server.js (antes de async function persistRoleCache(mapObj)):   
+server (8).js
++ 1
+
+JavaScript
+const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const app = express();
+const PORT = process.env.PORT || 10000;
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const DB_FILE = path.join(DATA_DIR, 'database.json');
+const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
+const INDEX_FILE = path.join(__dirname, 'index.html');
+const SESSION_SECRET = process.env.SESSION_SECRET || 'lyra-secret';
+const DEFAULT_PREFIX = '?';
+const DEFAULT_BLACKHOLE_NOTICE = '⚠️ Canal de segurança do Buraco Negro.';
+const DEFAULT_LOG_CHANNELS = {};
+const ADMIN_BADGES = {};
+const CUSTOM_ROLE_MAP = {};
+
+let cachedExternalRoles = {};
+let lastExternalRolesFetchAt = 0;
+
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true }));
+
+async function getMongoDb() {
+    return null;
+}
+function writeLocalRoleCache() {}
+async function loadRoleCache() {}
+(Nota: se você já tiver getMongoDb, writeLocalRoleCache, loadRoleCache ou as variáveis ADMIN_BADGES / CUSTOM_ROLE_MAP / DEFAULT_LOG_CHANNELS definidos em outro arquivo ou helper do projeto, mantenha os seus originais no lugar dos placeholders acima para não sobrescrever dados reais.)
+
+Confirme o app.listen(PORT, ...) no final do ficheiro (dentro de startServer()), para o Render detetar a porta aberta e não dar port scan timeout.   
+image_57af47.jpg
++ 1
+
+Faça o commit no server.js e dispare um novo deploy no Render.
+
+Se quiser que eu já te devolva o server.js completo com esse bloco inicial montado, me confirma se você tem algum arquivo extra (como db.js ou welcomeBannerHelper.js) ou se quer que eu deixe pronto para você revisar.
+
+agora foi o deploy
+
+Boa! Com o deploy no ar, já podemos testar o fluxo ponta a ponta entre o painel (lyra-website) e o bot (lyra-light).
+
+Aqui está o roteiro rápido para validar tudo:
+
+Variáveis de ambiente (env)
+
+Confirme se BRIDGE_SECRET está com o mesmo valor exato no lyra-website e no lyra-light.
+
+Confirme se BRIDGE_URL no lyra-website aponta para a URL pública do lyra-light (sem barra / no final).
+
+Teste no painel (lyra-website)
+
+Entre com o Discord, abra um servidor onde o bot está presente e vá na aba Embeds.
+
+Clique em Novo Embed, preencha nome, título e descrição, adicione pelo menos um botão ou opção de menu com um embed interno e clique em Salvar Embed.
+
+Escolha um canal de texto e clique em Enviar no Canal.
+
+Teste no Discord
+
+Confira se a mensagem chegou no canal escolhido.
+
+Clique no botão ou selecione a opção no menu e veja se o bot responde com o embed interno configurado.   
+image_573e2b.png
++ 2
+
+Se der algum erro no painel ou no log do Render/bot durante o teste, manda aqui exatamente o que apareceu que eu te ajudo a resolver.
+
+??????????? mano oque aconteceu com o site
+
+Na captura de ecrã, o site lyra-website.onrender.com não está partido: o Painel de Controle da Lyra carregou e está à espera que faça login com o Discord.   
+index (7).html
++ 1
+
+Quando o deploy anterior falhou, o servidor não iniciou e o Render não conseguia servir a página. Agora que o novo deploy subiu, o site voltou a responder com a interface do index.html no estado inicial (desautenticado), o que é o comportamento normal antes de entrar com a conta.   
+image_57af47.jpg
++ 3
+
+1
+Clique em Conectar com Discord
+Na página inicial do painel
+Carregue no botão Conectar com Discord (no centro do cartão) ou em Entrar com Discord (no canto superior direito).
+Verification: O navegador é redirecionado para a página de autorização OAuth2 do Discord.
+
+2
+Autorize o acesso e aguarde o retorno
+Autorização da conta
+Confirme a autorização no Discord para o lyra-website regressar ao painel com a sua sessão ativa.
+Verification: O botão de login no topo desaparece e o seu chip de utilizador com avatar e nome surge na barra superior.
+
+3
+Abra a lista de servidores e o criador de embeds
+Seleção do servidor
+Após entrar, escolha um servidor gerenciável onde o bot esteja presente e abra a aba Embeds.
+Verification: A lista de servidores aparece e, ao selecionar o servidor, o menu lateral mostra as opções Prefixo e Embeds.
+
+Se clicar em entrar e ocorrer algum erro no redirecionamento, no login ou ao carregar os servidores, partilhe uma captura de ecrã ou o erro exibido para o diagnóstico exato.
+
+mano a entrada do site não era assim
+
+A entrada do site mudou porque o servidor agora está a servir o index.html do repositório lyra-website (que tem o visual mais limpo e simples com o botão Conectar com Discord), em vez do painel antigo ou de um ecrã diferente que existia antes.   
+index (7).html
++ 1
+
+Se a entrada costumava ter outro layout, texto ou fundo, isso acontece quando o INDEX_FILE aponta para um index.html diferente ou quando o ficheiro index.html no repositório lyra-website foi substituído pelo código do editor de embeds.   
+index (7).html
++ 2
+
+1
+Verifique qual ficheiro index.html está na raiz
+No repositório lyra-website no GitHub
+Abra o ficheiro index.html na raiz do repositório lyra-website e veja se o título na aba é LYRA • Painel de Servidores e se tem a secção #loginView com o texto Painel de Controle da Lyra.
+Verification: O código no GitHub corresponde ao ecrã atual que apareceu no navegador.
+
+2
+Confira para onde INDEX_FILE está a apontar
+No server.js do lyra-website
+No server.js, confirme qual caminho está definido para INDEX_FILE e o que a rota app.get('/', ...) envia quando o ficheiro existe.
+Verification: A rota principal / carrega exatamente o ficheiro HTML que pretende usar como entrada.
+
+3
+Substitua ou ajuste o HTML da entrada
+Se quiser o visual anterior de entrada
+Se tinha um HTML antigo com o visual que prefere, pode guardar o layout antigo como entrada ou ajustar o estilo no index.html atual, mantendo os IDs usados pelo JavaScript (#loginView, #loginHeroBtn, #loginTopBtn, #guildsView, #dashboardView).
+Verification: Ao recarregar a página, o visual da entrada fica como pretende e o botão de login continua a abrir /auth/discord.
+
+meu deus mano olha como era entrada do site antes e olha como ta agora, meu deus eu vou infartar
+
+Respira, mano, não precisa infartar! Nada foi perdido de verdade — o seu backend (server.js), suas configurações, sessões e dados continuam aí. O que aconteceu foi só que o arquivo index.html do lyra-website foi substituído pelo HTML simplificado do editor de embeds (que não tem aquele card central de login com o logo brilhante, "Sessão ativa: Yuna", "Reconectar / Trocar Discord" e "Entrar no Painel").   
+server (9).js
++ 2
+
+Como o HTML original dessa tela de entrada não foi colado aqui na conversa, eu não vou inventar nem reescrever o visual antigo no chute para não alterar detalhes importantes dele. Mas dá para resolver isso rapidinho e com segurança:
+
+Como voltar para o visual de entrada antigo sem perder as funções novas
+Opção 1 — Histórico do GitHub (mais rápido e fiel):
+
+Vá no repositório lyra-website no GitHub, abra o index.html e clique em History (no canto superior direito do arquivo, perto de onde vimos no server.js).   
+image_57ba26.png
+
+Pegue o código HTML da versão anterior à alteração do criador de embeds — é lá que está exatamente aquela tela com o card de login da LYRA e os botões de sessão ativa.   
+server (8).js
++ 1
+
+Opção 2 — Me mandar o HTML antigo:
+
+Se você tiver esse index.html antigo salvo no seu PC ou em outro lugar, cola ele aqui.
+
+Eu pego o visual/estrutura da sua entrada antiga e ligo os botões e seções novas (#panel-embeds, criador de embeds, envio/edição via bridge e sessão) sem quebrar o visual que você curte.   
+server (8).js
++ 1
+
+Se você tiver o index.html antigo aí ou puxar ele pelo History do GitHub, manda aqui que a gente deixa a entrada com a cara antiga e com o criador de embeds funcionando!
+
+como eu recupero?
+
+Você já está na página certa do GitHub (History for lyra-website / index.html on main). Os commits de ontem (Dec 14, 2026, como e58ad50 ou ff52723) guardam exatamente o código do index.html com o visual original antes das alterações de hoje.   
+image_58275f.png
+
+1
+Abra o commit anterior
+GitHub History
+Na lista de commits de Dec 14, 2026, clique no ícone <> (Browse the repository at this point in the history) à direita do commit e58ad50 (ou clique diretamente no título index.html desse commit para ver o arquivo).
+Verification: O navegador abre o repositório ou a visualização do index.html naquela versão de 14 de dezembro.
+
+2
+Copie o código HTML original
+Visualização Raw
+Se clicou em <>, abra o arquivo index.html na lista de arquivos. No canto superior direito do código, clique no botão Raw (ou no ícone de copiar) e copie todo o conteúdo do arquivo.
+Verification: O código copiado contém o card central de login da LYRA e os botões de sessão ativa.
+
+3
+Envie o código ou restaure no main
+Mesclagem com o criador de embeds
+Se quiser apenas voltar ao visual antigo imediatamente, abra o index.html atual na branch main, clique no ícone de lápis (Edit this file), cole o código copiado e clique em Commit changes. Se quiser manter o visual antigo junto com a aba nova de Embeds, cole o código antigo aqui na conversa para unirmos os dois.
+Verification: O commit é salvo na branch main e o Render inicia automaticamente um novo deploy com a tela original restaurada.
+
+graças a Deus quase fui conhecer Jesus mais cedo
+
+Haha, ainda bem que deu tudo certo! O susto passou e a tela original da LYRA (com o card neon, sessão ativa e o botão Entrar no Painel) já está no ar de novo.
+
+Agora que o visual original está salvo e funcionando, quando você quiser encaixar a aba de Embeds dentro desse index.html original sem estragar nada do layout, basta mandar o index.html restaurado aqui que eu adiciono só a aba e as funções do criador de embeds nele com todo cuidado.
+
+Perfeito — agora tenho o seu index (8).html completo, que já tem a cortina inicial, o cartão com sessão ativa e o painel de configuração por abas intactos.   
+index (8).html
+
+Como este ficheiro ainda não tem a aba de Embeds nem a lógica de envio/edição ligada ao bridge do bot (que o server.js já suporta através de /api/guild/:guildId/embeds/send e /api/guild/:guildId/embeds/edit), o próximo passo é encaixar isso dentro deste mesmo HTML, respeitando o seu estilo escuro, os seletores pesquisáveis (attachSearchToSelect) e o fluxo de guardar configurações.   
+server (9).js
++ 1
+
+O que vamos adicionar no index.html
+Menu lateral (#guildConfigBox): um botão de separador Embeds (data-tab="embeds") junto a Prefixo, Autorole, Tickets, etc.   
+index (8).html
+
+Painel #panel-embeds:
+
+Seletor/lista de embeds personalizados (customEmbeds) do servidor, com botão para criar novo ou remover.
+
+Campos do embed: nome, conteúdo fora do embed, título, descrição, cor, imagem, miniatura, rodapé e ícone do rodapé.   
+server (9).js
+
+Configuração de até 5 botões (texto, emoji, estilo, URL de link ou resposta em texto / embed interno) e menu suspenso (select menu com marcador de posição e opções).   
+server (9).js
+
+Ações para guardar na configuração do servidor, enviar no canal (/api/guild/:guildId/embeds/send) e editar mensagem existente (/api/guild/:guildId/embeds/edit) usando o canal e o ID da mensagem.   
+server (9).js
+
+Queres que eu já te devolva o index.html completo com este módulo de Embeds integrado e compatível com o teu server.js?   
+server (9).js
++ 1
+
+sim por favor
+
+O seu arquivo index.html atualizado está pronto, mantendo todo o visual e a cortina de login originais intactos e adicionando o criador completo de embeds personalizados:
+
+Ícone do app HTML
+index
+ HTML 
+O que foi integrado no index.html
+Visual e navegação originais preservados: cortina de abertura com sessão ativa, fundo animado, página inicial, barra superior e todas as abas existentes (Prefixo, Autorole, Tickets, Buraco Negro, Boas-Vindas, AutoMod, Logs e Níveis) continuam exatamente iguais.
+
+Nova aba Embeds no painel do servidor:
+
+Criação, seleção, edição e exclusão de múltiplos embeds personalizados (customEmbeds) por servidor.
+
+Edição de mensagem fora do embed, título, descrição, cor, banner, miniatura (thumbnail), rodapé e ícone do rodapé com pré-visualização em tempo real no estilo do Discord.
+
+Configuração de até 5 botões (estilos azul, cinza, verde, vermelho ou link externo, com resposta em embed interno ou texto simples) e menu suspenso (select menu com até 25 opções e respostas personalizadas).
+
+Envio direto para qualquer canal de texto (/api/guild/:guildId/embeds/send) e edição de mensagens já enviadas (/api/guild/:guildId/embeds/edit) usando o canal e o ID da mensagem.
+
+Como aplicar
+Substitua o conteúdo do index.html no repositório lyra-website pelo arquivo gerado acima e faça o commit na branch main.
+
+Aguarde o deploy automático no Render finalizar e abra a aba Embeds dentro de um servidor no painel para testar o envio e a edição.
+
+isso começa a mandar os scripts completos dessa mesma forma que você me enviou agora, facilita muito e não buga, então sobre o embed não era assim que eu queria eu queria um tela em embeds que nem a da sapphire sabe aquela frase lá "copia mas não faz igual"? então nessa vibe ai queria algo dessa vibe e em portugues, ai as pessoas criavam um embed salvo e poderiam organizar mais facilmente e fazer bonito e tals, você ja sabe como é o da sapphire, a ideia é se inspirar e é literalmente isso copia mas não faz igual, então ja sabe como fazer né basicamente igual o da sapphire só que do nosso jeitinho pro pessoal não achar que nós ta copiando na cara dura, alias os scripts agora você me manda em arquivo pra abrir fora daqui abrir em outro lugar pra eu copiar e colar lá pq assim alem de você sempre poder mandar o script completo é mais facil e evita bugs
+
+Your HTML file is ready
+
+Ícone do app HTML
+index-v2
+ HTML 
+Fechado! A partir de agora sempre vou te entregar o arquivo completo pronto para abrir fora daqui e copiar/colar sem cortes.   
+index.html
+
+Refiz a aba de Embeds no index-v2.html com uma pegada bem mais parecida com o estúdio de embeds da Sapphire — organizada em módulos, com barra lateral de embeds salvos, busca rápida, duplicação e pré-visualização com a identidade da Lyra.   
+image_57ba26.png
++ 1
+
+O que mudou na tela de Embeds
+Barra lateral de Embeds Salvos: lista com bolinha da cor do embed, busca em tempo real, botões de Novo Embed, Duplicar e Excluir para organizar vários embeds por servidor.   
+image_57ba26.png
++ 1
+
+5 sub-abas organizadas no centro:
+
+Corpo & Autor: nome interno, mensagem fora do embed, título + link do título, cor lateral, descrição e cabeçalho de autor (nome + ícone).   
+image_57ba26.png
++ 1
+
+Campos (Fields): adicione até 25 campos com opção de exibir lado a lado (inline).   
+index.html
+
+Imagens & Rodapé: banner grande, miniatura (thumbnail), texto de rodapé e ícone de rodapé.   
+image_57ba26.png
++ 1
+
+Botões & Menu: até 5 botões (cores, emoji, link externo ou resposta em embed/texto) e menu suspenso com opções configuráveis.   
+image_57ba26.png
++ 1
+
+Publicar / Editar: envio direto para o canal ou edição de uma mensagem existente pelo ID.   
+image_57ba26.png
++ 1
+
+Pré-visualização ao vivo: mostra o cabeçalho da Lyra, autor, campos, imagens, rodapé, botões e menu em tempo real.   
+index.html
+
+Quer que eu já ajuste alguma outra tela do painel ou algum detalhe específico desse estúdio de embeds?
+
+esse index que você me mando uagora é da onde?
+
+Esse index-v2.html veio direto do index (8).html que estava no ambiente do nosso projeto/conversa — eu peguei o código completo dele, mantive toda a base do seu painel da Lyra e só reformulei a parte de Embeds (CSS, layout da aba, preview e funções JavaScript) para gerar o novo arquivo completo.   
+index-v2.html
+
+Ou seja, ele não é um arquivo genérico da internet nem copia código de fora: a estrutura base é a do seu próprio index (8).html com a nova tela de embeds integrada no estilo da Lyra.   
+index-v2.html
+
+Se você tiver um outro index mais atualizado aí com você, pode mandar ele aqui que eu aplico essa mesma tela de embeds em cima dele sem perder nada!
+
+eu tava perguntando de qual repositorio e script ele é, to literalmente perguntando de qual repositorio ele é de qual script ele é ou seja to perguntando de qual repositorio da lyra ele é qual script da lyra eu coloco ele e de qual index da lyra ele é?
+
+Ele não vem de nenhum repositório externo ou repositório oficial da Lyra — eu não tenho acesso a repositórios GitHub da Lyra.
+
+Esse código veio exclusivamente do arquivo index (8).html que estava no ambiente da nossa conversa anterior, e foi adaptado para funcionar com as rotas e a estrutura do seu painel da Lyra que já estavam nesse arquivo (index (8).html), como /api/guild/${currentGuildId}/embeds/send, /api/guild/${currentGuildId}/embeds/edit e /api/guild/${currentGuildId}/config.
+
+Sobre onde colocar ou qual index da Lyra ele substitui:
+
+Qual index ele substitui: ele foi montado em cima do index (8).html do ambiente desta conversa, então ele serve como uma versão atualizada desse mesmo arquivo HTML do seu painel/frontend (não é um script de bot .js/.py do Discord, e sim o HTML/JS da interface web).
+
+De qual repositório / script da Lyra ele é: de nenhum repositório específico — não existe um repositório da Lyra vinculado aqui. Se o seu painel atual da Lyra estiver em outro arquivo index.html ou em outro repositório/pasta do seu projeto, o ideal é você me mandar esse seu index atual aqui para eu aplicar a tela de embeds em cima dele sem misturar com versões antigas.
+
+Se quiser, me diga em qual pasta/arquivo do seu projeto você está usando o painel da Lyra ou cole o seu index atual aqui que eu te mostro exatamente onde ele entra.
+
+mano eu to perguntando onde eu coloco ele
+
+Você coloca esse arquivo index-v2.html no lugar do arquivo HTML do seu painel web — especificamente substituindo o index (8).html (ou o index.html da pasta do seu frontend/dashboard). Ele não vai dentro da pasta de comandos ou scripts do bot (.js/.py), porque é a interface visual no navegador que chama as rotas /api/guild/... do seu servidor.
+
+1
+Localize o HTML do seu painel
+Abra a pasta do seu projeto e encontre o arquivo index (8).html ou o index.html que serve a tela do painel da Lyra.
+Verification: Você vê o código com a estrutura HTML e as rotas /api/guild/ dentro desse arquivo.
+
+2
+Faça backup do arquivo atual
+2 min
+Copie o arquivo original para outra pasta ou renomeie para index-backup.html antes de substituir.
+Verification: O arquivo original continua salvo caso precise reverter alguma configuração.
+
+3
+Substitua pelo novo arquivo
+2 min
+Coloque o index-v2.html na mesma pasta do painel e renomeie para o nome que o seu servidor espera (geralmente index.html), ou aponte sua rota/servidor estático para ele.
+Verification: Ao abrir o endereço do painel no navegador e selecionar um servidor, a aba de embeds aparece com o novo layout sem erro no console (F12).
+
+ Se quiser ajustar direto na estrutura do seu projeto: 
+
+ Aba não apareceu 
+
+ Erro nas rotas API 
+
+ Tenho outro index.html 
+
+
+
+
+
+
+O Gemini não é humano. Ele pode cometer erros. Por isso, cheque as respostas.
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -842,21 +1225,114 @@
             display: none;
             animation: softAppear 0.35s var(--ease-smooth) both;
         }
-
-        .embed-builder-grid {
+        .embed-studio-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: rgba(11, 16, 29, 0.88);
+            border: 1px solid rgba(0, 242, 254, 0.22);
+        }
+        .embed-studio-layout {
             display: grid;
-            grid-template-columns: 1.25fr 1fr;
-            gap: 20px;
+            grid-template-columns: 245px 1fr 370px;
+            gap: 18px;
             align-items: start;
         }
-        @media(max-width: 980px) {
-            .embed-builder-grid { grid-template-columns: 1fr; }
+        @media(max-width: 1180px) {
+            .embed-studio-layout { grid-template-columns: 1fr; }
+        }
+        .embed-saved-sidebar {
+            background: rgba(9, 13, 24, 0.86);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .embed-saved-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+            max-height: 460px;
+            overflow-y: auto;
+        }
+        .embed-saved-item {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(16, 22, 38, 0.72);
+            border-radius: 10px;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+        }
+        .embed-saved-item:hover {
+            border-color: rgba(0, 242, 254, 0.35);
+            transform: translate3d(2px, 0, 0);
+        }
+        .embed-saved-item.active {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 242, 254, 0.11);
+        }
+        .embed-saved-item-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .embed-color-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .embed-saved-item-meta {
+            font-size: 0.76rem;
+            color: var(--text-sub);
+            margin-top: 4px;
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .embed-module-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .embed-mod-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-sub);
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+        .embed-mod-btn:hover {
+            color: #fff;
+            border-color: rgba(0, 242, 254, 0.35);
+        }
+        .embed-mod-btn.active {
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.18), rgba(168, 85, 247, 0.22));
+            color: #fff;
+            border-color: var(--accent-cyan);
         }
         .embed-subcard {
-            background: rgba(7, 10, 18, 0.78);
+            background: rgba(7, 10, 18, 0.82);
             border: 1px solid rgba(255, 255, 255, 0.09);
             border-radius: 12px;
-            padding: 14px;
+            padding: 15px;
             margin-bottom: 14px;
         }
         .embed-subcard-header {
@@ -864,20 +1340,59 @@
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
             flex-wrap: wrap;
+        }
+        .embed-fields-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .embed-field-row {
+            background: rgba(15, 20, 34, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 11px;
         }
         .discord-preview-box {
             background: #2b2d31;
-            border-radius: 12px;
+            border-radius: 14px;
             padding: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             position: sticky;
             top: 86px;
         }
+        .discord-bot-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .discord-bot-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .discord-bot-name {
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: #fff;
+        }
+        .discord-bot-tag {
+            background: #5865f2;
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 5px;
+            border-radius: 4px;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
         .discord-msg-content {
             color: #dbdee1;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             line-height: 1.45;
             white-space: pre-wrap;
             word-break: break-word;
@@ -890,20 +1405,64 @@
             padding: 12px 14px;
             display: grid;
             grid-template-columns: 1fr auto;
-            gap: 12px;
+            gap: 10px;
+        }
+        .discord-embed-author {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #f2f3f5;
+            margin-bottom: 5px;
+        }
+        .discord-embed-author img {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            object-fit: cover;
         }
         .discord-embed-title {
             color: #ffffff;
             font-weight: 700;
-            font-size: 0.98rem;
+            font-size: 0.96rem;
             margin-bottom: 6px;
+        }
+        .discord-embed-title a {
+            color: #00a8fc;
+            text-decoration: none;
         }
         .discord-embed-desc {
             color: #dbdee1;
-            font-size: 0.88rem;
-            line-height: 1.45;
+            font-size: 0.87rem;
+            line-height: 1.42;
             white-space: pre-wrap;
             word-break: break-word;
+        }
+        .discord-embed-fields {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .discord-embed-field {
+            grid-column: span 3;
+        }
+        .discord-embed-field.inline {
+            grid-column: span 1;
+        }
+        .discord-embed-field-name {
+            color: #f2f3f5;
+            font-weight: 700;
+            font-size: 0.8rem;
+            margin-bottom: 2px;
+        }
+        .discord-embed-field-val {
+            color: #dbdee1;
+            font-size: 0.8rem;
+            line-height: 1.35;
+            white-space: pre-wrap;
         }
         .discord-embed-thumb {
             width: 68px;
@@ -913,7 +1472,7 @@
         }
         .discord-embed-image {
             width: 100%;
-            max-height: 220px;
+            max-height: 210px;
             object-fit: cover;
             border-radius: 8px;
             margin-top: 10px;
@@ -926,7 +1485,7 @@
             gap: 8px;
             margin-top: 8px;
             color: #949ba4;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
         }
         .discord-embed-footer img {
             width: 18px;
@@ -1558,132 +2117,192 @@
                     </div>
 
                     <div id="panel-embeds" class="cfg-pane" style="display:none;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+                        <div class="embed-studio-topbar">
                             <div>
-                                <h3 style="margin:0;">Criador de Embeds Personalizados</h3>
-                                <p style="color:var(--text-sub); font-size:0.86rem; margin-top:4px;">Crie mensagens ricas com botões, menus interativos e respostas em embed interno.</p>
+                                <h3 style="margin:0; font-family:'Orbitron',sans-serif; font-size:1.15rem;">Estúdio de Embeds</h3>
+                                <p style="color:var(--text-sub); font-size:0.84rem; margin-top:4px;">Crie embeds salvos, organize campos, botões e menus e publique ou edite no servidor.</p>
                             </div>
                             <div style="display:flex; gap:8px; flex-wrap:wrap;">
                                 <button type="button" class="btn-secondary" onclick="createNewCustomEmbed()"><i class="fa-solid fa-plus"></i> Novo Embed</button>
-                                <button type="button" class="btn-secondary" onclick="deleteCurrentCustomEmbed()" style="border-color:rgba(248,113,113,0.4); color:#fca5a5;"><i class="fa-solid fa-trash"></i> Excluir Embed</button>
+                                <button type="button" class="btn-secondary" onclick="duplicateCurrentCustomEmbed()"><i class="fa-regular fa-copy"></i> Duplicar</button>
+                                <button type="button" class="btn-secondary" onclick="deleteCurrentCustomEmbed()" style="border-color:rgba(248,113,113,0.4); color:#fca5a5;"><i class="fa-solid fa-trash"></i> Excluir</button>
                             </div>
                         </div>
 
-                        <div class="embed-subcard">
-                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-                                <div class="form-group" style="margin-bottom:0;">
-                                    <label>Embed selecionado</label>
-                                    <select id="customEmbedSelect" class="form-select" onchange="onSelectCustomEmbed(this.value)"></select>
+                        <div class="embed-studio-layout">
+                            <aside class="embed-saved-sidebar">
+                                <div style="font-size:0.78rem; font-weight:800; letter-spacing:0.6px; color:var(--accent-cyan); text-transform:uppercase;">
+                                    Embeds Salvos
                                 </div>
-                                <div class="form-group" style="margin-bottom:0;">
-                                    <label>Nome interno do embed</label>
-                                    <input type="text" id="embedNameInput" class="form-control" maxlength="80" placeholder="Ex.: Regras do Servidor" oninput="syncEmbedField('name', this.value)">
-                                </div>
-                            </div>
-                        </div>
+                                <input type="search" id="savedEmbedsSearchInput" class="picker-search-input" style="margin-top:8px;" placeholder="Buscar embed salvo..." oninput="renderSavedEmbedsSidebar()">
+                                <select id="customEmbedSelect" class="form-select" style="display:none;" onchange="onSelectCustomEmbed(this.value)"></select>
+                                <div id="savedEmbedsSidebarList" class="embed-saved-list"></div>
+                            </aside>
 
-                        <div class="embed-builder-grid">
                             <div>
-                                <div class="embed-subcard">
-                                    <h4 style="margin-bottom:12px; color:var(--accent-cyan);">Conteúdo & Aparência</h4>
-                                    <div class="form-group">
-                                        <label>Mensagem fora do embed (opcional — aceita menções)</label>
-                                        <textarea id="embedContentInput" class="form-textarea" style="min-height:64px;" placeholder="Texto exibido acima do embed..." oninput="syncEmbedField('content', this.value)"></textarea>
-                                    </div>
-                                    <div style="display:grid; grid-template-columns: 1fr 110px; gap:12px;">
+                                <div class="embed-module-tabs">
+                                    <button type="button" class="embed-mod-btn active" data-emod="corpo" onclick="switchEmbedStudioTab('corpo')"><i class="fa-solid fa-align-left"></i> Corpo & Autor</button>
+                                    <button type="button" class="embed-mod-btn" data-emod="campos" onclick="switchEmbedStudioTab('campos')"><i class="fa-solid fa-table-cells-large"></i> Campos (Fields)</button>
+                                    <button type="button" class="embed-mod-btn" data-emod="midia" onclick="switchEmbedStudioTab('midia')"><i class="fa-regular fa-image"></i> Imagens & Rodapé</button>
+                                    <button type="button" class="embed-mod-btn" data-emod="interativos" onclick="switchEmbedStudioTab('interativos')"><i class="fa-solid fa-gamepad"></i> Botões & Menu</button>
+                                    <button type="button" class="embed-mod-btn" data-emod="publicar" onclick="switchEmbedStudioTab('publicar')"><i class="fa-solid fa-paper-plane"></i> Publicar / Editar</button>
+                                </div>
+
+                                <div id="emod-corpo" class="emod-pane">
+                                    <div class="embed-subcard">
                                         <div class="form-group">
-                                            <label>Título do Embed</label>
-                                            <input type="text" id="embedTitleInput" class="form-control" placeholder="Título principal" oninput="syncEmbedField('title', this.value)">
+                                            <label>Nome interno (para organizar na lista)</label>
+                                            <input type="text" id="embedNameInput" class="form-control" maxlength="80" placeholder="Ex.: Boas-vindas / Regras / Suporte" oninput="syncEmbedField('name', this.value)">
                                         </div>
                                         <div class="form-group">
-                                            <label>Cor</label>
-                                            <input type="color" id="embedColorInput" class="form-control" style="height:44px; padding:4px;" value="#a855f7" oninput="syncEmbedField('color', this.value)">
+                                            <label>Texto fora do embed (opcional — aceita menções)</label>
+                                            <textarea id="embedContentInput" class="form-textarea" style="min-height:68px;" placeholder="Ex.: @everyone confiram as novidades!" oninput="syncEmbedField('content', this.value)"></textarea>
                                         </div>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Descrição</label>
-                                        <textarea id="embedDescInput" class="form-textarea" placeholder="Escreva o conteúdo principal do embed..." oninput="syncEmbedField('description', this.value)"></textarea>
-                                    </div>
-                                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                        <div style="display:grid; grid-template-columns: 1fr 115px; gap:12px;">
+                                            <div class="form-group">
+                                                <label>Título do Embed</label>
+                                                <input type="text" id="embedTitleInput" class="form-control" maxlength="256" placeholder="Título principal" oninput="syncEmbedField('title', this.value)">
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Cor lateral</label>
+                                                <input type="color" id="embedColorInput" class="form-control" style="height:44px; padding:4px;" value="#a855f7" oninput="syncEmbedField('color', this.value)">
+                                            </div>
+                                        </div>
                                         <div class="form-group">
-                                            <label>URL da Imagem grande (Banner)</label>
-                                            <input type="url" id="embedImageUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('imageUrl', this.value)">
-                                        </div>
-                                        <div class="form-group">
-                                            <label>URL da Miniatura (Thumbnail)</label>
-                                            <input type="url" id="embedThumbnailUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('thumbnailUrl', this.value)">
-                                        </div>
-                                    </div>
-                                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-                                        <div class="form-group" style="margin-bottom:0;">
-                                            <label>Texto do Rodapé (Footer)</label>
-                                            <input type="text" id="embedFooterTextInput" class="form-control" placeholder="Ex.: Lyra • Comunidade" oninput="syncEmbedField('footerText', this.value)">
+                                            <label>URL do Título (opcional)</label>
+                                            <input type="url" id="embedTitleUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('titleUrl', this.value)">
                                         </div>
                                         <div class="form-group" style="margin-bottom:0;">
-                                            <label>Ícone do Rodapé (URL)</label>
-                                            <input type="url" id="embedFooterIconUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('footerIconUrl', this.value)">
+                                            <label>Descrição</label>
+                                            <textarea id="embedDescInput" class="form-textarea" style="min-height:110px;" placeholder="Escreva o conteúdo principal do embed..." oninput="syncEmbedField('description', this.value)"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="embed-subcard">
+                                        <h4 style="margin-bottom:12px; color:var(--accent-cyan);">Cabeçalho de Autor (Opcional)</h4>
+                                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                            <div class="form-group" style="margin-bottom:0;">
+                                                <label>Nome do autor</label>
+                                                <input type="text" id="embedAuthorNameInput" class="form-control" maxlength="256" placeholder="Ex.: Central do Servidor" oninput="syncEmbedField('authorName', this.value)">
+                                            </div>
+                                            <div class="form-group" style="margin-bottom:0;">
+                                                <label>Ícone do autor (URL)</label>
+                                                <input type="url" id="embedAuthorIconUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('authorIconUrl', this.value)">
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div class="embed-subcard">
-                                    <div class="embed-subcard-header">
-                                        <h4 style="margin:0; color:var(--accent-cyan);">Botões Interativos (máx. 5)</h4>
-                                        <button type="button" class="btn-secondary" onclick="addEmbedButton()"><i class="fa-solid fa-plus"></i> Adicionar Botão</button>
-                                    </div>
-                                    <div id="embedButtonsContainer"></div>
-                                </div>
-
-                                <div class="embed-subcard">
-                                    <div class="embed-subcard-header">
-                                        <label style="margin:0; font-weight:700; color:var(--accent-cyan);">
-                                            <input type="checkbox" id="embedSelectEnabledInput" onchange="toggleEmbedSelectMenu(this.checked)"> Ativar Menu Suspenso (Select Menu)
-                                        </label>
-                                        <button type="button" id="addSelectOptBtn" class="btn-secondary" onclick="addEmbedSelectOption()" style="display:none;"><i class="fa-solid fa-plus"></i> Nova Opção</button>
-                                    </div>
-                                    <div id="embedSelectConfigWrap" style="display:none;">
-                                        <div class="form-group">
-                                            <label>Texto padrão do menu (Placeholder)</label>
-                                            <input type="text" id="embedSelectPlaceholderInput" class="form-control" maxlength="150" placeholder="Escolha uma opção..." oninput="syncEmbedSelectPlaceholder(this.value)">
+                                <div id="emod-campos" class="emod-pane" style="display:none;">
+                                    <div class="embed-subcard">
+                                        <div class="embed-subcard-header">
+                                            <div>
+                                                <h4 style="margin:0; color:var(--accent-cyan);">Campos Organizados (até 25)</h4>
+                                                <p style="color:var(--text-sub); font-size:0.8rem; margin-top:3px;">Marque "Em linha" para colocar até 3 campos lado a lado.</p>
+                                            </div>
+                                            <button type="button" class="btn-secondary" onclick="addEmbedField()"><i class="fa-solid fa-plus"></i> Adicionar Campo</button>
                                         </div>
-                                        <div id="embedSelectOptionsContainer"></div>
+                                        <div id="embedFieldsContainer" class="embed-fields-list"></div>
                                     </div>
                                 </div>
 
-                                <div class="embed-subcard">
-                                    <h4 style="margin-bottom:12px; color:var(--accent-cyan);">Enviar ou Editar no Discord</h4>
-                                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-                                        <div class="form-group">
-                                            <label>Canal de destino</label>
-                                            <select id="embedTargetChannelId" class="form-select" onchange="syncEmbedField('channelId', this.value)"></select>
+                                <div id="emod-midia" class="emod-pane" style="display:none;">
+                                    <div class="embed-subcard">
+                                        <h4 style="margin-bottom:12px; color:var(--accent-cyan);">Imagens & Rodapé</h4>
+                                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                            <div class="form-group">
+                                                <label>Imagem grande (Banner — URL)</label>
+                                                <input type="url" id="embedImageUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('imageUrl', this.value)">
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Miniatura (Thumbnail — URL)</label>
+                                                <input type="url" id="embedThumbnailUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('thumbnailUrl', this.value)">
+                                            </div>
                                         </div>
-                                        <div class="form-group">
-                                            <label>ID da Mensagem (para editar)</label>
-                                            <input type="text" id="embedEditMessageIdInput" class="form-control" placeholder="Opcional — preenchido ao enviar">
+                                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                            <div class="form-group" style="margin-bottom:0;">
+                                                <label>Texto do Rodapé</label>
+                                                <input type="text" id="embedFooterTextInput" class="form-control" placeholder="Ex.: Lyra • Comunidade" oninput="syncEmbedField('footerText', this.value)">
+                                            </div>
+                                            <div class="form-group" style="margin-bottom:0;">
+                                                <label>Ícone do Rodapé (URL)</label>
+                                                <input type="url" id="embedFooterIconUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('footerIconUrl', this.value)">
+                                            </div>
                                         </div>
                                     </div>
-                                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                                        <button type="button" class="btn-save" onclick="sendCustomEmbedNow()">
-                                            <i class="fa-solid fa-paper-plane"></i> Enviar no Canal
-                                        </button>
-                                        <button type="button" class="btn-secondary" onclick="editCustomEmbedNow()">
-                                            <i class="fa-solid fa-pen-to-square"></i> Editar Mensagem Existente
-                                        </button>
+                                </div>
+
+                                <div id="emod-interativos" class="emod-pane" style="display:none;">
+                                    <div class="embed-subcard">
+                                        <div class="embed-subcard-header">
+                                            <h4 style="margin:0; color:var(--accent-cyan);">Botões Interativos (máx. 5)</h4>
+                                            <button type="button" class="btn-secondary" onclick="addEmbedButton()"><i class="fa-solid fa-plus"></i> Adicionar Botão</button>
+                                        </div>
+                                        <div id="embedButtonsContainer"></div>
+                                    </div>
+
+                                    <div class="embed-subcard">
+                                        <div class="embed-subcard-header">
+                                            <label style="margin:0; font-weight:700; color:var(--accent-cyan);">
+                                                <input type="checkbox" id="embedSelectEnabledInput" onchange="toggleEmbedSelectMenu(this.checked)"> Ativar Menu Suspenso (Select Menu)
+                                            </label>
+                                            <button type="button" id="addSelectOptBtn" class="btn-secondary" onclick="addEmbedSelectOption()" style="display:none;"><i class="fa-solid fa-plus"></i> Nova Opção</button>
+                                        </div>
+                                        <div id="embedSelectConfigWrap" style="display:none;">
+                                            <div class="form-group">
+                                                <label>Texto padrão do menu (Placeholder)</label>
+                                                <input type="text" id="embedSelectPlaceholderInput" class="form-control" maxlength="150" placeholder="Escolha uma opção..." oninput="syncEmbedSelectPlaceholder(this.value)">
+                                            </div>
+                                            <div id="embedSelectOptionsContainer"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="emod-publicar" class="emod-pane" style="display:none;">
+                                    <div class="embed-subcard">
+                                        <h4 style="margin-bottom:12px; color:var(--accent-cyan);">Enviar ou Editar Mensagem no Discord</h4>
+                                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                            <div class="form-group">
+                                                <label>Canal de destino</label>
+                                                <select id="embedTargetChannelId" class="form-select" onchange="syncEmbedField('channelId', this.value)"></select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>ID da Mensagem (para editar)</label>
+                                                <input type="text" id="embedEditMessageIdInput" class="form-control" placeholder="Opcional — preenchido ao enviar">
+                                            </div>
+                                        </div>
+                                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                                            <button type="button" class="btn-save" onclick="sendCustomEmbedNow()">
+                                                <i class="fa-solid fa-paper-plane"></i> Enviar no Canal
+                                            </button>
+                                            <button type="button" class="btn-secondary" onclick="editCustomEmbedNow()">
+                                                <i class="fa-solid fa-pen-to-square"></i> Editar Mensagem Existente
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="discord-preview-box">
-                                <div style="font-size:0.76rem; font-weight:800; letter-spacing:0.8px; color:#949ba4; text-transform:uppercase; margin-bottom:10px;">
-                                    Pré-visualização Discord
+                                <div class="discord-bot-header">
+                                    <img src="logo.png" alt="Lyra" class="discord-bot-avatar" onerror="this.style.display='none'">
+                                    <div>
+                                        <span class="discord-bot-name">Lyra</span>
+                                        <span class="discord-bot-tag">APP</span>
+                                    </div>
                                 </div>
                                 <div id="previewEmbedContent" class="discord-msg-content" style="display:none;"></div>
                                 <div id="previewEmbedCard" class="discord-embed-card">
                                     <div>
+                                        <div id="previewEmbedAuthor" class="discord-embed-author" style="display:none;">
+                                            <img id="previewEmbedAuthorIcon" src="" alt="" style="display:none;">
+                                            <span id="previewEmbedAuthorName"></span>
+                                        </div>
                                         <div id="previewEmbedTitle" class="discord-embed-title">Título do Embed</div>
                                         <div id="previewEmbedDesc" class="discord-embed-desc">A descrição aparecerá aqui...</div>
                                     </div>
                                     <img id="previewEmbedThumb" class="discord-embed-thumb" src="" alt="" style="display:none;">
+                                    <div id="previewEmbedFields" class="discord-embed-fields" style="display:none;"></div>
                                     <img id="previewEmbedImage" class="discord-embed-image" src="" alt="" style="display:none;">
                                     <div id="previewEmbedFooter" class="discord-embed-footer" style="display:none;">
                                         <img id="previewEmbedFooterIcon" src="" alt="" style="display:none;">
@@ -2435,10 +3054,10 @@
             };
         }
 
-
         let customEmbedsList = [];
         let activeEmbedIndex = 0;
         let guildTextChannelsCache = [];
+        let activeEmbedStudioTab = 'corpo';
 
         function makeDefaultNestedEmbed() {
             return {
@@ -2459,13 +3078,17 @@
                 id: `embed_${Date.now()}_${idx + 1}`,
                 name: `Embed ${idx + 1}`,
                 content: '',
+                authorName: '',
+                authorIconUrl: '',
                 title: 'Novo Embed',
-                description: 'Configure o texto, botões e menu interativo deste embed.',
+                titleUrl: '',
+                description: 'Configure o texto, campos, botões e menu interativo deste embed.',
                 color: '#a855f7',
                 imageUrl: '',
                 thumbnailUrl: '',
                 footerText: '',
                 footerIconUrl: '',
+                fields: [],
                 channelId: '',
                 lastMessageId: '',
                 lastChannelId: '',
@@ -2496,7 +3119,21 @@
             if (activeEmbedIndex < 0 || activeEmbedIndex >= customEmbedsList.length) {
                 activeEmbedIndex = 0;
             }
-            return customEmbedsList[activeEmbedIndex];
+            const emb = customEmbedsList[activeEmbedIndex];
+            if (!Array.isArray(emb.fields)) emb.fields = [];
+            if (!Array.isArray(emb.buttons)) emb.buttons = [];
+            if (!emb.selectMenu) emb.selectMenu = { enabled: false, placeholder: 'Escolha uma opção...', options: [] };
+            return emb;
+        }
+
+        function switchEmbedStudioTab(tabName) {
+            activeEmbedStudioTab = tabName;
+            document.querySelectorAll('.embed-mod-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.emod === tabName);
+            });
+            document.querySelectorAll('.emod-pane').forEach(pane => {
+                pane.style.display = pane.id === `emod-${tabName}` ? 'block' : 'none';
+            });
         }
 
         function initCustomEmbedsEditor(savedEmbeds, textChannels) {
@@ -2505,21 +3142,39 @@
                 ? JSON.parse(JSON.stringify(savedEmbeds))
                 : [makeDefaultCustomEmbed(0)];
             activeEmbedIndex = 0;
-            refreshCustomEmbedSelector();
+            switchEmbedStudioTab(activeEmbedStudioTab || 'corpo');
+            renderSavedEmbedsSidebar();
             loadActiveCustomEmbedIntoForm();
         }
 
-        function refreshCustomEmbedSelector() {
-            const sel = document.getElementById('customEmbedSelect');
-            if (!sel) return;
-            sel.innerHTML = customEmbedsList.map((item, idx) =>
-                `<option value="${idx}" ${idx === activeEmbedIndex ? 'selected' : ''}>${escapeHtmlAttr(item.name || `Embed ${idx + 1}`)}</option>`
-            ).join('');
-            attachSearchToSelect(sel);
+        function renderSavedEmbedsSidebar() {
+            const listEl = document.getElementById('savedEmbedsSidebarList');
+            if (!listEl) return;
+            const q = normalizeSearchText(document.getElementById('savedEmbedsSearchInput')?.value || '');
+
+            listEl.innerHTML = customEmbedsList.map((item, idx) => {
+                const name = item.name || `Embed ${idx + 1}`;
+                if (q && !normalizeSearchText(name).includes(q)) return '';
+                const btnCount = Array.isArray(item.buttons) ? item.buttons.length : 0;
+                const hasMenu = item.selectMenu?.enabled ? ' • Menu' : '';
+                const fieldCount = Array.isArray(item.fields) && item.fields.length ? ` • ${item.fields.length} campo(s)` : '';
+                return `
+                    <div class="embed-saved-item ${idx === activeEmbedIndex ? 'active' : ''}" onclick="onSelectCustomEmbed(${idx})">
+                        <div class="embed-saved-item-title">
+                            <span class="embed-color-dot" style="background:${escapeHtmlAttr(item.color || '#a855f7')};"></span>
+                            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtmlAttr(name)}</span>
+                        </div>
+                        <div class="embed-saved-item-meta">
+                            <span>${btnCount} botão(ões)${fieldCount}${hasMenu}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('') || '<p style="color:var(--text-sub); font-size:0.8rem;">Nenhum embed encontrado.</p>';
         }
 
         function onSelectCustomEmbed(val) {
             activeEmbedIndex = Math.max(0, Number(val) || 0);
+            renderSavedEmbedsSidebar();
             loadActiveCustomEmbedIntoForm();
         }
 
@@ -2527,9 +3182,23 @@
             const next = makeDefaultCustomEmbed(customEmbedsList.length);
             customEmbedsList.push(next);
             activeEmbedIndex = customEmbedsList.length - 1;
-            refreshCustomEmbedSelector();
+            renderSavedEmbedsSidebar();
             loadActiveCustomEmbedIntoForm();
-            showToast('Novo embed criado! Lembre-se de salvar as configurações.');
+            showToast('Novo embed criado! Lembre-se de salvar.');
+        }
+
+        function duplicateCurrentCustomEmbed() {
+            const current = getActiveCustomEmbed();
+            const copy = JSON.parse(JSON.stringify(current));
+            copy.id = `embed_${Date.now()}_${customEmbedsList.length + 1}`;
+            copy.name = `${current.name || 'Embed'} (Cópia)`;
+            copy.lastMessageId = '';
+            copy.updatedAt = Date.now();
+            customEmbedsList.push(copy);
+            activeEmbedIndex = customEmbedsList.length - 1;
+            renderSavedEmbedsSidebar();
+            loadActiveCustomEmbedIntoForm();
+            showToast('Embed duplicado!');
         }
 
         function deleteCurrentCustomEmbed() {
@@ -2540,16 +3209,19 @@
                 customEmbedsList.splice(activeEmbedIndex, 1);
                 activeEmbedIndex = Math.max(0, activeEmbedIndex - 1);
             }
-            refreshCustomEmbedSelector();
+            renderSavedEmbedsSidebar();
             loadActiveCustomEmbedIntoForm();
-            showToast('Embed removido da lista.');
+            showToast('Embed removido.');
         }
 
         function loadActiveCustomEmbedIntoForm() {
             const emb = getActiveCustomEmbed();
             document.getElementById('embedNameInput').value = emb.name || '';
             document.getElementById('embedContentInput').value = emb.content || '';
+            document.getElementById('embedAuthorNameInput').value = emb.authorName || '';
+            document.getElementById('embedAuthorIconUrlInput').value = emb.authorIconUrl || '';
             document.getElementById('embedTitleInput').value = emb.title || '';
+            document.getElementById('embedTitleUrlInput').value = emb.titleUrl || '';
             document.getElementById('embedColorInput').value = emb.color || '#a855f7';
             document.getElementById('embedDescInput').value = emb.description || '';
             document.getElementById('embedImageUrlInput').value = emb.imageUrl || '';
@@ -2566,6 +3238,7 @@
             document.getElementById('addSelectOptBtn').style.display = smEnabled ? 'inline-flex' : 'none';
             document.getElementById('embedSelectPlaceholderInput').value = emb.selectMenu?.placeholder || 'Escolha uma opção...';
 
+            renderEmbedFieldsEditor();
             renderEmbedButtonsEditor();
             renderEmbedSelectOptionsEditor();
             renderEmbedLivePreview();
@@ -2575,10 +3248,66 @@
             const emb = getActiveCustomEmbed();
             emb[field] = value;
             emb.updatedAt = Date.now();
-            if (field === 'name') {
-                refreshCustomEmbedSelector();
+            if (field === 'name' || field === 'color') {
+                renderSavedEmbedsSidebar();
             }
             renderEmbedLivePreview();
+        }
+
+        function addEmbedField() {
+            const emb = getActiveCustomEmbed();
+            emb.fields = Array.isArray(emb.fields) ? emb.fields : [];
+            if (emb.fields.length >= 25) {
+                return showToast('Limite máximo de 25 campos por embed.');
+            }
+            const idx = emb.fields.length + 1;
+            emb.fields.push({
+                name: `Campo ${idx}`,
+                value: 'Valor do campo...',
+                inline: false
+            });
+            renderSavedEmbedsSidebar();
+            renderEmbedFieldsEditor();
+            renderEmbedLivePreview();
+        }
+
+        function removeEmbedField(fIdx) {
+            const emb = getActiveCustomEmbed();
+            emb.fields.splice(fIdx, 1);
+            renderSavedEmbedsSidebar();
+            renderEmbedFieldsEditor();
+            renderEmbedLivePreview();
+        }
+
+        function updateEmbedField(fIdx, key, val) {
+            const emb = getActiveCustomEmbed();
+            if (!emb.fields?.[fIdx]) return;
+            emb.fields[fIdx][key] = val;
+            renderEmbedLivePreview();
+        }
+
+        function renderEmbedFieldsEditor() {
+            const box = document.getElementById('embedFieldsContainer');
+            if (!box) return;
+            const emb = getActiveCustomEmbed();
+            const fields = emb.fields || [];
+            if (fields.length === 0) {
+                box.innerHTML = '<p style="color:var(--text-sub); font-size:0.84rem;">Nenhum campo adicionado.</p>';
+                return;
+            }
+            box.innerHTML = fields.map((f, i) => `
+                <div class="embed-field-row">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                        <label style="margin:0; font-size:0.82rem; color:#e2e8f0; display:flex; align-items:center; gap:6px;">
+                            <input type="checkbox" ${f.inline ? 'checked' : ''} onchange="updateEmbedField(${i}, 'inline', this.checked)">
+                            Exibir em linha (Inline)
+                        </label>
+                        <button type="button" class="btn-secondary" style="padding:4px 9px;" onclick="removeEmbedField(${i})"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <input type="text" class="form-control" style="margin-bottom:8px;" placeholder="Título do campo" value="${escapeHtmlAttr(f.name)}" oninput="updateEmbedField(${i}, 'name', this.value)">
+                    <textarea class="form-textarea" style="min-height:58px;" placeholder="Conteúdo do campo" oninput="updateEmbedField(${i}, 'value', this.value)">${escapeHtmlAttr(f.value)}</textarea>
+                </div>
+            `).join('');
         }
 
         function addEmbedButton() {
@@ -2598,6 +3327,7 @@
                 replyText: '',
                 embed: makeDefaultNestedEmbed()
             });
+            renderSavedEmbedsSidebar();
             renderEmbedButtonsEditor();
             renderEmbedLivePreview();
         }
@@ -2605,6 +3335,7 @@
         function removeEmbedButton(bIdx) {
             const emb = getActiveCustomEmbed();
             emb.buttons.splice(bIdx, 1);
+            renderSavedEmbedsSidebar();
             renderEmbedButtonsEditor();
             renderEmbedLivePreview();
         }
@@ -2690,6 +3421,7 @@
                 addEmbedSelectOption();
                 return;
             }
+            renderSavedEmbedsSidebar();
             renderEmbedSelectOptionsEditor();
             renderEmbedLivePreview();
         }
@@ -2792,9 +3524,13 @@
         function renderEmbedLivePreview() {
             const emb = getActiveCustomEmbed();
             const contentEl = document.getElementById('previewEmbedContent');
+            const authorWrap = document.getElementById('previewEmbedAuthor');
+            const authorIcon = document.getElementById('previewEmbedAuthorIcon');
+            const authorName = document.getElementById('previewEmbedAuthorName');
             const cardEl = document.getElementById('previewEmbedCard');
             const titleEl = document.getElementById('previewEmbedTitle');
             const descEl = document.getElementById('previewEmbedDesc');
+            const fieldsEl = document.getElementById('previewEmbedFields');
             const thumbEl = document.getElementById('previewEmbedThumb');
             const imgEl = document.getElementById('previewEmbedImage');
             const footerWrap = document.getElementById('previewEmbedFooter');
@@ -2811,15 +3547,55 @@
                 }
             }
 
+            if (authorWrap && authorName && authorIcon) {
+                if (emb.authorName && emb.authorName.trim()) {
+                    authorName.textContent = emb.authorName;
+                    authorWrap.style.display = 'flex';
+                    if (emb.authorIconUrl) {
+                        authorIcon.src = emb.authorIconUrl;
+                        authorIcon.style.display = 'inline-block';
+                    } else {
+                        authorIcon.style.display = 'none';
+                    }
+                } else {
+                    authorWrap.style.display = 'none';
+                }
+            }
+
             if (cardEl) cardEl.style.borderLeftColor = emb.color || '#a855f7';
             if (titleEl) {
-                titleEl.textContent = emb.title || '';
-                titleEl.style.display = emb.title ? 'block' : 'none';
+                if (emb.title) {
+                    if (emb.titleUrl && /^https?:\/\//i.test(emb.titleUrl)) {
+                        titleEl.innerHTML = `<a href="${escapeHtmlAttr(emb.titleUrl)}" target="_blank" rel="noopener">${escapeHtmlAttr(emb.title)}</a>`;
+                    } else {
+                        titleEl.textContent = emb.title;
+                    }
+                    titleEl.style.display = 'block';
+                } else {
+                    titleEl.style.display = 'none';
+                }
             }
             if (descEl) {
                 descEl.textContent = emb.description || '';
                 descEl.style.display = emb.description ? 'block' : 'none';
             }
+
+            if (fieldsEl) {
+                const fields = Array.isArray(emb.fields) ? emb.fields : [];
+                if (fields.length > 0) {
+                    fieldsEl.style.display = 'grid';
+                    fieldsEl.innerHTML = fields.map(f => `
+                        <div class="discord-embed-field ${f.inline ? 'inline' : ''}">
+                            <div class="discord-embed-field-name">${escapeHtmlAttr(f.name || 'Campo')}</div>
+                            <div class="discord-embed-field-val">${escapeHtmlAttr(f.value || '')}</div>
+                        </div>
+                    `).join('');
+                } else {
+                    fieldsEl.style.display = 'none';
+                    fieldsEl.innerHTML = '';
+                }
+            }
+
             if (thumbEl) {
                 if (emb.thumbnailUrl) {
                     thumbEl.src = emb.thumbnailUrl;
@@ -2926,6 +3702,7 @@
             }
         }
 
+
         async function saveCurrentGuildConfig(silent = false) {
             if (!currentGuildId) return;
             const payload = collectGuildPayload();
@@ -3024,3 +3801,5 @@
     </script>
 </body>
 </html>
+index-v2.html
+Exibindo index-v2.html.
