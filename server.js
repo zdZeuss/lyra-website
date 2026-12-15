@@ -1,32 +1,214 @@
+// server.js
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { MongoClient } = require('mongodb');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
-const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+
+app.use(express.json({ limit: '25mb' }));
+app.use(express.urlencoded({ extended: true }));
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    next();
+});
+
+function resolveDataDir() {
+    if (process.env.DATA_DIR && String(process.env.DATA_DIR).trim()) {
+        return path.resolve(String(process.env.DATA_DIR).trim());
+    }
+    if (fs.existsSync('/var/data')) {
+        return '/var/data';
+    }
+    return __dirname;
+}
+
+const DATA_DIR = resolveDataDir();
+if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
 const DB_FILE = path.join(DATA_DIR, 'database.json');
 const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
+const WEBSITE_ROLES_CACHE_FILE = path.join(DATA_DIR, 'website_roles_cache.json');
 const INDEX_FILE = path.join(__dirname, 'index.html');
-const SESSION_SECRET = process.env.SESSION_SECRET || 'lyra-secret';
-const DEFAULT_PREFIX = '?';
-const DEFAULT_BLACKHOLE_NOTICE = '⚠️ Canal de segurança do Buraco Negro.';
-const DEFAULT_LOG_CHANNELS = {};
-const ADMIN_BADGES = {};
-const CUSTOM_ROLE_MAP = {};
 
+const SESSION_SECRET = (process.env.SESSION_SECRET || 'lyra-default-session-secret-change-in-env').trim();
+const MONGODB_URI = (process.env.MONGODB_URI || '').trim();
+const MONGODB_DB_NAME = (process.env.MONGODB_DB_NAME || '').trim();
+
+const DEFAULT_PREFIX = '?';
+
+const DEFAULT_BLACKHOLE_NOTICE =
+    '⚠️ **Canal Armadilha (Buraco Negro)**\n' +
+    'Este canal existe para detectar bots de spam e contas comprometidas. **Não envie mensagens aqui.**\n' +
+    'Qualquer mensagem enviada neste canal resulta em punição automática.';
+
+const DEFAULT_LOG_CHANNELS = {
+    blackHole: '',
+    messageDelete: '',
+    messageUpdate: '',
+    messageDeleteBulk: '',
+    messagePin: '',
+    memberJoin: '',
+    memberLeave: '',
+    memberRoleUpdate: '',
+    memberUpdate: '',
+    memberBanAdd: '',
+    memberBanRemove: '',
+    memberKick: '',
+    moderationAudit: '',
+    commandUsage: '',
+    channelCreate: '',
+    channelUpdate: '',
+    channelDelete: '',
+    channelOverwrite: '',
+    threadCreate: '',
+    threadUpdate: '',
+    threadDelete: '',
+    voiceState: '',
+    voiceChannelStatus: '',
+    roleCreate: '',
+    roleUpdate: '',
+    roleDelete: '',
+    guildUpdate: '',
+    inviteCreate: '',
+    inviteDelete: '',
+    webhookUpdate: '',
+    emojiUpdate: '',
+    stickerUpdate: '',
+    soundboardUpdate: '',
+    scheduledEventUpdate: '',
+    stageInstanceUpdate: '',
+    integrationUpdate: '',
+    automodRuleUpdate: '',
+    automodAction: ''
+};
+
+app.use(express.static(__dirname, { index: false }));
+
+const ADMIN_BADGES = {
+    '758548606348427294': { roleLabel: 'Owner', roleClass: 'badge-owner', pillClass: 'pill-owner' },
+    '1450676576151666770': { roleLabel: 'Co-Owner', roleClass: 'badge-coowner', pillClass: 'pill-coowner' }
+};
+
+const CUSTOM_ROLE_MAP = {
+    developer: {
+        roleLabel: '<i class="fa-solid fa-code"></i> Developer',
+        roleClass: 'badge-custom-dev',
+        pillClass: 'pill-custom-dev'
+    },
+    admin: {
+        roleLabel: '<i class="fa-solid fa-shield-halved"></i> Admin',
+        roleClass: 'badge-custom-admin',
+        pillClass: 'pill-custom-admin'
+    },
+    qa_tester: {
+        roleLabel: '<i class="fa-solid fa-bug"></i> QA Tester',
+        roleClass: 'badge-custom-qa',
+        pillClass: 'pill-custom-qa'
+    },
+    tester: {
+        roleLabel: '<i class="fa-solid fa-flask"></i> Tester',
+        roleClass: 'badge-custom-tester',
+        pillClass: 'pill-custom-tester'
+    },
+    none: {
+        roleLabel: '',
+        roleClass: '',
+        pillClass: ''
+    }
+};
+
+// ==========================================
+// CONEXÃO MONGODB ATLAS
+// ==========================================
+let mongoClient = null;
+let mongoDb = null;
+let mongoConnectPromise = null;
+
+function extractDbNameFromUri(uri) {
+    try {
+        const withoutQuery = uri.split('?')[0];
+        const slashIdx = withoutQuery.indexOf('/', withoutQuery.indexOf('://') + 3);
+        if (slashIdx !== -1) {
+            const dbSegment = withoutQuery.slice(slashIdx + 1).trim();
+            if (dbSegment) return decodeURIComponent(dbSegment);
+        }
+    } catch (_) {}
+    return '';
+}
+
+async function getMongoDb() {
+    if (!MONGODB_URI) return null;
+    if (mongoDb) return mongoDb;
+    if (mongoConnectPromise) return mongoConnectPromise;
+
+    mongoConnectPromise = (async () => {
+        try {
+            const client = new MongoClient(MONGODB_URI, {
+                serverSelectionTimeoutMS: 10000
+            });
+            await client.connect();
+            const targetDbName = MONGODB_DB_NAME || extractDbNameFromUri(MONGODB_URI) || 'lyra_website';
+            const db = client.db(targetDbName);
+            mongoClient = client;
+            mongoDb = db;
+            console.log(`[MONGO] Conectado ao MongoDB Atlas | DB=${targetDbName}`);
+            return db;
+        } catch (err) {
+            console.error('[MONGO] Falha ao conectar ao MongoDB Atlas:', err.message);
+            mongoConnectPromise = null;
+            return null;
+        }
+    })();
+
+    return mongoConnectPromise;
+}
+
+// ==========================================
+// CACHE DE CARGOS EXTERNOS
+// ==========================================
 let cachedExternalRoles = {};
 let lastExternalRolesFetchAt = 0;
 
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true }));
-
-async function getMongoDb() {
-    return null;
+function readLocalRoleCache() {
+    try {
+        if (fs.existsSync(WEBSITE_ROLES_CACHE_FILE)) {
+            const raw = JSON.parse(fs.readFileSync(WEBSITE_ROLES_CACHE_FILE, 'utf8'));
+            if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+                return raw;
+            }
+        }
+    } catch (_) {}
+    return {};
 }
-function writeLocalRoleCache() {}
-async function loadRoleCache() {}
+
+function writeLocalRoleCache(mapObj) {
+    try {
+        fs.writeFileSync(WEBSITE_ROLES_CACHE_FILE, JSON.stringify(mapObj, null, 2), 'utf8');
+    } catch (_) {}
+}
+
+async function loadRoleCache() {
+    cachedExternalRoles = readLocalRoleCache();
+    const db = await getMongoDb();
+    if (!db) return cachedExternalRoles;
+
+    try {
+        const doc = await db.collection('role_cache').findOne({ _id: 'website_roles' });
+        if (doc && doc.roles && typeof doc.roles === 'object' && !Array.isArray(doc.roles)) {
+            cachedExternalRoles = doc.roles;
+            writeLocalRoleCache(cachedExternalRoles);
+        }
+    } catch (err) {
+        console.error('[MONGO] Erro ao carregar cache de cargos:', err.message);
+    }
+    return cachedExternalRoles;
+}
+
 async function persistRoleCache(mapObj) {
     cachedExternalRoles = mapObj;
     writeLocalRoleCache(mapObj);
@@ -85,6 +267,9 @@ async function resolveUserBadge(userId, rolesMap = null) {
     return { roleLabel: '', roleClass: '', pillClass: '' };
 }
 
+// ==========================================
+// NORMALIZAÇÃO DE CONFIGURAÇÃO DO SERVIDOR
+// ==========================================
 function sanitizePrefix(rawPrefix) {
     const clean = String(rawPrefix ?? '').trim();
     if (!clean) return DEFAULT_PREFIX;
@@ -92,86 +277,9 @@ function sanitizePrefix(rawPrefix) {
     return clean;
 }
 
-function normalizeNestedEmbed(raw = {}) {
-    return {
-        enabled: Boolean(raw.enabled),
-        content: String(raw.content || ''),
-        title: String(raw.title || ''),
-        description: String(raw.description || ''),
-        color: String(raw.color || '#a855f7'),
-        imageUrl: String(raw.imageUrl || '').trim(),
-        footerText: String(raw.footerText || ''),
-        footerIconUrl: String(raw.footerIconUrl || '').trim(),
-        ephemeral: raw.ephemeral !== false
-    };
-}
-
-function normalizeCustomEmbedItem(raw = {}, idx = 0) {
-    const buttons = Array.isArray(raw.buttons)
-        ? raw.buttons.slice(0, 5).map((b, bIdx) => ({
-            id: String(b?.id || `btn_${idx + 1}_${bIdx + 1}`),
-            label: String(b?.label || `Botão ${bIdx + 1}`).slice(0, 80),
-            emoji: String(b?.emoji || '').trim().slice(0, 32),
-            style: ['primary', 'secondary', 'success', 'danger', 'link'].includes(b?.style) ? b.style : 'secondary',
-            url: String(b?.url || '').trim(),
-            actionType: b?.actionType === 'reply_text' ? 'reply_text' : 'embed',
-            replyText: String(b?.replyText || ''),
-            embed: normalizeNestedEmbed(b?.embed || {})
-        }))
-        : [];
-
-    const selectMenu = {
-        enabled: Boolean(raw.selectMenu?.enabled),
-        placeholder: String(raw.selectMenu?.placeholder || 'Escolha uma opção...').slice(0, 150),
-        options: Array.isArray(raw.selectMenu?.options)
-            ? raw.selectMenu.options.slice(0, 25).map((o, oIdx) => ({
-                id: String(o?.id || `opt_${idx + 1}_${oIdx + 1}`),
-                value: String(o?.value || `opt_${oIdx + 1}`).slice(0, 100),
-                label: String(o?.label || `Opção ${oIdx + 1}`).slice(0, 100),
-                description: String(o?.description || '').slice(0, 100),
-                emoji: String(o?.emoji || '').trim().slice(0, 32),
-                actionType: o?.actionType === 'reply_text' ? 'reply_text' : 'embed',
-                replyText: String(o?.replyText || ''),
-                embed: normalizeNestedEmbed(o?.embed || {})
-            }))
-            : []
-    };
-
-    const savedUsers = Array.isArray(raw.savedUsers)
-        ? raw.savedUsers
-            .map(u => ({
-                id: String(u?.id || '').replace(/\D/g, '').trim(),
-                label: String(u?.label || '').trim()
-            }))
-            .filter(u => u.id)
-        : [];
-
-    return {
-        id: String(raw.id || `embed_${Date.now()}_${idx + 1}`),
-        name: String(raw.name || `Embed ${idx + 1}`).trim().slice(0, 80) || `Embed ${idx + 1}`,
-        content: String(raw.content || ''),
-        title: String(raw.title || ''),
-        description: String(raw.description || ''),
-        color: String(raw.color || '#a855f7'),
-        imageUrl: String(raw.imageUrl || '').trim(),
-        thumbnailUrl: String(raw.thumbnailUrl || '').trim(),
-        footerText: String(raw.footerText || ''),
-        footerIconUrl: String(raw.footerIconUrl || '').trim(),
-        channelId: String(raw.channelId || '').trim(),
-        lastMessageId: String(raw.lastMessageId || '').trim(),
-        lastChannelId: String(raw.lastChannelId || '').trim(),
-        savedUsers,
-        buttons,
-        selectMenu,
-        updatedAt: Number(raw.updatedAt) || Date.now()
-    };
-}
 function defaultGuildConfig() {
     return {
         prefix: DEFAULT_PREFIX,
-        prefixEnabled: true,
-        prefixForSlashCommands: false,
-        customEmbeds: [],
         autorole: { enabled: false, roleIds: [], roleId: '' },
         tickets: {
             enabled: false,
@@ -317,17 +425,10 @@ function normalizeGuildConfig(saved = {}) {
         }
     }
 
-    const customEmbeds = Array.isArray(saved.customEmbeds)
-        ? saved.customEmbeds.map((item, idx) => normalizeCustomEmbedItem(item, idx))
-        : [];
-
     return {
         ...base,
         ...saved,
         prefix: sanitizePrefix(saved.prefix),
-        prefixEnabled: typeof saved.prefixEnabled === 'boolean' ? saved.prefixEnabled : true,
-        prefixForSlashCommands: Boolean(saved.prefixForSlashCommands),
-        customEmbeds,
         autorole: {
             ...base.autorole,
             ...(saved.autorole || {}),
@@ -403,6 +504,9 @@ function normalizeGuildConfig(saved = {}) {
     };
 }
 
+// ==========================================
+// PERSISTÊNCIA DE GUILDS (MONGODB + FALLBACK LOCAL)
+// ==========================================
 const guildConfigCache = new Map();
 
 function loadLocalGuilds() {
@@ -479,6 +583,10 @@ async function saveGuildConfig(guildId, rawConfig) {
 
     return normalized;
 }
+
+// ==========================================
+// PERSISTÊNCIA DE SESSÕES (MONGODB + FALLBACK LOCAL)
+// ==========================================
 const sessions = new Map();
 
 function loadLocalSessions() {
@@ -620,7 +728,7 @@ async function callBotBridge(endpoint, payload) {
     return { ok: true, data };
 }
 
-async function syncGuildPrefixToBot(guildId, cfg) {
+async function syncGuildPrefixToBot(guildId, prefix) {
     const bridgeUrl = process.env.BRIDGE_URL?.trim();
     if (!bridgeUrl) return;
     const cleanBase = bridgeUrl.replace(/\/$/, '');
@@ -631,11 +739,7 @@ async function syncGuildPrefixToBot(guildId, cfg) {
                 'Content-Type': 'application/json',
                 ...(process.env.BRIDGE_SECRET?.trim() ? { 'x-bridge-secret': process.env.BRIDGE_SECRET.trim() } : {})
             },
-            body: JSON.stringify({
-                prefix: sanitizePrefix(cfg?.prefix),
-                prefixEnabled: typeof cfg?.prefixEnabled === 'boolean' ? cfg.prefixEnabled : true,
-                prefixForSlashCommands: Boolean(cfg?.prefixForSlashCommands)
-            })
+            body: JSON.stringify({ prefix })
         });
     } catch (err) {
         console.error('Erro ao sincronizar prefixo com o bot:', err.message);
@@ -643,7 +747,7 @@ async function syncGuildPrefixToBot(guildId, cfg) {
 }
 
 async function notifyBotBridge(guildId, data, extra = {}) {
-    await syncGuildPrefixToBot(guildId, data);
+    await syncGuildPrefixToBot(guildId, sanitizePrefix(data?.prefix));
     try {
         await callBotBridge('/api/bridge/sync', { guildId, module: 'dashboard', data, ...extra });
     } catch (err) {
@@ -651,6 +755,9 @@ async function notifyBotBridge(guildId, data, extra = {}) {
     }
 }
 
+// ==========================================
+// ROTAS
+// ==========================================
 app.get('/', (req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.setHeader('Pragma', 'no-cache');
@@ -661,6 +768,7 @@ app.get('/', (req, res) => {
     }
     res.status(200).send('Lyra Website online.');
 });
+
 app.get('/auth/discord', (req, res) => {
     const clientId = process.env.LIGHT_CLIENT_ID || process.env.DISCORD_CLIENT_ID || process.env.CLIENT_ID;
     if (!clientId) return res.status(500).send('LIGHT_CLIENT_ID não configurado no servidor.');
@@ -842,16 +950,8 @@ app.get('/api/guild/:guildId/resources', async (req, res) => {
                     const pData = await pRes.json();
                     if (pData && typeof pData.prefix === 'string' && pData.prefix.trim()) {
                         const syncedPrefix = sanitizePrefix(pData.prefix);
-                        const nextPatch = {};
-                        if (config.prefix !== syncedPrefix) nextPatch.prefix = syncedPrefix;
-                        if (typeof pData.prefixEnabled === 'boolean' && config.prefixEnabled !== pData.prefixEnabled) {
-                            nextPatch.prefixEnabled = pData.prefixEnabled;
-                        }
-                        if (typeof pData.prefixForSlashCommands === 'boolean' && config.prefixForSlashCommands !== pData.prefixForSlashCommands) {
-                            nextPatch.prefixForSlashCommands = pData.prefixForSlashCommands;
-                        }
-                        if (Object.keys(nextPatch).length > 0) {
-                            config = await saveGuildConfig(guildId, { ...config, ...nextPatch });
+                        if (config.prefix !== syncedPrefix) {
+                            config = await saveGuildConfig(guildId, { ...config, prefix: syncedPrefix });
                         }
                     }
                 }
@@ -879,95 +979,7 @@ app.post('/api/guild/:guildId/config', async (req, res) => {
 
     await notifyBotBridge(guildId, normalized, { sendBlackHoleNow });
 
-    res.json({
-        success: true,
-        prefix: normalized.prefix,
-        prefixEnabled: normalized.prefixEnabled,
-        prefixForSlashCommands: normalized.prefixForSlashCommands,
-        customEmbeds: normalized.customEmbeds,
-        message: 'Configurações salvas com sucesso!'
-    });
-});
-
-app.post('/api/guild/:guildId/embeds/send', async (req, res) => {
-    const sess = getSessionFromReq(req);
-    if (!sess) return res.status(401).json({ error: 'Não autenticado' });
-
-    const { guildId } = req.params;
-    const channelId = String(req.body?.channelId || '').trim();
-    if (!channelId) return res.status(400).json({ error: 'Escolha um canal para enviar o embed.' });
-
-    const normalizedEmbed = normalizeCustomEmbedItem(req.body?.embed || {}, 0);
-    let currentGuild = await getGuildConfig(guildId);
-
-    const bridgeResult = await callBotBridge('/api/bridge/embeds/send', {
-        guildId,
-        channelId,
-        embed: normalizedEmbed
-    });
-
-    if (!bridgeResult.ok) {
-        return res.status(502).json({ error: bridgeResult.error || 'Falha ao enviar embed pelo bot.' });
-    }
-
-    const sentMessageId = String(bridgeResult.data?.messageId || '').trim();
-    const updatedEmbeds = (currentGuild.customEmbeds || []).map(item =>
-        item.id === normalizedEmbed.id
-            ? { ...normalizedEmbed, channelId, lastMessageId: sentMessageId || item.lastMessageId, lastChannelId: channelId }
-            : item
-    );
-    currentGuild = await saveGuildConfig(guildId, { ...currentGuild, customEmbeds: updatedEmbeds });
-    await notifyBotBridge(guildId, currentGuild);
-
-    res.json({
-        ok: true,
-        messageId: sentMessageId,
-        channelId,
-        customEmbeds: currentGuild.customEmbeds,
-        message: 'Embed enviado com sucesso no Discord!'
-    });
-});
-
-app.patch('/api/guild/:guildId/embeds/edit', async (req, res) => {
-    const sess = getSessionFromReq(req);
-    if (!sess) return res.status(401).json({ error: 'Não autenticado' });
-
-    const { guildId } = req.params;
-    const channelId = String(req.body?.channelId || '').trim();
-    const messageId = String(req.body?.messageId || '').trim();
-    if (!channelId || !messageId) {
-        return res.status(400).json({ error: 'Informe o canal e o ID da mensagem a ser editada.' });
-    }
-
-    const normalizedEmbed = normalizeCustomEmbedItem(req.body?.embed || {}, 0);
-    let currentGuild = await getGuildConfig(guildId);
-
-    const bridgeResult = await callBotBridge('/api/bridge/embeds/edit', {
-        guildId,
-        channelId,
-        messageId,
-        embed: normalizedEmbed
-    });
-
-    if (!bridgeResult.ok) {
-        return res.status(502).json({ error: bridgeResult.error || 'Falha ao editar mensagem no Discord.' });
-    }
-
-    const updatedEmbeds = (currentGuild.customEmbeds || []).map(item =>
-        item.id === normalizedEmbed.id
-            ? { ...normalizedEmbed, channelId, lastMessageId: messageId, lastChannelId: channelId }
-            : item
-    );
-    currentGuild = await saveGuildConfig(guildId, { ...currentGuild, customEmbeds: updatedEmbeds });
-    await notifyBotBridge(guildId, currentGuild);
-
-    res.json({
-        ok: true,
-        messageId,
-        channelId,
-        customEmbeds: currentGuild.customEmbeds,
-        message: 'Mensagem do embed editada com sucesso no Discord!'
-    });
+    res.json({ success: true, prefix: normalized.prefix, message: 'Configurações salvas com sucesso!' });
 });
 
 app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
