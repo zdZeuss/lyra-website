@@ -280,6 +280,8 @@ function sanitizePrefix(rawPrefix) {
 function defaultGuildConfig() {
     return {
         prefix: DEFAULT_PREFIX,
+        prefixEnabled: true,
+        prefixForSlashCommands: false,
         autorole: { enabled: false, roleIds: [], roleId: '' },
         tickets: {
             enabled: false,
@@ -429,6 +431,8 @@ function normalizeGuildConfig(saved = {}) {
         ...base,
         ...saved,
         prefix: sanitizePrefix(saved.prefix),
+        prefixEnabled: typeof saved.prefixEnabled === 'boolean' ? saved.prefixEnabled : true,
+        prefixForSlashCommands: Boolean(saved.prefixForSlashCommands),
         autorole: {
             ...base.autorole,
             ...(saved.autorole || {}),
@@ -728,7 +732,7 @@ async function callBotBridge(endpoint, payload) {
     return { ok: true, data };
 }
 
-async function syncGuildPrefixToBot(guildId, prefix) {
+async function syncGuildPrefixToBot(guildId, cfg) {
     const bridgeUrl = process.env.BRIDGE_URL?.trim();
     if (!bridgeUrl) return;
     const cleanBase = bridgeUrl.replace(/\/$/, '');
@@ -739,7 +743,11 @@ async function syncGuildPrefixToBot(guildId, prefix) {
                 'Content-Type': 'application/json',
                 ...(process.env.BRIDGE_SECRET?.trim() ? { 'x-bridge-secret': process.env.BRIDGE_SECRET.trim() } : {})
             },
-            body: JSON.stringify({ prefix })
+            body: JSON.stringify({
+                prefix: sanitizePrefix(cfg?.prefix),
+                prefixEnabled: typeof cfg?.prefixEnabled === 'boolean' ? cfg.prefixEnabled : true,
+                prefixForSlashCommands: Boolean(cfg?.prefixForSlashCommands)
+            })
         });
     } catch (err) {
         console.error('Erro ao sincronizar prefixo com o bot:', err.message);
@@ -747,7 +755,7 @@ async function syncGuildPrefixToBot(guildId, prefix) {
 }
 
 async function notifyBotBridge(guildId, data, extra = {}) {
-    await syncGuildPrefixToBot(guildId, sanitizePrefix(data?.prefix));
+    await syncGuildPrefixToBot(guildId, data);
     try {
         await callBotBridge('/api/bridge/sync', { guildId, module: 'dashboard', data, ...extra });
     } catch (err) {
@@ -950,8 +958,16 @@ app.get('/api/guild/:guildId/resources', async (req, res) => {
                     const pData = await pRes.json();
                     if (pData && typeof pData.prefix === 'string' && pData.prefix.trim()) {
                         const syncedPrefix = sanitizePrefix(pData.prefix);
-                        if (config.prefix !== syncedPrefix) {
-                            config = await saveGuildConfig(guildId, { ...config, prefix: syncedPrefix });
+                        const nextPatch = {};
+                        if (config.prefix !== syncedPrefix) nextPatch.prefix = syncedPrefix;
+                        if (typeof pData.prefixEnabled === 'boolean' && config.prefixEnabled !== pData.prefixEnabled) {
+                            nextPatch.prefixEnabled = pData.prefixEnabled;
+                        }
+                        if (typeof pData.prefixForSlashCommands === 'boolean' && config.prefixForSlashCommands !== pData.prefixForSlashCommands) {
+                            nextPatch.prefixForSlashCommands = pData.prefixForSlashCommands;
+                        }
+                        if (Object.keys(nextPatch).length > 0) {
+                            config = await saveGuildConfig(guildId, { ...config, ...nextPatch });
                         }
                     }
                 }
@@ -979,7 +995,13 @@ app.post('/api/guild/:guildId/config', async (req, res) => {
 
     await notifyBotBridge(guildId, normalized, { sendBlackHoleNow });
 
-    res.json({ success: true, prefix: normalized.prefix, message: 'Configurações salvas com sucesso!' });
+    res.json({
+        success: true,
+        prefix: normalized.prefix,
+        prefixEnabled: normalized.prefixEnabled,
+        prefixForSlashCommands: normalized.prefixForSlashCommands,
+        message: 'Configurações salvas com sucesso!'
+    });
 });
 
 app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
