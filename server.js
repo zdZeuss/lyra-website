@@ -274,7 +274,7 @@ async function resolveUserBadge(userId, rolesMap = null) {
 function sanitizePrefix(rawPrefix) {
     const clean = String(rawPrefix ?? '').trim();
     if (!clean) return DEFAULT_PREFIX;
-    if (clean.length > 5 || /\s/.test(clean)) return DEFAULT_PREFIX;
+    if (clean.length > 8 || /\s/.test(clean)) return DEFAULT_PREFIX;
     return clean;
 }
 
