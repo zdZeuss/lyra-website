@@ -7,6 +7,7 @@ const { MongoClient } = require('mongodb');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
+const STARTED_AT = Date.now();
 
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true }));
@@ -300,7 +301,8 @@ function normalizeTicketOptions(rawOptions, fallbackOptions) {
             const id = String(opt?.id || `${channelPrefix}_${idx + 1}`).trim().slice(0, 80) || `opt_${idx + 1}`;
             const description = String(opt?.description || '').trim().slice(0, 100);
             const emoji = String(opt?.emoji || '').trim().slice(0, 32);
-            return { id, label, description, emoji, channelPrefix };
+            const welcomeMessage = String(opt?.welcomeMessage || '').trim().slice(0, 500);
+            return { id, label, description, emoji, channelPrefix, welcomeMessage };
         })
         .filter(Boolean)
         .slice(0, 25);
@@ -313,6 +315,7 @@ function defaultGuildConfig() {
         prefix: DEFAULT_PREFIX,
         prefixEnabled: true,
         prefixForSlashCommands: false,
+        language: 'pt-BR',
         autorole: { enabled: false, roleIds: [], roleId: '' },
         tickets: {
             enabled: false,
@@ -320,6 +323,7 @@ function defaultGuildConfig() {
             panelChannelId: '',
             categoryId: '',
             logChannelId: '',
+            transcriptChannelId: '',
             supportRoleId: '',
             viewRoleIds: [],
             panelTitle: 'Central de Atendimento',
@@ -336,28 +340,32 @@ function defaultGuildConfig() {
                     label: 'Falar com a Staff',
                     description: 'Tire dúvidas, peça suporte ou fale diretamente com a equipe.',
                     emoji: '💬',
-                    channelPrefix: 'staff'
+                    channelPrefix: 'staff',
+                    welcomeMessage: ''
                 },
                 {
                     id: 'sugestao',
                     label: 'Dar uma Sugestão',
                     description: 'Envie ideias e melhorias para o servidor ou comunidade.',
                     emoji: '💡',
-                    channelPrefix: 'sugestao'
+                    channelPrefix: 'sugestao',
+                    welcomeMessage: ''
                 },
                 {
                     id: 'content_creator',
                     label: 'Pedir Content Creator',
                     description: 'Solicite o cargo e benefícios de Content Creator para seu canal ou live.',
                     emoji: '🎬',
-                    channelPrefix: 'creator'
+                    channelPrefix: 'creator',
+                    welcomeMessage: ''
                 },
                 {
                     id: 'denuncia',
                     label: 'Fazer Denúncia',
                     description: 'Denuncie infrações, comportamentos inadequados ou problemas no servidor.',
                     emoji: '🚨',
-                    channelPrefix: 'denuncia'
+                    channelPrefix: 'denuncia',
+                    welcomeMessage: ''
                 }
             ]
         },
@@ -384,6 +392,11 @@ function defaultGuildConfig() {
             color: '#a855f7',
             footer: 'Lyra • Boas-vindas'
         },
+        leave: {
+            enabled: false,
+            channelId: '',
+            message: '{username} saiu do servidor.'
+        },
         invites: {
             enabled: false,
             logChannelId: '',
@@ -409,6 +422,19 @@ function defaultGuildConfig() {
             capsRatioPercent: 75,
             exemptRoleIds: [],
             exemptChannelIds: []
+        },
+        moderation: {
+            logChannelId: '',
+            antiSpam: true,
+            antiLinks: false,
+            antiWords: false,
+            blockedWords: []
+        },
+        ai: {
+            enabled: false,
+            model: 'gemini-2.5-flash',
+            systemPrompt: '',
+            channelIds: []
         },
         logs: {
             enabled: false,
@@ -459,7 +485,7 @@ function normalizeGuildConfig(saved = {}) {
     }
 
     const rawTicketCfg = saved.tickets || {};
-    const ticketLogChannelId = typeof rawTicketCfg.logChannelId === 'string'
+    const ticketLogChannelId = typeof rawTicketCfg.logChannelId === 'string' && rawTicketCfg.logChannelId.trim()
         ? rawTicketCfg.logChannelId.trim()
         : (typeof rawTicketCfg.transcriptChannelId === 'string' ? rawTicketCfg.transcriptChannelId.trim() : '');
 
@@ -469,6 +495,7 @@ function normalizeGuildConfig(saved = {}) {
         prefix: sanitizePrefix(saved.prefix),
         prefixEnabled: typeof saved.prefixEnabled === 'boolean' ? saved.prefixEnabled : true,
         prefixForSlashCommands: Boolean(saved.prefixForSlashCommands),
+        language: typeof saved.language === 'string' && saved.language.trim() ? saved.language.trim() : 'pt-BR',
         autorole: {
             ...base.autorole,
             ...(saved.autorole || {}),
@@ -479,8 +506,9 @@ function normalizeGuildConfig(saved = {}) {
             ...base.tickets,
             ...rawTicketCfg,
             panelMode: ['select', 'button'].includes(rawTicketCfg.panelMode) ? rawTicketCfg.panelMode : 'select',
-            panelColor: rawTicketCfg.panelColor || base.tickets.panelColor,
+            panelColor: rawTicketCfg.panelColor || rawTicketCfg.embedColor || base.tickets.panelColor,
             logChannelId: ticketLogChannelId,
+            transcriptChannelId: ticketLogChannelId,
             panelFooter: typeof rawTicketCfg.panelFooter === 'string'
                 ? rawTicketCfg.panelFooter
                 : base.tickets.panelFooter,
@@ -509,7 +537,11 @@ function normalizeGuildConfig(saved = {}) {
             bannerType: ['static', 'gif'].includes(saved.welcome?.bannerType) ? saved.welcome.bannerType : 'static',
             bannerSource: ['link', 'upload'].includes(saved.welcome?.bannerSource) ? saved.welcome.bannerSource : 'link',
             imageUrl: typeof saved.welcome?.imageUrl === 'string' ? saved.welcome.imageUrl.trim() : '',
-            color: saved.welcome?.color || base.welcome.color
+            color: saved.welcome?.color || saved.welcome?.embedColor || base.welcome.color
+        },
+        leave: {
+            ...base.leave,
+            ...(saved.leave || {})
         },
         invites: { ...base.invites, ...(saved.invites || {}) },
         automod: {
@@ -523,6 +555,16 @@ function normalizeGuildConfig(saved = {}) {
             blockedWords: Array.isArray(saved.automod?.blockedWords) ? saved.automod.blockedWords : [],
             exemptRoleIds: Array.isArray(saved.automod?.exemptRoleIds) ? saved.automod.exemptRoleIds : [],
             exemptChannelIds: Array.isArray(saved.automod?.exemptChannelIds) ? saved.automod.exemptChannelIds : []
+        },
+        moderation: {
+            ...base.moderation,
+            ...(saved.moderation || {}),
+            blockedWords: Array.isArray(saved.moderation?.blockedWords) ? saved.moderation.blockedWords : []
+        },
+        ai: {
+            ...base.ai,
+            ...(saved.ai || {}),
+            channelIds: Array.isArray(saved.ai?.channelIds) ? saved.ai.channelIds : []
         },
         logs: {
             ...base.logs,
@@ -600,7 +642,23 @@ async function getGuildConfig(guildId) {
 
 async function saveGuildConfig(guildId, rawConfig) {
     const id = String(guildId || '').trim();
-    const normalized = normalizeGuildConfig(rawConfig || {});
+    const current = await getGuildConfig(id);
+    const mergedRaw = {
+        ...current,
+        ...(rawConfig || {}),
+        tickets: rawConfig?.tickets ? { ...current.tickets, ...rawConfig.tickets } : current.tickets,
+        welcome: rawConfig?.welcome ? { ...current.welcome, ...rawConfig.welcome } : current.welcome,
+        leave: rawConfig?.leave ? { ...current.leave, ...rawConfig.leave } : current.leave,
+        moderation: rawConfig?.moderation ? { ...current.moderation, ...rawConfig.moderation } : current.moderation,
+        autorole: rawConfig?.autorole ? { ...current.autorole, ...rawConfig.autorole } : current.autorole,
+        ai: rawConfig?.ai ? { ...current.ai, ...rawConfig.ai } : current.ai,
+        blackHole: rawConfig?.blackHole ? { ...current.blackHole, ...rawConfig.blackHole } : current.blackHole,
+        automod: rawConfig?.automod ? { ...current.automod, ...rawConfig.automod } : current.automod,
+        logs: rawConfig?.logs ? { ...current.logs, ...rawConfig.logs } : current.logs,
+        leveling: rawConfig?.leveling ? { ...current.leveling, ...rawConfig.leveling } : current.leveling
+    };
+
+    const normalized = normalizeGuildConfig(mergedRaw);
     guildConfigCache.set(id, normalized);
 
     const localGuilds = loadLocalGuilds();
@@ -736,11 +794,29 @@ function getRedirectUri(req) {
     return `${protocol}://${req.get('host')}/auth/discord/callback`;
 }
 
-function getInviteUrl() {
+function getInviteUrl(guildId = '') {
     const clientId = process.env.LIGHT_CLIENT_ID || process.env.DISCORD_CLIENT_ID || process.env.CLIENT_ID || '';
-    return clientId
-        ? `https://discord.com/oauth2/authorize?client_id=${clientId}&permissions=8&scope=bot%20applications.commands`
-        : '#';
+    if (!clientId) return '#';
+    const base = `https://discord.com/oauth2/authorize?client_id=${clientId}&permissions=8&scope=bot%20applications.commands`;
+    return guildId ? `${base}&guild_id=${encodeURIComponent(guildId)}&disable_guild_select=true` : base;
+}
+
+function getBotToken() {
+    return (process.env.LIGHT_TOKEN || process.env.TOKEN || process.env.DISCORD_TOKEN || '').trim();
+}
+
+async function getBotIdentity() {
+    const token = getBotToken();
+    if (!token) return null;
+    try {
+        const res = await fetch('https://discord.com/api/v10/users/@me', {
+            headers: { Authorization: `Bot ${token}` }
+        });
+        if (!res.ok) return null;
+        return await res.json();
+    } catch {
+        return null;
+    }
 }
 
 async function callBotBridge(endpoint, payload) {
@@ -803,6 +879,43 @@ async function notifyBotBridge(guildId, data, extra = {}) {
     }
 }
 
+async function fetchGuildDiscordResources(guildId) {
+    const botToken = getBotToken();
+    if (!botToken) {
+        return { textChannels: [], categories: [], roles: [], guildInfo: null };
+    }
+
+    const [guildRes, channelsRes, rolesRes] = await Promise.all([
+        fetch(`https://discord.com/api/v10/guilds/${encodeURIComponent(guildId)}`, {
+            headers: { Authorization: `Bot ${botToken}` }
+        }),
+        fetch(`https://discord.com/api/v10/guilds/${encodeURIComponent(guildId)}/channels`, {
+            headers: { Authorization: `Bot ${botToken}` }
+        }),
+        fetch(`https://discord.com/api/v10/guilds/${encodeURIComponent(guildId)}/roles`, {
+            headers: { Authorization: `Bot ${botToken}` }
+        })
+    ]);
+
+    const guildInfo = guildRes.ok ? await guildRes.json() : null;
+    const channelsData = await channelsRes.json().catch(() => []);
+    const rolesData = await rolesRes.json().catch(() => []);
+
+    const textChannels = Array.isArray(channelsData)
+        ? channelsData.filter(c => c.type === 0 || c.type === 5).map(c => ({ id: c.id, name: c.name }))
+        : [];
+
+    const categories = Array.isArray(channelsData)
+        ? channelsData.filter(c => c.type === 4).map(c => ({ id: c.id, name: c.name }))
+        : [];
+
+    const roles = Array.isArray(rolesData)
+        ? rolesData.filter(r => r.name !== '@everyone' && !r.managed).map(r => ({ id: r.id, name: r.name }))
+        : [];
+
+    return { textChannels, categories, roles, guildInfo };
+}
+
 // ==========================================
 // ROTAS
 // ==========================================
@@ -859,6 +972,7 @@ app.get('/auth/discord/callback', async (req, res) => {
                 id: user.id,
                 username: user.username,
                 globalName: user.global_name || user.username,
+                avatarHash: user.avatar || '',
                 avatar: user.avatar
                     ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`
                     : 'https://cdn.discordapp.com/embed/avatars/0.png',
@@ -907,14 +1021,29 @@ app.get('/api/me', async (req, res) => {
         user: updatedUser
     });
 
-    res.json({ authenticated: true, loggedIn: true, sessionToken: sess.token, user: updatedUser, inviteUrl });
+    const bot = await getBotIdentity();
+    res.json({
+        authenticated: true,
+        loggedIn: true,
+        sessionToken: sess.token,
+        user: updatedUser,
+        bot,
+        inviteUrl
+    });
+});
+
+app.get('/api/invite', (req, res) => {
+    const guildId = typeof req.query?.guild_id === 'string' ? req.query.guild_id.trim() : '';
+    const url = getInviteUrl(guildId);
+    if (!url || url === '#') return res.status(500).send('Client ID do bot não configurado.');
+    res.redirect(url);
 });
 
 app.get('/api/guilds', async (req, res) => {
     const sess = getSessionFromReq(req);
     if (!sess) return res.status(401).json({ error: 'Não autenticado' });
 
-    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || process.env.DISCORD_TOKEN || '').trim();
+    const botToken = getBotToken();
     const inviteUrl = getInviteUrl();
 
     try {
@@ -922,12 +1051,12 @@ app.get('/api/guilds', async (req, res) => {
             headers: { Authorization: `Bearer ${sess.accessToken}` }
         });
         const userGuilds = await userGuildsRes.json();
-        if (!Array.isArray(userGuilds)) return res.json([]);
+        if (!Array.isArray(userGuilds)) return res.json({ guilds: [] });
 
         let botGuildIds = new Set();
-        if (lightToken) {
+        if (botToken) {
             const botGuildsRes = await fetch('https://discord.com/api/v10/users/@me/guilds', {
-                headers: { Authorization: `Bot ${lightToken}` }
+                headers: { Authorization: `Bot ${botToken}` }
             });
             const botGuilds = await botGuildsRes.json();
             if (Array.isArray(botGuilds)) {
@@ -943,50 +1072,29 @@ app.get('/api/guilds', async (req, res) => {
             .map(g => ({
                 id: g.id,
                 name: g.name,
-                icon: g.icon
+                icon: g.icon || '',
+                iconUrl: g.icon
                     ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png`
                     : 'https://cdn.discordapp.com/embed/avatars/0.png',
                 botPresent: botGuildIds.has(g.id),
-                inviteUrl
+                botInGuild: botGuildIds.has(g.id),
+                inviteUrl: getInviteUrl(g.id) || inviteUrl
             }));
 
-        res.json(manageable);
+        res.json({ guilds: manageable });
     } catch (err) {
         console.error('Erro ao buscar servidores:', err);
         res.status(500).json({ error: 'Falha ao carregar servidores' });
     }
 });
 
-app.get('/api/guild/:guildId/resources', async (req, res) => {
+async function handleGetGuildResources(req, res) {
     const { guildId } = req.params;
-    const lightToken = (process.env.LIGHT_TOKEN || process.env.TOKEN || process.env.DISCORD_TOKEN || '').trim();
-    if (!lightToken) return res.status(500).json({ error: 'LIGHT_TOKEN não configurado.' });
+    const botToken = getBotToken();
+    if (!botToken) return res.status(500).json({ error: 'LIGHT_TOKEN não configurado.' });
 
     try {
-        const [channelsRes, rolesRes] = await Promise.all([
-            fetch(`https://discord.com/api/v10/guilds/${guildId}/channels`, {
-                headers: { Authorization: `Bot ${lightToken}` }
-            }),
-            fetch(`https://discord.com/api/v10/guilds/${guildId}/roles`, {
-                headers: { Authorization: `Bot ${lightToken}` }
-            })
-        ]);
-
-        const channelsData = await channelsRes.json();
-        const rolesData = await rolesRes.json();
-
-        const textChannels = Array.isArray(channelsData)
-            ? channelsData.filter(c => c.type === 0 || c.type === 5).map(c => ({ id: c.id, name: c.name }))
-            : [];
-
-        const categories = Array.isArray(channelsData)
-            ? channelsData.filter(c => c.type === 4).map(c => ({ id: c.id, name: c.name }))
-            : [];
-
-        const roles = Array.isArray(rolesData)
-            ? rolesData.filter(r => r.name !== '@everyone' && !r.managed).map(r => ({ id: r.id, name: r.name }))
-            : [];
-
+        const { textChannels, categories, roles, guildInfo } = await fetchGuildDiscordResources(guildId);
         let config = await getGuildConfig(guildId);
 
         const bridgeUrl = process.env.BRIDGE_URL?.trim();
@@ -1006,20 +1114,32 @@ app.get('/api/guild/:guildId/resources', async (req, res) => {
             } catch (_) {}
         }
 
-        res.json({ textChannels, categories, roles, config });
+        res.json({
+            guild: guildInfo ? { id: guildInfo.id, name: guildInfo.name, icon: guildInfo.icon } : { id: guildId },
+            textChannels,
+            channels: textChannels,
+            categories,
+            roles,
+            config
+        });
     } catch (err) {
         res.status(500).json({ error: 'Erro ao carregar dados do servidor.' });
     }
-});
+}
 
-app.post('/api/guild/:guildId/config', async (req, res) => {
+app.get('/api/guild/:guildId/resources', handleGetGuildResources);
+app.get('/api/guilds/:guildId/config', handleGetGuildResources);
+
+async function handleSaveGuildConfig(req, res) {
     const sess = getSessionFromReq(req);
     if (!sess) return res.status(401).json({ error: 'Não autenticado' });
 
     const { guildId } = req.params;
-    const rawPrefix = String(req.body?.prefix ?? '').trim();
-    if (rawPrefix.length > 5 || /\s/.test(rawPrefix)) {
-        return res.status(400).json({ error: 'O prefixo deve ter entre 1 e 5 caracteres e não pode ter espaços.' });
+    if (req.body && typeof req.body.prefix !== 'undefined') {
+        const rawPrefix = String(req.body.prefix ?? '').trim();
+        if (rawPrefix.length > 8 || /\s/.test(rawPrefix)) {
+            return res.status(400).json({ error: 'O prefixo deve ter entre 1 e 8 caracteres e não pode ter espaços.' });
+        }
     }
 
     const sendBlackHoleNow = Boolean(req.body?.sendBlackHoleNow);
@@ -1032,28 +1152,42 @@ app.post('/api/guild/:guildId/config', async (req, res) => {
         prefix: normalized.prefix,
         prefixEnabled: normalized.prefixEnabled,
         prefixForSlashCommands: normalized.prefixForSlashCommands,
+        config: normalized,
         message: 'Configurações salvas com sucesso!'
     });
-});
+}
 
-app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
+app.post('/api/guild/:guildId/config', handleSaveGuildConfig);
+app.post('/api/guilds/:guildId/config', handleSaveGuildConfig);
+
+async function handleSendTicketPanel(req, res) {
     const sess = getSessionFromReq(req);
     if (!sess) return res.status(401).json({ error: 'Não autenticado' });
 
     const { guildId } = req.params;
-    const { channelId, ticketConfig } = req.body;
-    if (!channelId) return res.status(400).json({ error: 'Escolha um canal para enviar o painel de tickets.' });
-
     let currentGuild = await getGuildConfig(guildId);
-    if (ticketConfig) {
+
+    if (req.body && typeof req.body === 'object' && Object.keys(req.body).length > 0 && !req.body.channelId && !req.body.ticketConfig) {
+        currentGuild = await saveGuildConfig(guildId, req.body);
+        await notifyBotBridge(guildId, currentGuild);
+    } else if (req.body?.ticketConfig) {
         currentGuild = await saveGuildConfig(guildId, {
-            ...currentGuild,
-            tickets: normalizeGuildConfig({ tickets: ticketConfig }).tickets
+            tickets: req.body.ticketConfig
         });
         await notifyBotBridge(guildId, currentGuild);
     }
 
-    const cfg = currentGuild.tickets;
+    const channelId = String(req.body?.channelId || currentGuild.tickets?.panelChannelId || '').trim();
+    if (!channelId) {
+        return res.status(400).json({ error: 'Escolha um canal para enviar o painel de tickets.' });
+    }
+
+    const cfg = {
+        ...currentGuild.tickets,
+        enabled: true,
+        panelChannelId: channelId
+    };
+
     const bridgeResult = await callBotBridge('/api/bridge/tickets/send-panel', {
         guildId,
         channelId,
@@ -1065,7 +1199,10 @@ app.post('/api/guild/:guildId/tickets/send-panel', async (req, res) => {
     }
 
     res.json({ ok: true, message: 'Painel de tickets enviado com sucesso no Discord!' });
-});
+}
+
+app.post('/api/guild/:guildId/tickets/send-panel', handleSendTicketPanel);
+app.post('/api/guilds/:guildId/tickets/deploy', handleSendTicketPanel);
 
 app.post('/api/guild/:guildId/blackhole/send-notice', async (req, res) => {
     const sess = getSessionFromReq(req);
@@ -1076,8 +1213,7 @@ app.post('/api/guild/:guildId/blackhole/send-notice', async (req, res) => {
 
     if (req.body?.blackHoleConfig) {
         currentGuild = await saveGuildConfig(guildId, {
-            ...currentGuild,
-            blackHole: normalizeGuildConfig({ blackHole: req.body.blackHoleConfig }).blackHole
+            blackHole: req.body.blackHoleConfig
         });
     }
 
@@ -1091,6 +1227,61 @@ app.post('/api/guild/:guildId/blackhole/send-notice', async (req, res) => {
     }
 
     res.json({ ok: true, message: 'Aviso do Buraco Negro enviado com sucesso!' });
+});
+
+app.get('/api/commands', async (req, res) => {
+    const bridgeUrl = process.env.BRIDGE_URL?.trim();
+    if (bridgeUrl) {
+        try {
+            const cleanBase = bridgeUrl.replace(/\/$/, '');
+            const bRes = await fetch(`${cleanBase}/api/bot/commands`, {
+                headers: process.env.BRIDGE_SECRET?.trim() ? { 'x-bridge-secret': process.env.BRIDGE_SECRET.trim() } : {}
+            });
+            if (bRes.ok) {
+                const bData = await bRes.json();
+                if (Array.isArray(bData?.commands)) {
+                    return res.json({ commands: bData.commands });
+                }
+            }
+        } catch (_) {}
+    }
+
+    res.json({
+        commands: [
+            { name: 'ping', description: 'Verifica a latência da Lyra.' },
+            { name: 'ticket', description: 'Envia ou gerencia o painel de tickets.' },
+            { name: 'level', description: 'Mostra seu nível e XP atual no servidor.' },
+            { name: 'rank', description: 'Exibe o ranking de XP do servidor.' }
+        ]
+    });
+});
+
+app.get('/api/status', async (req, res) => {
+    const botToken = getBotToken();
+    let guildsCount = 0;
+    let online = Boolean(botToken);
+
+    if (botToken) {
+        try {
+            const gRes = await fetch('https://discord.com/api/v10/users/@me/guilds', {
+                headers: { Authorization: `Bot ${botToken}` }
+            });
+            if (gRes.ok) {
+                const list = await gRes.json();
+                guildsCount = Array.isArray(list) ? list.length : 0;
+                online = true;
+            }
+        } catch {
+            online = false;
+        }
+    }
+
+    res.json({
+        online,
+        guildsCount,
+        ping: 0,
+        uptime: Math.floor((Date.now() - STARTED_AT) / 1000)
+    });
 });
 
 app.get('/api/bot/config/:guildId', async (req, res) => {
