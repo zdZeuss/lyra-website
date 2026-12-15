@@ -842,34 +842,38 @@
             display: none;
             animation: softAppear 0.35s var(--ease-smooth) both;
         }
-        .embed-studio-topbar {
+        .sapphire-embed-shell {
+            background: rgba(14, 15, 19, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 18px;
+        }
+        .sapphire-top-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 12px;
             flex-wrap: wrap;
-            margin-bottom: 18px;
-            padding: 14px 16px;
-            border-radius: 14px;
-            background: rgba(11, 16, 29, 0.88);
-            border: 1px solid rgba(0, 242, 254, 0.22);
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
-        .embed-studio-layout {
+        .sapphire-grid-main {
             display: grid;
-            grid-template-columns: 245px 1fr 370px;
+            grid-template-columns: 270px 1fr;
             gap: 18px;
             align-items: start;
         }
-        @media(max-width: 1180px) {
-            .embed-studio-layout { grid-template-columns: 1fr; }
+        @media(max-width: 1080px) {
+            .sapphire-grid-main { grid-template-columns: 1fr; }
         }
-        .embed-saved-sidebar {
-            background: rgba(9, 13, 24, 0.86);
+        .sapphire-saved-box {
+            background: #16171d;
             border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 14px;
+            border-radius: 12px;
             padding: 14px;
         }
-        .embed-saved-list {
+        .sapphire-saved-list {
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -877,107 +881,99 @@
             max-height: 460px;
             overflow-y: auto;
         }
-        .embed-saved-item {
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(16, 22, 38, 0.72);
+        .sapphire-saved-card {
+            background: #1e2028;
+            border: 1px solid rgba(255, 255, 255, 0.07);
             border-radius: 10px;
             padding: 10px 12px;
             cursor: pointer;
-            transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+            transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
         }
-        .embed-saved-item:hover {
-            border-color: rgba(0, 242, 254, 0.35);
+        .sapphire-saved-card:hover {
+            border-color: rgba(88, 101, 242, 0.55);
             transform: translate3d(2px, 0, 0);
         }
-        .embed-saved-item.active {
-            border-color: var(--accent-cyan);
-            background: rgba(0, 242, 254, 0.11);
+        .sapphire-saved-card.active {
+            border-color: #5865f2;
+            background: rgba(88, 101, 242, 0.16);
         }
-        .embed-saved-item-title {
-            font-weight: 700;
-            font-size: 0.9rem;
-            color: #f8fafc;
+        .sapphire-saved-title {
             display: flex;
             align-items: center;
             gap: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #fff;
         }
-        .embed-color-dot {
+        .sapphire-color-dot {
             width: 11px;
             height: 11px;
             border-radius: 50%;
             flex-shrink: 0;
-            border: 1px solid rgba(255,255,255,0.3);
         }
-        .embed-saved-item-meta {
+        .sapphire-saved-sub {
             font-size: 0.76rem;
-            color: var(--text-sub);
+            color: #9ca3af;
             margin-top: 4px;
+        }
+        .sapphire-composer-card {
+            background: #16171d;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .sapphire-tabs-bar {
             display: flex;
-            justify-content: space-between;
             gap: 6px;
-        }
-        .embed-module-tabs {
-            display: flex;
-            gap: 8px;
             flex-wrap: wrap;
-            margin-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 10px;
+            margin-bottom: 16px;
         }
-        .embed-mod-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text-sub);
-            padding: 9px 14px;
-            border-radius: 10px;
+        .sapphire-tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: #9ca3af;
+            padding: 8px 12px;
+            border-radius: 8px;
             font-weight: 700;
-            font-size: 0.85rem;
+            font-size: 0.83rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
             transition: all 0.2s ease;
         }
-        .embed-mod-btn:hover {
+        .sapphire-tab-btn:hover {
             color: #fff;
-            border-color: rgba(0, 242, 254, 0.35);
+            background: rgba(255, 255, 255, 0.05);
         }
-        .embed-mod-btn.active {
-            background: linear-gradient(135deg, rgba(0, 242, 254, 0.18), rgba(168, 85, 247, 0.22));
+        .sapphire-tab-btn.active {
             color: #fff;
-            border-color: var(--accent-cyan);
+            background: rgba(88, 101, 242, 0.24);
+            border-color: rgba(88, 101, 242, 0.65);
         }
-        .embed-subcard {
-            background: rgba(7, 10, 18, 0.82);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            border-radius: 12px;
-            padding: 15px;
+        .sapphire-block {
+            background: #1c1e26;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 10px;
+            padding: 14px;
             margin-bottom: 14px;
         }
-        .embed-subcard-header {
+        .sapphire-block-head {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            margin-bottom: 12px;
             flex-wrap: wrap;
+            margin-bottom: 10px;
         }
-        .embed-fields-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .embed-field-row {
-            background: rgba(15, 20, 34, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+        .sapphire-discord-stage {
+            background: #313338;
             border-radius: 10px;
-            padding: 11px;
-        }
-        .discord-preview-box {
-            background: #2b2d31;
-            border-radius: 14px;
             padding: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            position: sticky;
-            top: 86px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin-top: 14px;
         }
         .discord-bot-header {
             display: flex;
@@ -990,12 +986,11 @@
             height: 34px;
             border-radius: 50%;
             object-fit: cover;
-            border: 1px solid rgba(255,255,255,0.2);
         }
         .discord-bot-name {
             font-weight: 700;
             font-size: 0.92rem;
-            color: #fff;
+            color: #f2f3f5;
         }
         .discord-bot-tag {
             background: #5865f2;
@@ -1016,13 +1011,14 @@
             margin-bottom: 10px;
         }
         .discord-embed-card {
-            background: #232428;
-            border-left: 4px solid #a855f7;
-            border-radius: 6px;
+            background: #2b2d31;
+            border-left: 4px solid #5865f2;
+            border-radius: 4px;
             padding: 12px 14px;
             display: grid;
             grid-template-columns: 1fr auto;
             gap: 10px;
+            max-width: 540px;
         }
         .discord-embed-author {
             display: flex;
@@ -1084,14 +1080,14 @@
         .discord-embed-thumb {
             width: 68px;
             height: 68px;
-            border-radius: 8px;
+            border-radius: 6px;
             object-fit: cover;
         }
         .discord-embed-image {
             width: 100%;
-            max-height: 210px;
+            max-height: 220px;
             object-fit: cover;
-            border-radius: 8px;
+            border-radius: 6px;
             margin-top: 10px;
             grid-column: 1 / -1;
         }
@@ -1115,6 +1111,7 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
+            max-width: 540px;
         }
         .discord-preview-btn-row {
             display: flex;
@@ -1123,7 +1120,7 @@
         }
         .discord-btn-pill {
             padding: 6px 12px;
-            border-radius: 5px;
+            border-radius: 4px;
             font-size: 0.82rem;
             font-weight: 600;
             color: #fff;
@@ -1139,13 +1136,20 @@
         .discord-select-mock {
             background: #1e1f22;
             border: 1px solid #111214;
-            border-radius: 5px;
+            border-radius: 4px;
             padding: 8px 12px;
             color: #949ba4;
             font-size: 0.84rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
+        }
+        .embed-field-row {
+            background: #16171d;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 11px;
+            margin-bottom: 10px;
         }
 
     </style>
@@ -1734,199 +1738,216 @@
                     </div>
 
                     <div id="panel-embeds" class="cfg-pane" style="display:none;">
-                        <div class="embed-studio-topbar">
-                            <div>
-                                <h3 style="margin:0; font-family:'Orbitron',sans-serif; font-size:1.15rem;">Estúdio de Embeds</h3>
-                                <p style="color:var(--text-sub); font-size:0.84rem; margin-top:4px;">Crie embeds salvos, organize campos, botões e menus e publique ou edite no servidor.</p>
-                            </div>
-                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                <button type="button" class="btn-secondary" onclick="createNewCustomEmbed()"><i class="fa-solid fa-plus"></i> Novo Embed</button>
-                                <button type="button" class="btn-secondary" onclick="duplicateCurrentCustomEmbed()"><i class="fa-regular fa-copy"></i> Duplicar</button>
-                                <button type="button" class="btn-secondary" onclick="deleteCurrentCustomEmbed()" style="border-color:rgba(248,113,113,0.4); color:#fca5a5;"><i class="fa-solid fa-trash"></i> Excluir</button>
-                            </div>
-                        </div>
-
-                        <div class="embed-studio-layout">
-                            <aside class="embed-saved-sidebar">
-                                <div style="font-size:0.78rem; font-weight:800; letter-spacing:0.6px; color:var(--accent-cyan); text-transform:uppercase;">
-                                    Embeds Salvos
+                        <div class="sapphire-embed-shell">
+                            <div class="sapphire-top-header">
+                                <div>
+                                    <h3 style="margin:0; font-family:'Orbitron',sans-serif; font-size:1.15rem;">Mensagens & Embeds</h3>
+                                    <p style="color:#9ca3af; font-size:0.84rem; margin-top:4px;">Listinha à esquerda para organizar e escolher o template; criador e prévia ao lado para editar sem bagunça.</p>
+                                    <div style="margin-top:8px; display:inline-flex; align-items:center; gap:8px; background:#1e2028; border:1px solid rgba(255,255,255,0.08); border-radius:999px; padding:4px 12px; font-size:0.78rem; font-weight:700; color:#e2e8f0;">
+                                        <span id="embedCountBadge">0/100</span>
+                                        <button type="button" onclick="createNewCustomEmbed()" title="Criar novo template" style="background:none; border:none; color:var(--accent-cyan); cursor:pointer; font-size:0.85rem;">
+                                            <i class="fa-solid fa-plus"></i>
+                                        </button>
+                                    </div>
                                 </div>
-                                <input type="search" id="savedEmbedsSearchInput" class="picker-search-input" style="margin-top:8px;" placeholder="Buscar embed salvo..." oninput="renderSavedEmbedsSidebar()">
-                                <select id="customEmbedSelect" class="form-select" style="display:none;" onchange="onSelectCustomEmbed(this.value)"></select>
-                                <div id="savedEmbedsSidebarList" class="embed-saved-list"></div>
-                            </aside>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button type="button" class="btn-save" onclick="createNewCustomEmbed()"><i class="fa-solid fa-plus"></i> Novo Embed</button>
+                                    <button type="button" class="btn-secondary" onclick="duplicateCurrentCustomEmbed()"><i class="fa-regular fa-copy"></i> Duplicar</button>
+                                    <button type="button" class="btn-secondary" onclick="deleteCurrentCustomEmbed()" style="border-color:rgba(248,113,113,0.4); color:#fca5a5;"><i class="fa-solid fa-trash"></i> Excluir</button>
+                                </div>
+                            </div>
 
-                            <div>
-                                <div class="embed-module-tabs">
-                                    <button type="button" class="embed-mod-btn active" data-emod="corpo" onclick="switchEmbedStudioTab('corpo')"><i class="fa-solid fa-align-left"></i> Corpo & Autor</button>
-                                    <button type="button" class="embed-mod-btn" data-emod="campos" onclick="switchEmbedStudioTab('campos')"><i class="fa-solid fa-table-cells-large"></i> Campos (Fields)</button>
-                                    <button type="button" class="embed-mod-btn" data-emod="midia" onclick="switchEmbedStudioTab('midia')"><i class="fa-regular fa-image"></i> Imagens & Rodapé</button>
-                                    <button type="button" class="embed-mod-btn" data-emod="interativos" onclick="switchEmbedStudioTab('interativos')"><i class="fa-solid fa-gamepad"></i> Botões & Menu</button>
-                                    <button type="button" class="embed-mod-btn" data-emod="publicar" onclick="switchEmbedStudioTab('publicar')"><i class="fa-solid fa-paper-plane"></i> Publicar / Editar</button>
+                            <div class="sapphire-grid-main">
+                                <!-- LISTINHA DO LADO ESQUERDO -->
+                                <div class="sapphire-saved-box">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                        <strong style="font-size:0.9rem; color:#e2e8f0;">Templates Salvos</strong>
+                                    </div>
+                                    <input type="search" id="savedEmbedsSearchInput" class="picker-search-input" style="margin-bottom:8px;" placeholder="Pesquisar template..." oninput="renderEmbedTemplateRows()">
+                                    <select id="customEmbedSelect" class="form-select" style="display:none;" onchange="onSelectCustomEmbed(this.value)"></select>
+                                    <div id="savedEmbedsSidebarList" class="sapphire-saved-list"></div>
                                 </div>
 
-                                <div id="emod-corpo" class="emod-pane">
-                                    <div class="embed-subcard">
-                                        <div class="form-group">
-                                            <label>Nome interno (para organizar na lista)</label>
-                                            <input type="text" id="embedNameInput" class="form-control" maxlength="80" placeholder="Ex.: Boas-vindas / Regras / Suporte" oninput="syncEmbedField('name', this.value)">
-                                        </div>
-                                        <div class="form-group">
-                                            <label>Texto fora do embed (opcional — aceita menções)</label>
-                                            <textarea id="embedContentInput" class="form-textarea" style="min-height:68px;" placeholder="Ex.: @everyone confiram as novidades!" oninput="syncEmbedField('content', this.value)"></textarea>
-                                        </div>
-                                        <div style="display:grid; grid-template-columns: 1fr 115px; gap:12px;">
+                                <!-- CRIADOR + PRÉVIA NO MEIO / DIREITA -->
+                                <div class="sapphire-composer-card">
+                                    <div class="sapphire-tabs-bar">
+                                        <button type="button" class="sapphire-tab-btn active" data-emod="mensagem" onclick="switchEmbedStudioTab('mensagem')"><i class="fa-solid fa-align-left"></i> Mensagem & Embed</button>
+                                        <button type="button" class="sapphire-tab-btn" data-emod="campos" onclick="switchEmbedStudioTab('campos')"><i class="fa-solid fa-table-cells-large"></i> Campos</button>
+                                        <button type="button" class="sapphire-tab-btn" data-emod="midia" onclick="switchEmbedStudioTab('midia')"><i class="fa-regular fa-image"></i> Autor, Imagens & Rodapé</button>
+                                        <button type="button" class="sapphire-tab-btn" data-emod="componentes" onclick="switchEmbedStudioTab('componentes')"><i class="fa-solid fa-mouse-pointer"></i> Botões & Menu</button>
+                                        <button type="button" class="sapphire-tab-btn" data-emod="enviar" onclick="switchEmbedStudioTab('enviar')"><i class="fa-solid fa-paper-plane"></i> Enviar / Editar</button>
+                                    </div>
+
+                                    <div id="emod-mensagem" class="emod-pane">
+                                        <div class="sapphire-block">
                                             <div class="form-group">
-                                                <label>Título do Embed</label>
-                                                <input type="text" id="embedTitleInput" class="form-control" maxlength="256" placeholder="Título principal" oninput="syncEmbedField('title', this.value)">
+                                                <label>Nome do template</label>
+                                                <input type="text" id="embedNameInput" class="form-control" maxlength="80" placeholder="Ex.: regras / boas-vindas" oninput="syncEmbedField('name', this.value)">
                                             </div>
                                             <div class="form-group">
-                                                <label>Cor lateral</label>
-                                                <input type="color" id="embedColorInput" class="form-control" style="height:44px; padding:4px;" value="#a855f7" oninput="syncEmbedField('color', this.value)">
+                                                <label>Conteúdo da mensagem (texto normal fora do embed)</label>
+                                                <textarea id="embedContentInput" class="form-textarea" style="min-height:68px;" placeholder="Escreva uma mensagem opcional ou menção..." oninput="syncEmbedField('content', this.value)"></textarea>
                                             </div>
-                                        </div>
-                                        <div class="form-group">
-                                            <label>URL do Título (opcional)</label>
-                                            <input type="url" id="embedTitleUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('titleUrl', this.value)">
-                                        </div>
-                                        <div class="form-group" style="margin-bottom:0;">
-                                            <label>Descrição</label>
-                                            <textarea id="embedDescInput" class="form-textarea" style="min-height:110px;" placeholder="Escreva o conteúdo principal do embed..." oninput="syncEmbedField('description', this.value)"></textarea>
+                                            <div style="display:grid; grid-template-columns: 1fr 110px; gap:12px;">
+                                                <div class="form-group">
+                                                    <label>Título</label>
+                                                    <input type="text" id="embedTitleInput" class="form-control" maxlength="256" placeholder="Título do embed" oninput="syncEmbedField('title', this.value)">
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Cor</label>
+                                                    <input type="color" id="embedColorInput" class="form-control" style="height:44px; padding:4px;" value="#5865f2" oninput="syncEmbedField('color', this.value)">
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>URL do Título</label>
+                                                <input type="url" id="embedTitleUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('titleUrl', this.value)">
+                                            </div>
+                                            <div class="form-group" style="margin-bottom:0;">
+                                                <label>Descrição</label>
+                                                <textarea id="embedDescInput" class="form-textarea" style="min-height:105px;" placeholder="Descrição do embed..." oninput="syncEmbedField('description', this.value)"></textarea>
+                                            </div>
                                         </div>
                                     </div>
 
-                                    <div class="embed-subcard">
-                                        <h4 style="margin-bottom:12px; color:var(--accent-cyan);">Cabeçalho de Autor (Opcional)</h4>
-                                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-                                            <div class="form-group" style="margin-bottom:0;">
-                                                <label>Nome do autor</label>
-                                                <input type="text" id="embedAuthorNameInput" class="form-control" maxlength="256" placeholder="Ex.: Central do Servidor" oninput="syncEmbedField('authorName', this.value)">
+                                    <div id="emod-campos" class="emod-pane" style="display:none;">
+                                        <div class="sapphire-block">
+                                            <div class="sapphire-block-head">
+                                                <div>
+                                                    <h4 style="margin:0; font-size:0.95rem;">Campos (Fields)</h4>
+                                                    <small style="color:#9ca3af;">Até 25 campos. Marque "Em linha" para agrupar lado a lado.</small>
+                                                </div>
+                                                <button type="button" class="btn-secondary" onclick="addEmbedField()"><i class="fa-solid fa-plus"></i> Adicionar Campo</button>
                                             </div>
-                                            <div class="form-group" style="margin-bottom:0;">
-                                                <label>Ícone do autor (URL)</label>
-                                                <input type="url" id="embedAuthorIconUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('authorIconUrl', this.value)">
+                                            <div id="embedFieldsContainer"></div>
+                                        </div>
+                                    </div>
+
+                                    <div id="emod-midia" class="emod-pane" style="display:none;">
+                                        <div class="sapphire-block">
+                                            <h4 style="margin-bottom:12px; font-size:0.95rem;">Autor</h4>
+                                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                                <div class="form-group" style="margin-bottom:0;">
+                                                    <label>Nome do autor</label>
+                                                    <input type="text" id="embedAuthorNameInput" class="form-control" maxlength="256" placeholder="Nome do autor" oninput="syncEmbedField('authorName', this.value)">
+                                                </div>
+                                                <div class="form-group" style="margin-bottom:0;">
+                                                    <label>Ícone do autor (URL)</label>
+                                                    <input type="url" id="embedAuthorIconUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('authorIconUrl', this.value)">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="sapphire-block">
+                                            <h4 style="margin-bottom:12px; font-size:0.95rem;">Imagens</h4>
+                                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                                <div class="form-group" style="margin-bottom:0;">
+                                                    <label>Imagem principal (URL)</label>
+                                                    <input type="url" id="embedImageUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('imageUrl', this.value)">
+                                                </div>
+                                                <div class="form-group" style="margin-bottom:0;">
+                                                    <label>Miniatura / Thumbnail (URL)</label>
+                                                    <input type="url" id="embedThumbnailUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('thumbnailUrl', this.value)">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="sapphire-block" style="margin-bottom:0;">
+                                            <h4 style="margin-bottom:12px; font-size:0.95rem;">Rodapé (Footer)</h4>
+                                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                                <div class="form-group" style="margin-bottom:0;">
+                                                    <label>Texto do rodapé</label>
+                                                    <input type="text" id="embedFooterTextInput" class="form-control" placeholder="Texto do rodapé" oninput="syncEmbedField('footerText', this.value)">
+                                                </div>
+                                                <div class="form-group" style="margin-bottom:0;">
+                                                    <label>Ícone do rodapé (URL)</label>
+                                                    <input type="url" id="embedFooterIconUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('footerIconUrl', this.value)">
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
 
-                                <div id="emod-campos" class="emod-pane" style="display:none;">
-                                    <div class="embed-subcard">
-                                        <div class="embed-subcard-header">
+                                    <div id="emod-componentes" class="emod-pane" style="display:none;">
+                                        <div class="sapphire-block">
+                                            <div class="sapphire-block-head">
+                                                <h4 style="margin:0; font-size:0.95rem;">Botões (até 5)</h4>
+                                                <button type="button" class="btn-secondary" onclick="addEmbedButton()"><i class="fa-solid fa-plus"></i> Adicionar Botão</button>
+                                            </div>
+                                            <div id="embedButtonsContainer"></div>
+                                        </div>
+
+                                        <div class="sapphire-block" style="margin-bottom:0;">
+                                            <div class="sapphire-block-head">
+                                                <label style="margin:0; font-weight:700; font-size:0.92rem;">
+                                                    <input type="checkbox" id="embedSelectEnabledInput" onchange="toggleEmbedSelectMenu(this.checked)"> Menu de Seleção (Select Menu)
+                                                </label>
+                                                <button type="button" id="addSelectOptBtn" class="btn-secondary" onclick="addEmbedSelectOption()" style="display:none;"><i class="fa-solid fa-plus"></i> Adicionar Opção</button>
+                                            </div>
+                                            <div id="embedSelectConfigWrap" style="display:none;">
+                                                <div class="form-group">
+                                                    <label>Placeholder do menu</label>
+                                                    <input type="text" id="embedSelectPlaceholderInput" class="form-control" maxlength="150" placeholder="Escolha uma opção..." oninput="syncEmbedSelectPlaceholder(this.value)">
+                                                </div>
+                                                <div id="embedSelectOptionsContainer"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="emod-enviar" class="emod-pane" style="display:none;">
+                                        <div class="sapphire-block" style="margin-bottom:0;">
+                                            <h4 style="margin-bottom:12px; font-size:0.95rem;">Enviar ou Editar no Discord</h4>
+                                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                                <div class="form-group">
+                                                    <label>Canal</label>
+                                                    <select id="embedTargetChannelId" class="form-select" onchange="syncEmbedField('channelId', this.value)"></select>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>ID da Mensagem (opcional para editar)</label>
+                                                    <input type="text" id="embedEditMessageIdInput" class="form-control" placeholder="ID da mensagem no Discord">
+                                                </div>
+                                            </div>
+                                            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                                                <button type="button" class="btn-save" onclick="sendCustomEmbedNow()">
+                                                    <i class="fa-solid fa-paper-plane"></i> Enviar Mensagem
+                                                </button>
+                                                <button type="button" class="btn-secondary" onclick="editCustomEmbedNow()">
+                                                    <i class="fa-solid fa-pen-to-square"></i> Editar Mensagem
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="sapphire-discord-stage">
+                                        <div style="font-size:0.74rem; font-weight:700; color:#949ba4; text-transform:uppercase; margin-bottom:10px;">
+                                            Pré-visualização
+                                        </div>
+                                        <div class="discord-bot-header">
+                                            <img src="logo.png" alt="Lyra" class="discord-bot-avatar" onerror="this.style.display='none'">
                                             <div>
-                                                <h4 style="margin:0; color:var(--accent-cyan);">Campos Organizados (até 25)</h4>
-                                                <p style="color:var(--text-sub); font-size:0.8rem; margin-top:3px;">Marque "Em linha" para colocar até 3 campos lado a lado.</p>
+                                                <span class="discord-bot-name">Lyra</span>
+                                                <span class="discord-bot-tag">APP</span>
                                             </div>
-                                            <button type="button" class="btn-secondary" onclick="addEmbedField()"><i class="fa-solid fa-plus"></i> Adicionar Campo</button>
                                         </div>
-                                        <div id="embedFieldsContainer" class="embed-fields-list"></div>
+                                        <div id="previewEmbedContent" class="discord-msg-content" style="display:none;"></div>
+                                        <div id="previewEmbedCard" class="discord-embed-card">
+                                            <div>
+                                                <div id="previewEmbedAuthor" class="discord-embed-author" style="display:none;">
+                                                    <img id="previewEmbedAuthorIcon" src="" alt="" style="display:none;">
+                                                    <span id="previewEmbedAuthorName"></span>
+                                                </div>
+                                                <div id="previewEmbedTitle" class="discord-embed-title">Título do Embed</div>
+                                                <div id="previewEmbedDesc" class="discord-embed-desc">Descrição do embed...</div>
+                                            </div>
+                                            <img id="previewEmbedThumb" class="discord-embed-thumb" src="" alt="" style="display:none;">
+                                            <div id="previewEmbedFields" class="discord-embed-fields" style="display:none;"></div>
+                                            <img id="previewEmbedImage" class="discord-embed-image" src="" alt="" style="display:none;">
+                                            <div id="previewEmbedFooter" class="discord-embed-footer" style="display:none;">
+                                                <img id="previewEmbedFooterIcon" src="" alt="" style="display:none;">
+                                                <span id="previewEmbedFooterText"></span>
+                                            </div>
+                                        </div>
+                                        <div id="previewEmbedComponents" class="discord-preview-components"></div>
                                     </div>
                                 </div>
-
-                                <div id="emod-midia" class="emod-pane" style="display:none;">
-                                    <div class="embed-subcard">
-                                        <h4 style="margin-bottom:12px; color:var(--accent-cyan);">Imagens & Rodapé</h4>
-                                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-                                            <div class="form-group">
-                                                <label>Imagem grande (Banner — URL)</label>
-                                                <input type="url" id="embedImageUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('imageUrl', this.value)">
-                                            </div>
-                                            <div class="form-group">
-                                                <label>Miniatura (Thumbnail — URL)</label>
-                                                <input type="url" id="embedThumbnailUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('thumbnailUrl', this.value)">
-                                            </div>
-                                        </div>
-                                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-                                            <div class="form-group" style="margin-bottom:0;">
-                                                <label>Texto do Rodapé</label>
-                                                <input type="text" id="embedFooterTextInput" class="form-control" placeholder="Ex.: Lyra • Comunidade" oninput="syncEmbedField('footerText', this.value)">
-                                            </div>
-                                            <div class="form-group" style="margin-bottom:0;">
-                                                <label>Ícone do Rodapé (URL)</label>
-                                                <input type="url" id="embedFooterIconUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('footerIconUrl', this.value)">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div id="emod-interativos" class="emod-pane" style="display:none;">
-                                    <div class="embed-subcard">
-                                        <div class="embed-subcard-header">
-                                            <h4 style="margin:0; color:var(--accent-cyan);">Botões Interativos (máx. 5)</h4>
-                                            <button type="button" class="btn-secondary" onclick="addEmbedButton()"><i class="fa-solid fa-plus"></i> Adicionar Botão</button>
-                                        </div>
-                                        <div id="embedButtonsContainer"></div>
-                                    </div>
-
-                                    <div class="embed-subcard">
-                                        <div class="embed-subcard-header">
-                                            <label style="margin:0; font-weight:700; color:var(--accent-cyan);">
-                                                <input type="checkbox" id="embedSelectEnabledInput" onchange="toggleEmbedSelectMenu(this.checked)"> Ativar Menu Suspenso (Select Menu)
-                                            </label>
-                                            <button type="button" id="addSelectOptBtn" class="btn-secondary" onclick="addEmbedSelectOption()" style="display:none;"><i class="fa-solid fa-plus"></i> Nova Opção</button>
-                                        </div>
-                                        <div id="embedSelectConfigWrap" style="display:none;">
-                                            <div class="form-group">
-                                                <label>Texto padrão do menu (Placeholder)</label>
-                                                <input type="text" id="embedSelectPlaceholderInput" class="form-control" maxlength="150" placeholder="Escolha uma opção..." oninput="syncEmbedSelectPlaceholder(this.value)">
-                                            </div>
-                                            <div id="embedSelectOptionsContainer"></div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div id="emod-publicar" class="emod-pane" style="display:none;">
-                                    <div class="embed-subcard">
-                                        <h4 style="margin-bottom:12px; color:var(--accent-cyan);">Enviar ou Editar Mensagem no Discord</h4>
-                                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-                                            <div class="form-group">
-                                                <label>Canal de destino</label>
-                                                <select id="embedTargetChannelId" class="form-select" onchange="syncEmbedField('channelId', this.value)"></select>
-                                            </div>
-                                            <div class="form-group">
-                                                <label>ID da Mensagem (para editar)</label>
-                                                <input type="text" id="embedEditMessageIdInput" class="form-control" placeholder="Opcional — preenchido ao enviar">
-                                            </div>
-                                        </div>
-                                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                                            <button type="button" class="btn-save" onclick="sendCustomEmbedNow()">
-                                                <i class="fa-solid fa-paper-plane"></i> Enviar no Canal
-                                            </button>
-                                            <button type="button" class="btn-secondary" onclick="editCustomEmbedNow()">
-                                                <i class="fa-solid fa-pen-to-square"></i> Editar Mensagem Existente
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="discord-preview-box">
-                                <div class="discord-bot-header">
-                                    <img src="logo.png" alt="Lyra" class="discord-bot-avatar" onerror="this.style.display='none'">
-                                    <div>
-                                        <span class="discord-bot-name">Lyra</span>
-                                        <span class="discord-bot-tag">APP</span>
-                                    </div>
-                                </div>
-                                <div id="previewEmbedContent" class="discord-msg-content" style="display:none;"></div>
-                                <div id="previewEmbedCard" class="discord-embed-card">
-                                    <div>
-                                        <div id="previewEmbedAuthor" class="discord-embed-author" style="display:none;">
-                                            <img id="previewEmbedAuthorIcon" src="" alt="" style="display:none;">
-                                            <span id="previewEmbedAuthorName"></span>
-                                        </div>
-                                        <div id="previewEmbedTitle" class="discord-embed-title">Título do Embed</div>
-                                        <div id="previewEmbedDesc" class="discord-embed-desc">A descrição aparecerá aqui...</div>
-                                    </div>
-                                    <img id="previewEmbedThumb" class="discord-embed-thumb" src="" alt="" style="display:none;">
-                                    <div id="previewEmbedFields" class="discord-embed-fields" style="display:none;"></div>
-                                    <img id="previewEmbedImage" class="discord-embed-image" src="" alt="" style="display:none;">
-                                    <div id="previewEmbedFooter" class="discord-embed-footer" style="display:none;">
-                                        <img id="previewEmbedFooterIcon" src="" alt="" style="display:none;">
-                                        <span id="previewEmbedFooterText"></span>
-                                    </div>
-                                </div>
-                                <div id="previewEmbedComponents" class="discord-preview-components"></div>
                             </div>
                         </div>
                     </div>
@@ -2674,7 +2695,7 @@
         let customEmbedsList = [];
         let activeEmbedIndex = 0;
         let guildTextChannelsCache = [];
-        let activeEmbedStudioTab = 'corpo';
+        let activeEmbedStudioTab = 'mensagem';
 
         function makeDefaultNestedEmbed() {
             return {
@@ -2745,7 +2766,7 @@
 
         function switchEmbedStudioTab(tabName) {
             activeEmbedStudioTab = tabName;
-            document.querySelectorAll('.embed-mod-btn').forEach(btn => {
+            document.querySelectorAll('.sapphire-tab-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.emod === tabName);
             });
             document.querySelectorAll('.emod-pane').forEach(pane => {
@@ -2759,39 +2780,54 @@
                 ? JSON.parse(JSON.stringify(savedEmbeds))
                 : [makeDefaultCustomEmbed(0)];
             activeEmbedIndex = 0;
-            switchEmbedStudioTab(activeEmbedStudioTab || 'corpo');
-            renderSavedEmbedsSidebar();
+            switchEmbedStudioTab(activeEmbedStudioTab || 'mensagem');
+            renderEmbedTemplateRows();
             loadActiveCustomEmbedIntoForm();
         }
 
-        function renderSavedEmbedsSidebar() {
+        function renderEmbedTemplateRows() {
             const listEl = document.getElementById('savedEmbedsSidebarList');
+            const badgeEl = document.getElementById('embedCountBadge');
+            if (badgeEl) badgeEl.textContent = `${customEmbedsList.length}/100`;
             if (!listEl) return;
-            const q = normalizeSearchText(document.getElementById('savedEmbedsSearchInput')?.value || '');
 
-            listEl.innerHTML = customEmbedsList.map((item, idx) => {
+            const q = normalizeSearchText(document.getElementById('savedEmbedsSearchInput')?.value || '');
+            const filtered = customEmbedsList
+                .map((item, idx) => ({ item, idx }))
+                .filter(({ item, idx }) => !q || normalizeSearchText(item.name || `Embed ${idx + 1}`).includes(q));
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<div style="background:#1c1e26; border:1px solid rgba(255,255,255,0.07); border-radius:10px; padding:14px; color:#9ca3af; font-size:0.84rem;">Nenhum template encontrado.</div>';
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(({ item, idx }) => {
+                const isActive = idx === activeEmbedIndex;
                 const name = item.name || `Embed ${idx + 1}`;
-                if (q && !normalizeSearchText(name).includes(q)) return '';
                 const btnCount = Array.isArray(item.buttons) ? item.buttons.length : 0;
                 const hasMenu = item.selectMenu?.enabled ? ' • Menu' : '';
-                const fieldCount = Array.isArray(item.fields) && item.fields.length ? ` • ${item.fields.length} campo(s)` : '';
                 return `
-                    <div class="embed-saved-item ${idx === activeEmbedIndex ? 'active' : ''}" onclick="onSelectCustomEmbed(${idx})">
-                        <div class="embed-saved-item-title">
-                            <span class="embed-color-dot" style="background:${escapeHtmlAttr(item.color || '#a855f7')};"></span>
-                            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtmlAttr(name)}</span>
+                    <div class="sapphire-saved-card ${isActive ? 'active' : ''}" onclick="onSelectCustomEmbed(${idx})">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                            <div class="sapphire-saved-title" style="min-width:0; flex:1;">
+                                <span class="sapphire-color-dot" style="background:${escapeHtmlAttr(item.color || '#a855f7')};"></span>
+                                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtmlAttr(name)}</span>
+                            </div>
+                            <button type="button" class="btn-secondary" style="padding:4px 8px; font-size:0.75rem;" title="Excluir" onclick="event.stopPropagation(); deleteEmbedAtIndex(${idx})">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
                         </div>
-                        <div class="embed-saved-item-meta">
-                            <span>${btnCount} botão(ões)${fieldCount}${hasMenu}</span>
+                        <div class="sapphire-saved-sub">
+                            <span>${btnCount} botão(ões)${hasMenu}</span>
                         </div>
                     </div>
                 `;
-            }).join('') || '<p style="color:var(--text-sub); font-size:0.8rem;">Nenhum embed encontrado.</p>';
+            }).join('');
         }
 
         function onSelectCustomEmbed(val) {
             activeEmbedIndex = Math.max(0, Number(val) || 0);
-            renderSavedEmbedsSidebar();
+            renderEmbedTemplateRows();
             loadActiveCustomEmbedIntoForm();
         }
 
@@ -2799,9 +2835,9 @@
             const next = makeDefaultCustomEmbed(customEmbedsList.length);
             customEmbedsList.push(next);
             activeEmbedIndex = customEmbedsList.length - 1;
-            renderSavedEmbedsSidebar();
+            renderEmbedTemplateRows();
             loadActiveCustomEmbedIntoForm();
-            showToast('Novo embed criado! Lembre-se de salvar.');
+            showToast('Novo embed criado!');
         }
 
         function duplicateCurrentCustomEmbed() {
@@ -2813,22 +2849,26 @@
             copy.updatedAt = Date.now();
             customEmbedsList.push(copy);
             activeEmbedIndex = customEmbedsList.length - 1;
-            renderSavedEmbedsSidebar();
+            renderEmbedTemplateRows();
             loadActiveCustomEmbedIntoForm();
             showToast('Embed duplicado!');
         }
 
-        function deleteCurrentCustomEmbed() {
+        function deleteEmbedAtIndex(idx) {
             if (customEmbedsList.length <= 1) {
                 customEmbedsList = [makeDefaultCustomEmbed(0)];
                 activeEmbedIndex = 0;
             } else {
-                customEmbedsList.splice(activeEmbedIndex, 1);
-                activeEmbedIndex = Math.max(0, activeEmbedIndex - 1);
+                customEmbedsList.splice(idx, 1);
+                activeEmbedIndex = Math.max(0, Math.min(activeEmbedIndex, customEmbedsList.length - 1));
             }
-            renderSavedEmbedsSidebar();
+            renderEmbedTemplateRows();
             loadActiveCustomEmbedIntoForm();
-            showToast('Embed removido.');
+            showToast('Template removido.');
+        }
+
+        function deleteCurrentCustomEmbed() {
+            deleteEmbedAtIndex(activeEmbedIndex);
         }
 
         function loadActiveCustomEmbedIntoForm() {
@@ -2866,7 +2906,7 @@
             emb[field] = value;
             emb.updatedAt = Date.now();
             if (field === 'name' || field === 'color') {
-                renderSavedEmbedsSidebar();
+                renderEmbedTemplateRows();
             }
             renderEmbedLivePreview();
         }
@@ -2883,7 +2923,6 @@
                 value: 'Valor do campo...',
                 inline: false
             });
-            renderSavedEmbedsSidebar();
             renderEmbedFieldsEditor();
             renderEmbedLivePreview();
         }
@@ -2891,7 +2930,6 @@
         function removeEmbedField(fIdx) {
             const emb = getActiveCustomEmbed();
             emb.fields.splice(fIdx, 1);
-            renderSavedEmbedsSidebar();
             renderEmbedFieldsEditor();
             renderEmbedLivePreview();
         }
@@ -2944,16 +2982,16 @@
                 replyText: '',
                 embed: makeDefaultNestedEmbed()
             });
-            renderSavedEmbedsSidebar();
             renderEmbedButtonsEditor();
+            renderEmbedTemplateRows();
             renderEmbedLivePreview();
         }
 
         function removeEmbedButton(bIdx) {
             const emb = getActiveCustomEmbed();
             emb.buttons.splice(bIdx, 1);
-            renderSavedEmbedsSidebar();
             renderEmbedButtonsEditor();
+            renderEmbedTemplateRows();
             renderEmbedLivePreview();
         }
 
@@ -3036,10 +3074,11 @@
             document.getElementById('addSelectOptBtn').style.display = enabled ? 'inline-flex' : 'none';
             if (enabled && (!emb.selectMenu.options || emb.selectMenu.options.length === 0)) {
                 addEmbedSelectOption();
+                renderEmbedTemplateRows();
                 return;
             }
-            renderSavedEmbedsSidebar();
             renderEmbedSelectOptionsEditor();
+            renderEmbedTemplateRows();
             renderEmbedLivePreview();
         }
 
