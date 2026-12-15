@@ -1448,10 +1448,6 @@
                             <select id="ticketsPanelChannelId" class="form-select"></select>
                         </div>
                         <div class="form-group">
-                            <label>Canal de transcript de ticket</label>
-                            <select id="ticketsLogChannelId" class="form-select"></select>
-                        </div>
-                        <div class="form-group">
                             <label>Categoria dos tickets</label>
                             <select id="ticketsCategoryId" class="form-select"></select>
                         </div>
@@ -2135,7 +2131,7 @@
         function normalizeSearchText(str) {
             return String(str || '')
                 .normalize('NFD')
-                .replace(/[̀-ͯ]/g, '')
+                .replace(/[\u0300-\u036f]/g, '')
                 .toLowerCase()
                 .trim();
         }
@@ -2607,7 +2603,7 @@
                         <img src="${g.icon}" alt="${g.name}">
                         <strong style="font-size:1rem;">${g.name}</strong>
                         ${g.botPresent
-                            ? `<button type="button" class="btn-manage" onclick="openGuildConfig('${g.id}', '${String(g.name).replace(/'/g, "\'")}')">Configurar</button>`
+                            ? `<button type="button" class="btn-manage" onclick="openGuildConfig('${g.id}', '${String(g.name).replace(/'/g, "\\'")}')">Configurar</button>`
                             : `<a href="${g.inviteUrl || inviteUrlGlobal}" target="_blank" class="btn-add-bot"><i class="fa-solid fa-plus"></i> Adicionar Lyra</a>`
                         }
                     </div>
@@ -2673,12 +2669,6 @@
                 renderMultiRoleCheckboxes('autoroleRolesList', guildRolesCache, selectedAutoRoles);
 
                 fillSelect('ticketsPanelChannelId', data.textChannels, guildConfigState.tickets?.panelChannelId, 'Escolha um canal');
-                fillSelect(
-                    'ticketsLogChannelId',
-                    data.textChannels,
-                    guildConfigState.tickets?.logChannelId || guildConfigState.logs?.channels?.ticketTranscript || '',
-                    'Escolha o canal de transcript'
-                );
                 fillSelect('ticketsCategoryId', data.categories, guildConfigState.tickets?.categoryId, 'Escolha uma categoria');
                 fillSelect('ticketsSupportRoleId', data.roles, guildConfigState.tickets?.supportRoleId, 'Escolha um cargo');
                 fillSelect('blackHoleChannelId', data.textChannels, guildConfigState.blackHole?.channelId, 'Escolha o canal armadilha');
@@ -2773,8 +2763,7 @@
             const selectedRoleIds = Array.from(document.querySelectorAll('#autoroleRolesList .autorole-role-cb:checked')).map(cb => cb.value);
             const blockedWordsRaw = String(document.getElementById('automodBlockedWords')?.value || '');
             const blockedWords = blockedWordsRaw
-                .split(/[
-,]+/)
+                .split(/[\n,]+/)
                 .map(w => w.trim())
                 .filter(Boolean);
 
@@ -2782,10 +2771,6 @@
             document.querySelectorAll('.log-channel-select').forEach(sel => {
                 logChannels[sel.dataset.logKey] = sel.value || '';
             });
-            const ticketTranscriptChannelId = document.getElementById('ticketsLogChannelId')?.value || '';
-            if (ticketTranscriptChannelId) {
-                logChannels.ticketTranscript = ticketTranscriptChannelId;
-            }
 
             return {
                 ...base,
@@ -2805,7 +2790,6 @@
                     panelMode: document.getElementById('ticketsPanelMode').value,
                     panelColor: document.getElementById('ticketsPanelColor').value,
                     panelChannelId: document.getElementById('ticketsPanelChannelId').value,
-                    logChannelId: ticketTranscriptChannelId,
                     categoryId: document.getElementById('ticketsCategoryId').value,
                     supportRoleId: document.getElementById('ticketsSupportRoleId').value,
                     panelTitle: document.getElementById('ticketsPanelTitle').value,
