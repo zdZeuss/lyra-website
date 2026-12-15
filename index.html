@@ -1198,10 +1198,13 @@
                 document.getElementById('login-view').classList.add('hidden');
                 document.getElementById('app-view').classList.remove('hidden');
 
-                document.getElementById('user-name-text').textContent = state.user.global_name || state.user.username || 'Usuário';
+                document.getElementById('user-name-text').textContent = state.user.global_name || state.user.globalName || state.user.username || 'Usuário';
                 document.getElementById('user-id-text').textContent = state.user.id || '';
-                if (state.user.avatar && state.user.id) {
-                    document.getElementById('user-avatar-img').src = `https://cdn.discordapp.com/avatars/${state.user.id}/${state.user.avatar}.png?size=128`;
+                const userAvatarSrc = state.user.avatarHash
+                    ? `https://cdn.discordapp.com/avatars/${state.user.id}/${state.user.avatarHash}.png?size=128`
+                    : (state.user.avatar || '');
+                if (userAvatarSrc) {
+                    document.getElementById('user-avatar-img').src = userAvatarSrc;
                     document.getElementById('user-avatar-img').style.display = 'block';
                 }
 
@@ -1262,8 +1265,7 @@
                             </div>
                         </div>
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                            ${botBadge}
-                            ${actionBtn}
+                            ${botBadge}${actionBtn}
                         </div>
                     </div>
                 `;
@@ -1311,7 +1313,7 @@
                 const data = await apiFetch(`/api/guilds/${encodeURIComponent(guildId)}/config`);
                 state.activeGuildId = guildId;
                 state.activeGuildName = guildName || data.guild?.name || guildId;
-                state.guildChannels = Array.isArray(data.channels) ? data.channels : [];
+                state.guildChannels = Array.isArray(data.channels) ? data.channels : (Array.isArray(data.textChannels) ? data.textChannels : []);
                 state.guildCategories = Array.isArray(data.categories) ? data.categories : [];
                 state.guildRoles = Array.isArray(data.roles) ? data.roles : [];
                 state.guildConfig = data.config || {};
@@ -1335,14 +1337,14 @@
             const roles = state.guildRoles;
 
             // Overview
-            document.getElementById('cfg-prefix').value = cfg.prefix || '!';
+            document.getElementById('cfg-prefix').value = cfg.prefix || '?';
             document.getElementById('cfg-language').value = cfg.language || 'pt-BR';
 
             // Welcome
             const welcome = cfg.welcome || {};
             document.getElementById('welcome-enabled').checked = Boolean(welcome.enabled);
             fillSelect('welcome-channel', textChannels, welcome.channelId || '', 'Escolha um canal');
-            document.getElementById('welcome-color').value = welcome.embedColor || '#8b5cf6';
+            document.getElementById('welcome-color').value = welcome.embedColor || welcome.color || '#8b5cf6';
             document.getElementById('welcome-message').value = welcome.message || '';
 
             const leave = cfg.leave || {};
@@ -1430,6 +1432,8 @@
                     id: existing.id || `opt_${idx + 1}`,
                     label,
                     emoji,
+                    channelPrefix: existing.channelPrefix || label,
+                    description: existing.description || '',
                     welcomeMessage
                 };
             });
@@ -1441,6 +1445,8 @@
                 id: `opt_${Date.now()}`,
                 label: 'Novo Ticket',
                 emoji: '🎫',
+                channelPrefix: 'ticket',
+                description: '',
                 welcomeMessage: 'Olá! Descreva o que você precisa.'
             });
             renderTicketOptionsList(current);
@@ -1507,7 +1513,7 @@
         }
 
         function getAiChannelIdsFromDom() {
-            return Array.from(document.querySelectorAll('#ai-channels-list [data-ai-channel-id]')).map(el => el.dataset.ai-channel-id);
+            return Array.from(document.querySelectorAll('#ai-channels-list [data-ai-channel-id]')).map(el => el.dataset.aiChannelId);
         }
 
         function addAiChannel() {
@@ -1531,14 +1537,16 @@
                 .filter(Boolean);
 
             const transcriptChannelId = document.getElementById('tickets-transcript-channel').value || '';
+            const existingTickets = state.guildConfig?.tickets || {};
 
             return {
-                prefix: document.getElementById('cfg-prefix').value.trim() || '!',
+                prefix: document.getElementById('cfg-prefix').value.trim() || '?',
                 language: document.getElementById('cfg-language').value || 'pt-BR',
                 welcome: {
                     enabled: document.getElementById('welcome-enabled').checked,
                     channelId: document.getElementById('welcome-channel').value || '',
                     embedColor: document.getElementById('welcome-color').value || '#8b5cf6',
+                    color: document.getElementById('welcome-color').value || '#8b5cf6',
                     message: document.getElementById('welcome-message').value
                 },
                 leave: {
@@ -1547,6 +1555,7 @@
                     message: document.getElementById('leave-message').value
                 },
                 tickets: {
+                    ...existingTickets,
                     enabled: document.getElementById('tickets-enabled').checked,
                     panelChannelId: document.getElementById('tickets-panel-channel').value || '',
                     categoryId: document.getElementById('tickets-category').value || '',
@@ -1600,15 +1609,38 @@
 
         async function deployTicketPanel() {
             if (!state.activeGuildId) return;
+            const btn = document.getElementById('btn-deploy-ticket-panel');
+            const channelId = document.getElementById('tickets-panel-channel')?.value || '';
+            if (!channelId) {
+                showToast('Escolha o canal do painel de tickets antes de enviar.', 'error');
+                return;
+            }
+
+            if (btn) btn.disabled = true;
             try {
-                await saveGuildConfig();
+                const payload = collectGuildPayload();
+                const saveRes = await apiFetch(`/api/guilds/${encodeURIComponent(state.activeGuildId)}/config`, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                state.guildConfig = saveRes.config || payload;
+
                 const res = await apiFetch(`/api/guilds/${encodeURIComponent(state.activeGuildId)}/tickets/deploy`, {
                     method: 'POST',
-                    body: JSON.stringify({})
+                    body: JSON.stringify({
+                        channelId,
+                        ticketConfig: {
+                            ...state.guildConfig.tickets,
+                            enabled: true,
+                            panelChannelId: channelId
+                        }
+                    })
                 });
                 showToast(res.message || 'Painel de tickets enviado com sucesso!');
             } catch (err) {
                 showToast(`Erro ao enviar painel: ${err.message}`, 'error');
+            } finally {
+                if (btn) btn.disabled = false;
             }
         }
 
@@ -1656,7 +1688,7 @@
                         </div>
                         <div class="stat-card">
                             <div class="stat-label">Uptime</div>
-                            <div class="stat-value">${hours}h ${mins}m</div>
+                            <div class="stat-value">${hours}h${mins}m</div>
                         </div>
                     </div>
                 `;
