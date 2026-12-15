@@ -842,6 +842,136 @@
             display: none;
             animation: softAppear 0.35s var(--ease-smooth) both;
         }
+
+        .embed-builder-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        @media(max-width: 980px) {
+            .embed-builder-grid { grid-template-columns: 1fr; }
+        }
+        .embed-subcard {
+            background: rgba(7, 10, 18, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+        .embed-subcard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .discord-preview-box {
+            background: #2b2d31;
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            position: sticky;
+            top: 86px;
+        }
+        .discord-msg-content {
+            color: #dbdee1;
+            font-size: 0.92rem;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-bottom: 10px;
+        }
+        .discord-embed-card {
+            background: #232428;
+            border-left: 4px solid #a855f7;
+            border-radius: 6px;
+            padding: 12px 14px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+        }
+        .discord-embed-title {
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.98rem;
+            margin-bottom: 6px;
+        }
+        .discord-embed-desc {
+            color: #dbdee1;
+            font-size: 0.88rem;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .discord-embed-thumb {
+            width: 68px;
+            height: 68px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+        .discord-embed-image {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-top: 10px;
+            grid-column: 1 / -1;
+        }
+        .discord-embed-footer {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            color: #949ba4;
+            font-size: 0.78rem;
+        }
+        .discord-embed-footer img {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .discord-preview-components {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .discord-preview-btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .discord-btn-pill {
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .discord-btn-primary { background: #5865f2; }
+        .discord-btn-secondary { background: #4e5058; }
+        .discord-btn-success { background: #248046; }
+        .discord-btn-danger { background: #da373c; }
+        .discord-btn-link { background: #4e5058; }
+        .discord-select-mock {
+            background: #1e1f22;
+            border: 1px solid #111214;
+            border-radius: 5px;
+            padding: 8px 12px;
+            color: #949ba4;
+            font-size: 0.84rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
     </style>
 </head>
 <body>
@@ -967,6 +1097,7 @@
                     <button type="button" class="config-tab-btn" data-tab="automod" onclick="selectConfigTab('automod')"><i class="fa-solid fa-robot"></i> AutoMod</button>
                     <button type="button" class="config-tab-btn" data-tab="logs" onclick="selectConfigTab('logs')"><i class="fa-solid fa-clipboard-list"></i> Logs</button>
                     <button type="button" class="config-tab-btn" data-tab="leveling" onclick="selectConfigTab('leveling')"><i class="fa-solid fa-chart-line"></i> Níveis</button>
+                    <button type="button" class="config-tab-btn" data-tab="embeds" onclick="selectConfigTab('embeds')"><i class="fa-solid fa-wand-magic-sparkles"></i> Embeds</button>
                 </div>
 
                 <div class="config-panel">
@@ -1423,6 +1554,144 @@
                                 <button type="button" class="btn-secondary" onclick="addRoleRewardRow()"><i class="fa-solid fa-plus"></i> Adicionar Cargo</button>
                             </div>
                             <div id="roleRewardsContainer"></div>
+                        </div>
+                    </div>
+
+                    <div id="panel-embeds" class="cfg-pane" style="display:none;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+                            <div>
+                                <h3 style="margin:0;">Criador de Embeds Personalizados</h3>
+                                <p style="color:var(--text-sub); font-size:0.86rem; margin-top:4px;">Crie mensagens ricas com botões, menus interativos e respostas em embed interno.</p>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" class="btn-secondary" onclick="createNewCustomEmbed()"><i class="fa-solid fa-plus"></i> Novo Embed</button>
+                                <button type="button" class="btn-secondary" onclick="deleteCurrentCustomEmbed()" style="border-color:rgba(248,113,113,0.4); color:#fca5a5;"><i class="fa-solid fa-trash"></i> Excluir Embed</button>
+                            </div>
+                        </div>
+
+                        <div class="embed-subcard">
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Embed selecionado</label>
+                                    <select id="customEmbedSelect" class="form-select" onchange="onSelectCustomEmbed(this.value)"></select>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Nome interno do embed</label>
+                                    <input type="text" id="embedNameInput" class="form-control" maxlength="80" placeholder="Ex.: Regras do Servidor" oninput="syncEmbedField('name', this.value)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="embed-builder-grid">
+                            <div>
+                                <div class="embed-subcard">
+                                    <h4 style="margin-bottom:12px; color:var(--accent-cyan);">Conteúdo & Aparência</h4>
+                                    <div class="form-group">
+                                        <label>Mensagem fora do embed (opcional — aceita menções)</label>
+                                        <textarea id="embedContentInput" class="form-textarea" style="min-height:64px;" placeholder="Texto exibido acima do embed..." oninput="syncEmbedField('content', this.value)"></textarea>
+                                    </div>
+                                    <div style="display:grid; grid-template-columns: 1fr 110px; gap:12px;">
+                                        <div class="form-group">
+                                            <label>Título do Embed</label>
+                                            <input type="text" id="embedTitleInput" class="form-control" placeholder="Título principal" oninput="syncEmbedField('title', this.value)">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Cor</label>
+                                            <input type="color" id="embedColorInput" class="form-control" style="height:44px; padding:4px;" value="#a855f7" oninput="syncEmbedField('color', this.value)">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Descrição</label>
+                                        <textarea id="embedDescInput" class="form-textarea" placeholder="Escreva o conteúdo principal do embed..." oninput="syncEmbedField('description', this.value)"></textarea>
+                                    </div>
+                                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                        <div class="form-group">
+                                            <label>URL da Imagem grande (Banner)</label>
+                                            <input type="url" id="embedImageUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('imageUrl', this.value)">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>URL da Miniatura (Thumbnail)</label>
+                                            <input type="url" id="embedThumbnailUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('thumbnailUrl', this.value)">
+                                        </div>
+                                    </div>
+                                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                        <div class="form-group" style="margin-bottom:0;">
+                                            <label>Texto do Rodapé (Footer)</label>
+                                            <input type="text" id="embedFooterTextInput" class="form-control" placeholder="Ex.: Lyra • Comunidade" oninput="syncEmbedField('footerText', this.value)">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom:0;">
+                                            <label>Ícone do Rodapé (URL)</label>
+                                            <input type="url" id="embedFooterIconUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('footerIconUrl', this.value)">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="embed-subcard">
+                                    <div class="embed-subcard-header">
+                                        <h4 style="margin:0; color:var(--accent-cyan);">Botões Interativos (máx. 5)</h4>
+                                        <button type="button" class="btn-secondary" onclick="addEmbedButton()"><i class="fa-solid fa-plus"></i> Adicionar Botão</button>
+                                    </div>
+                                    <div id="embedButtonsContainer"></div>
+                                </div>
+
+                                <div class="embed-subcard">
+                                    <div class="embed-subcard-header">
+                                        <label style="margin:0; font-weight:700; color:var(--accent-cyan);">
+                                            <input type="checkbox" id="embedSelectEnabledInput" onchange="toggleEmbedSelectMenu(this.checked)"> Ativar Menu Suspenso (Select Menu)
+                                        </label>
+                                        <button type="button" id="addSelectOptBtn" class="btn-secondary" onclick="addEmbedSelectOption()" style="display:none;"><i class="fa-solid fa-plus"></i> Nova Opção</button>
+                                    </div>
+                                    <div id="embedSelectConfigWrap" style="display:none;">
+                                        <div class="form-group">
+                                            <label>Texto padrão do menu (Placeholder)</label>
+                                            <input type="text" id="embedSelectPlaceholderInput" class="form-control" maxlength="150" placeholder="Escolha uma opção..." oninput="syncEmbedSelectPlaceholder(this.value)">
+                                        </div>
+                                        <div id="embedSelectOptionsContainer"></div>
+                                    </div>
+                                </div>
+
+                                <div class="embed-subcard">
+                                    <h4 style="margin-bottom:12px; color:var(--accent-cyan);">Enviar ou Editar no Discord</h4>
+                                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                                        <div class="form-group">
+                                            <label>Canal de destino</label>
+                                            <select id="embedTargetChannelId" class="form-select" onchange="syncEmbedField('channelId', this.value)"></select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>ID da Mensagem (para editar)</label>
+                                            <input type="text" id="embedEditMessageIdInput" class="form-control" placeholder="Opcional — preenchido ao enviar">
+                                        </div>
+                                    </div>
+                                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                                        <button type="button" class="btn-save" onclick="sendCustomEmbedNow()">
+                                            <i class="fa-solid fa-paper-plane"></i> Enviar no Canal
+                                        </button>
+                                        <button type="button" class="btn-secondary" onclick="editCustomEmbedNow()">
+                                            <i class="fa-solid fa-pen-to-square"></i> Editar Mensagem Existente
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="discord-preview-box">
+                                <div style="font-size:0.76rem; font-weight:800; letter-spacing:0.8px; color:#949ba4; text-transform:uppercase; margin-bottom:10px;">
+                                    Pré-visualização Discord
+                                </div>
+                                <div id="previewEmbedContent" class="discord-msg-content" style="display:none;"></div>
+                                <div id="previewEmbedCard" class="discord-embed-card">
+                                    <div>
+                                        <div id="previewEmbedTitle" class="discord-embed-title">Título do Embed</div>
+                                        <div id="previewEmbedDesc" class="discord-embed-desc">A descrição aparecerá aqui...</div>
+                                    </div>
+                                    <img id="previewEmbedThumb" class="discord-embed-thumb" src="" alt="" style="display:none;">
+                                    <img id="previewEmbedImage" class="discord-embed-image" src="" alt="" style="display:none;">
+                                    <div id="previewEmbedFooter" class="discord-embed-footer" style="display:none;">
+                                        <img id="previewEmbedFooterIcon" src="" alt="" style="display:none;">
+                                        <span id="previewEmbedFooterText"></span>
+                                    </div>
+                                </div>
+                                <div id="previewEmbedComponents" class="discord-preview-components"></div>
+                            </div>
                         </div>
                     </div>
 
@@ -2060,6 +2329,7 @@
                     addRoleRewardRow(rw);
                 }
 
+                initCustomEmbedsEditor(guildConfigState.customEmbeds || [], data.textChannels || []);
                 enhanceAllSelectorsWithSearch();
             } catch (_) {
                 showToast('Erro ao carregar configurações do servidor.');
@@ -2086,6 +2356,7 @@
                 prefix: rawPrefix,
                 prefixEnabled: document.getElementById('prefixEnabledInput')?.checked !== false,
                 prefixForSlashCommands: Boolean(document.getElementById('prefixForSlashInput')?.checked),
+                customEmbeds: customEmbedsList,
                 autorole: {
                     ...(base.autorole || {}),
                     enabled: document.getElementById('autoroleEnabled').checked,
@@ -2164,7 +2435,498 @@
             };
         }
 
-        async function saveCurrentGuildConfig() {
+
+        let customEmbedsList = [];
+        let activeEmbedIndex = 0;
+        let guildTextChannelsCache = [];
+
+        function makeDefaultNestedEmbed() {
+            return {
+                enabled: true,
+                content: '',
+                title: 'Resposta',
+                description: 'Mensagem exibida ao clicar.',
+                color: '#a855f7',
+                imageUrl: '',
+                footerText: '',
+                footerIconUrl: '',
+                ephemeral: true
+            };
+        }
+
+        function makeDefaultCustomEmbed(idx = 0) {
+            return {
+                id: `embed_${Date.now()}_${idx + 1}`,
+                name: `Embed ${idx + 1}`,
+                content: '',
+                title: 'Novo Embed',
+                description: 'Configure o texto, botões e menu interativo deste embed.',
+                color: '#a855f7',
+                imageUrl: '',
+                thumbnailUrl: '',
+                footerText: '',
+                footerIconUrl: '',
+                channelId: '',
+                lastMessageId: '',
+                lastChannelId: '',
+                savedUsers: [],
+                buttons: [],
+                selectMenu: {
+                    enabled: false,
+                    placeholder: 'Escolha uma opção...',
+                    options: []
+                },
+                updatedAt: Date.now()
+            };
+        }
+
+        function escapeHtmlAttr(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function getActiveCustomEmbed() {
+            if (!Array.isArray(customEmbedsList) || customEmbedsList.length === 0) {
+                customEmbedsList = [makeDefaultCustomEmbed(0)];
+                activeEmbedIndex = 0;
+            }
+            if (activeEmbedIndex < 0 || activeEmbedIndex >= customEmbedsList.length) {
+                activeEmbedIndex = 0;
+            }
+            return customEmbedsList[activeEmbedIndex];
+        }
+
+        function initCustomEmbedsEditor(savedEmbeds, textChannels) {
+            guildTextChannelsCache = Array.isArray(textChannels) ? textChannels : [];
+            customEmbedsList = Array.isArray(savedEmbeds) && savedEmbeds.length > 0
+                ? JSON.parse(JSON.stringify(savedEmbeds))
+                : [makeDefaultCustomEmbed(0)];
+            activeEmbedIndex = 0;
+            refreshCustomEmbedSelector();
+            loadActiveCustomEmbedIntoForm();
+        }
+
+        function refreshCustomEmbedSelector() {
+            const sel = document.getElementById('customEmbedSelect');
+            if (!sel) return;
+            sel.innerHTML = customEmbedsList.map((item, idx) =>
+                `<option value="${idx}" ${idx === activeEmbedIndex ? 'selected' : ''}>${escapeHtmlAttr(item.name || `Embed ${idx + 1}`)}</option>`
+            ).join('');
+            attachSearchToSelect(sel);
+        }
+
+        function onSelectCustomEmbed(val) {
+            activeEmbedIndex = Math.max(0, Number(val) || 0);
+            loadActiveCustomEmbedIntoForm();
+        }
+
+        function createNewCustomEmbed() {
+            const next = makeDefaultCustomEmbed(customEmbedsList.length);
+            customEmbedsList.push(next);
+            activeEmbedIndex = customEmbedsList.length - 1;
+            refreshCustomEmbedSelector();
+            loadActiveCustomEmbedIntoForm();
+            showToast('Novo embed criado! Lembre-se de salvar as configurações.');
+        }
+
+        function deleteCurrentCustomEmbed() {
+            if (customEmbedsList.length <= 1) {
+                customEmbedsList = [makeDefaultCustomEmbed(0)];
+                activeEmbedIndex = 0;
+            } else {
+                customEmbedsList.splice(activeEmbedIndex, 1);
+                activeEmbedIndex = Math.max(0, activeEmbedIndex - 1);
+            }
+            refreshCustomEmbedSelector();
+            loadActiveCustomEmbedIntoForm();
+            showToast('Embed removido da lista.');
+        }
+
+        function loadActiveCustomEmbedIntoForm() {
+            const emb = getActiveCustomEmbed();
+            document.getElementById('embedNameInput').value = emb.name || '';
+            document.getElementById('embedContentInput').value = emb.content || '';
+            document.getElementById('embedTitleInput').value = emb.title || '';
+            document.getElementById('embedColorInput').value = emb.color || '#a855f7';
+            document.getElementById('embedDescInput').value = emb.description || '';
+            document.getElementById('embedImageUrlInput').value = emb.imageUrl || '';
+            document.getElementById('embedThumbnailUrlInput').value = emb.thumbnailUrl || '';
+            document.getElementById('embedFooterTextInput').value = emb.footerText || '';
+            document.getElementById('embedFooterIconUrlInput').value = emb.footerIconUrl || '';
+
+            fillSelect('embedTargetChannelId', guildTextChannelsCache, emb.channelId || emb.lastChannelId || '', 'Escolha um canal');
+            document.getElementById('embedEditMessageIdInput').value = emb.lastMessageId || '';
+
+            const smEnabled = Boolean(emb.selectMenu?.enabled);
+            document.getElementById('embedSelectEnabledInput').checked = smEnabled;
+            document.getElementById('embedSelectConfigWrap').style.display = smEnabled ? 'block' : 'none';
+            document.getElementById('addSelectOptBtn').style.display = smEnabled ? 'inline-flex' : 'none';
+            document.getElementById('embedSelectPlaceholderInput').value = emb.selectMenu?.placeholder || 'Escolha uma opção...';
+
+            renderEmbedButtonsEditor();
+            renderEmbedSelectOptionsEditor();
+            renderEmbedLivePreview();
+        }
+
+        function syncEmbedField(field, value) {
+            const emb = getActiveCustomEmbed();
+            emb[field] = value;
+            emb.updatedAt = Date.now();
+            if (field === 'name') {
+                refreshCustomEmbedSelector();
+            }
+            renderEmbedLivePreview();
+        }
+
+        function addEmbedButton() {
+            const emb = getActiveCustomEmbed();
+            emb.buttons = Array.isArray(emb.buttons) ? emb.buttons : [];
+            if (emb.buttons.length >= 5) {
+                return showToast('Limite máximo de 5 botões por mensagem.');
+            }
+            const idx = emb.buttons.length + 1;
+            emb.buttons.push({
+                id: `btn_${Date.now()}_${idx}`,
+                label: `Botão ${idx}`,
+                emoji: '',
+                style: 'primary',
+                url: '',
+                actionType: 'embed',
+                replyText: '',
+                embed: makeDefaultNestedEmbed()
+            });
+            renderEmbedButtonsEditor();
+            renderEmbedLivePreview();
+        }
+
+        function removeEmbedButton(bIdx) {
+            const emb = getActiveCustomEmbed();
+            emb.buttons.splice(bIdx, 1);
+            renderEmbedButtonsEditor();
+            renderEmbedLivePreview();
+        }
+
+        function updateEmbedButtonField(bIdx, key, val) {
+            const emb = getActiveCustomEmbed();
+            const btn = emb.buttons?.[bIdx];
+            if (!btn) return;
+            if (key.startsWith('embed.')) {
+                const subKey = key.slice(6);
+                btn.embed = btn.embed || makeDefaultNestedEmbed();
+                btn.embed[subKey] = val;
+            } else {
+                btn[key] = val;
+            }
+            if (key === 'style' || key === 'actionType') {
+                renderEmbedButtonsEditor();
+            }
+            renderEmbedLivePreview();
+        }
+
+        function renderEmbedButtonsEditor() {
+            const box = document.getElementById('embedButtonsContainer');
+            if (!box) return;
+            const emb = getActiveCustomEmbed();
+            const buttons = emb.buttons || [];
+            if (buttons.length === 0) {
+                box.innerHTML = '<p style="color:var(--text-sub); font-size:0.84rem;">Nenhum botão adicionado.</p>';
+                return;
+            }
+            box.innerHTML = buttons.map((b, i) => {
+                const isLink = b.style === 'link';
+                const isReplyText = b.actionType === 'reply_text';
+                const nested = b.embed || makeDefaultNestedEmbed();
+                return `
+                    <div style="border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; margin-bottom:10px; background:rgba(15,20,34,0.65);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <strong style="font-size:0.86rem; color:#e2e8f0;">Botão #${i + 1}</strong>
+                            <button type="button" class="btn-secondary" style="padding:5px 10px;" onclick="removeEmbedButton(${i})"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <div style="display:grid; grid-template-columns: 1.2fr 0.7fr 1fr; gap:8px; margin-bottom:8px;">
+                            <input type="text" class="form-control" placeholder="Texto do botão" value="${escapeHtmlAttr(b.label)}" oninput="updateEmbedButtonField(${i}, 'label', this.value)">
+                            <input type="text" class="form-control" placeholder="Emoji" value="${escapeHtmlAttr(b.emoji)}" oninput="updateEmbedButtonField(${i}, 'emoji', this.value)">
+                            <select class="form-select" onchange="updateEmbedButtonField(${i}, 'style', this.value)">
+                                <option value="primary" ${b.style === 'primary' ? 'selected' : ''}>Azul (Primary)</option>
+                                <option value="secondary" ${b.style === 'secondary' ? 'selected' : ''}>Cinza (Secondary)</option>
+                                <option value="success" ${b.style === 'success' ? 'selected' : ''}>Verde (Success)</option>
+                                <option value="danger" ${b.style === 'danger' ? 'selected' : ''}>Vermelho (Danger)</option>
+                                <option value="link" ${b.style === 'link' ? 'selected' : ''}>Link Externo</option>
+                            </select>
+                        </div>
+                        ${isLink ? `
+                            <input type="url" class="form-control" placeholder="https://seu-link.com" value="${escapeHtmlAttr(b.url)}" oninput="updateEmbedButtonField(${i}, 'url', this.value)">
+                        ` : `
+                            <div style="margin-bottom:8px;">
+                                <select class="form-select" onchange="updateEmbedButtonField(${i}, 'actionType', this.value)">
+                                    <option value="embed" ${!isReplyText ? 'selected' : ''}>Responder com Embed interno (efêmero)</option>
+                                    <option value="reply_text" ${isReplyText ? 'selected' : ''}>Responder com Texto simples</option>
+                                </select>
+                            </div>
+                            ${isReplyText ? `
+                                <textarea class="form-textarea" style="min-height:60px;" placeholder="Texto da resposta ao clicar..." oninput="updateEmbedButtonField(${i}, 'replyText', this.value)">${escapeHtmlAttr(b.replyText)}</textarea>
+                            ` : `
+                                <div style="display:grid; grid-template-columns: 1fr 90px; gap:8px; margin-bottom:8px;">
+                                    <input type="text" class="form-control" placeholder="Título do embed de resposta" value="${escapeHtmlAttr(nested.title)}" oninput="updateEmbedButtonField(${i}, 'embed.title', this.value)">
+                                    <input type="color" class="form-control" style="height:42px; padding:4px;" value="${escapeHtmlAttr(nested.color || '#a855f7')}" oninput="updateEmbedButtonField(${i}, 'embed.color', this.value)">
+                                </div>
+                                <textarea class="form-textarea" style="min-height:60px;" placeholder="Descrição do embed de resposta..." oninput="updateEmbedButtonField(${i}, 'embed.description', this.value)">${escapeHtmlAttr(nested.description)}</textarea>
+                            `}
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleEmbedSelectMenu(enabled) {
+            const emb = getActiveCustomEmbed();
+            emb.selectMenu = emb.selectMenu || { enabled: false, placeholder: 'Escolha uma opção...', options: [] };
+            emb.selectMenu.enabled = Boolean(enabled);
+            document.getElementById('embedSelectConfigWrap').style.display = enabled ? 'block' : 'none';
+            document.getElementById('addSelectOptBtn').style.display = enabled ? 'inline-flex' : 'none';
+            if (enabled && (!emb.selectMenu.options || emb.selectMenu.options.length === 0)) {
+                addEmbedSelectOption();
+                return;
+            }
+            renderEmbedSelectOptionsEditor();
+            renderEmbedLivePreview();
+        }
+
+        function syncEmbedSelectPlaceholder(val) {
+            const emb = getActiveCustomEmbed();
+            emb.selectMenu = emb.selectMenu || { enabled: true, placeholder: 'Escolha uma opção...', options: [] };
+            emb.selectMenu.placeholder = val;
+            renderEmbedLivePreview();
+        }
+
+        function addEmbedSelectOption() {
+            const emb = getActiveCustomEmbed();
+            emb.selectMenu = emb.selectMenu || { enabled: true, placeholder: 'Escolha uma opção...', options: [] };
+            if (emb.selectMenu.options.length >= 25) {
+                return showToast('Limite máximo de 25 opções no menu.');
+            }
+            const idx = emb.selectMenu.options.length + 1;
+            emb.selectMenu.options.push({
+                id: `opt_${Date.now()}_${idx}`,
+                value: `opt_${idx}`,
+                label: `Opção ${idx}`,
+                description: '',
+                emoji: '',
+                actionType: 'embed',
+                replyText: '',
+                embed: makeDefaultNestedEmbed()
+            });
+            renderEmbedSelectOptionsEditor();
+            renderEmbedLivePreview();
+        }
+
+        function removeEmbedSelectOption(oIdx) {
+            const emb = getActiveCustomEmbed();
+            emb.selectMenu?.options?.splice(oIdx, 1);
+            renderEmbedSelectOptionsEditor();
+            renderEmbedLivePreview();
+        }
+
+        function updateEmbedSelectOptionField(oIdx, key, val) {
+            const emb = getActiveCustomEmbed();
+            const opt = emb.selectMenu?.options?.[oIdx];
+            if (!opt) return;
+            if (key.startsWith('embed.')) {
+                const subKey = key.slice(6);
+                opt.embed = opt.embed || makeDefaultNestedEmbed();
+                opt.embed[subKey] = val;
+            } else {
+                opt[key] = val;
+            }
+            if (key === 'actionType') {
+                renderEmbedSelectOptionsEditor();
+            }
+            renderEmbedLivePreview();
+        }
+
+        function renderEmbedSelectOptionsEditor() {
+            const box = document.getElementById('embedSelectOptionsContainer');
+            if (!box) return;
+            const emb = getActiveCustomEmbed();
+            const options = emb.selectMenu?.options || [];
+            if (options.length === 0) {
+                box.innerHTML = '<p style="color:var(--text-sub); font-size:0.84rem;">Nenhuma opção criada no menu.</p>';
+                return;
+            }
+            box.innerHTML = options.map((o, i) => {
+                const isReplyText = o.actionType === 'reply_text';
+                const nested = o.embed || makeDefaultNestedEmbed();
+                return `
+                    <div style="border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; margin-bottom:10px; background:rgba(15,20,34,0.65);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <strong style="font-size:0.86rem; color:#e2e8f0;">Opção #${i + 1}</strong>
+                            <button type="button" class="btn-secondary" style="padding:5px 10px;" onclick="removeEmbedSelectOption(${i})"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <div style="display:grid; grid-template-columns: 1fr 0.6fr 1fr; gap:8px; margin-bottom:8px;">
+                            <input type="text" class="form-control" placeholder="Nome da opção" value="${escapeHtmlAttr(o.label)}" oninput="updateEmbedSelectOptionField(${i}, 'label', this.value)">
+                            <input type="text" class="form-control" placeholder="Emoji" value="${escapeHtmlAttr(o.emoji)}" oninput="updateEmbedSelectOptionField(${i}, 'emoji', this.value)">
+                            <input type="text" class="form-control" placeholder="Subtítulo curto (opcional)" value="${escapeHtmlAttr(o.description)}" oninput="updateEmbedSelectOptionField(${i}, 'description', this.value)">
+                        </div>
+                        <div style="margin-bottom:8px;">
+                            <select class="form-select" onchange="updateEmbedSelectOptionField(${i}, 'actionType', this.value)">
+                                <option value="embed" ${!isReplyText ? 'selected' : ''}>Responder com Embed interno (efêmero)</option>
+                                <option value="reply_text" ${isReplyText ? 'selected' : ''}>Responder com Texto simples</option>
+                            </select>
+                        </div>
+                        ${isReplyText ? `
+                            <textarea class="form-textarea" style="min-height:60px;" placeholder="Texto exibido ao selecionar..." oninput="updateEmbedSelectOptionField(${i}, 'replyText', this.value)">${escapeHtmlAttr(o.replyText)}</textarea>
+                        ` : `
+                            <div style="display:grid; grid-template-columns: 1fr 90px; gap:8px; margin-bottom:8px;">
+                                <input type="text" class="form-control" placeholder="Título do embed de resposta" value="${escapeHtmlAttr(nested.title)}" oninput="updateEmbedSelectOptionField(${i}, 'embed.title', this.value)">
+                                <input type="color" class="form-control" style="height:42px; padding:4px;" value="${escapeHtmlAttr(nested.color || '#a855f7')}" oninput="updateEmbedSelectOptionField(${i}, 'embed.color', this.value)">
+                            </div>
+                            <textarea class="form-textarea" style="min-height:60px;" placeholder="Descrição do embed de resposta..." oninput="updateEmbedSelectOptionField(${i}, 'embed.description', this.value)">${escapeHtmlAttr(nested.description)}</textarea>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderEmbedLivePreview() {
+            const emb = getActiveCustomEmbed();
+            const contentEl = document.getElementById('previewEmbedContent');
+            const cardEl = document.getElementById('previewEmbedCard');
+            const titleEl = document.getElementById('previewEmbedTitle');
+            const descEl = document.getElementById('previewEmbedDesc');
+            const thumbEl = document.getElementById('previewEmbedThumb');
+            const imgEl = document.getElementById('previewEmbedImage');
+            const footerWrap = document.getElementById('previewEmbedFooter');
+            const footerIcon = document.getElementById('previewEmbedFooterIcon');
+            const footerText = document.getElementById('previewEmbedFooterText');
+            const compWrap = document.getElementById('previewEmbedComponents');
+
+            if (contentEl) {
+                if (emb.content && emb.content.trim()) {
+                    contentEl.textContent = emb.content;
+                    contentEl.style.display = 'block';
+                } else {
+                    contentEl.style.display = 'none';
+                }
+            }
+
+            if (cardEl) cardEl.style.borderLeftColor = emb.color || '#a855f7';
+            if (titleEl) {
+                titleEl.textContent = emb.title || '';
+                titleEl.style.display = emb.title ? 'block' : 'none';
+            }
+            if (descEl) {
+                descEl.textContent = emb.description || '';
+                descEl.style.display = emb.description ? 'block' : 'none';
+            }
+            if (thumbEl) {
+                if (emb.thumbnailUrl) {
+                    thumbEl.src = emb.thumbnailUrl;
+                    thumbEl.style.display = 'block';
+                } else {
+                    thumbEl.style.display = 'none';
+                }
+            }
+            if (imgEl) {
+                if (emb.imageUrl) {
+                    imgEl.src = emb.imageUrl;
+                    imgEl.style.display = 'block';
+                } else {
+                    imgEl.style.display = 'none';
+                }
+            }
+            if (footerWrap && footerText && footerIcon) {
+                if (emb.footerText) {
+                    footerText.textContent = emb.footerText;
+                    footerWrap.style.display = 'flex';
+                    if (emb.footerIconUrl) {
+                        footerIcon.src = emb.footerIconUrl;
+                        footerIcon.style.display = 'inline-block';
+                    } else {
+                        footerIcon.style.display = 'none';
+                    }
+                } else {
+                    footerWrap.style.display = 'none';
+                }
+            }
+
+            if (compWrap) {
+                let htmlComp = '';
+                if (Array.isArray(emb.buttons) && emb.buttons.length > 0) {
+                    htmlComp += `<div class="discord-preview-btn-row">` + emb.buttons.map(b => {
+                        const cls = ['primary', 'secondary', 'success', 'danger', 'link'].includes(b.style) ? b.style : 'secondary';
+                        const emojiHtml = b.emoji ? `<span>${escapeHtmlAttr(b.emoji)}</span>` : '';
+                        const linkIcon = b.style === 'link' ? ' <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.7rem;"></i>' : '';
+                        return `<span class="discord-btn-pill discord-btn-${cls}">${emojiHtml}<span>${escapeHtmlAttr(b.label || 'Botão')}</span>${linkIcon}</span>`;
+                    }).join('') + `</div>`;
+                }
+                if (emb.selectMenu?.enabled) {
+                    htmlComp += `<div class="discord-select-mock"><span>${escapeHtmlAttr(emb.selectMenu.placeholder || 'Escolha uma opção...')}</span><i class="fa-solid fa-chevron-down"></i></div>`;
+                }
+                compWrap.innerHTML = htmlComp;
+            }
+        }
+
+        async function sendCustomEmbedNow() {
+            if (!currentGuildId) return;
+            const emb = getActiveCustomEmbed();
+            const channelId = document.getElementById('embedTargetChannelId')?.value || emb.channelId;
+            if (!channelId) return showToast('Escolha um canal de destino primeiro.');
+            emb.channelId = channelId;
+
+            await saveCurrentGuildConfig(true);
+            const res = await fetch(`/api/guild/${currentGuildId}/embeds/send`, {
+                method: 'POST',
+                headers: apiHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify({ channelId, embed: emb })
+            });
+            const data = await res.json();
+            if (res.ok && data.ok) {
+                if (Array.isArray(data.customEmbeds)) {
+                    customEmbedsList = data.customEmbeds;
+                    if (guildConfigState) guildConfigState.customEmbeds = data.customEmbeds;
+                }
+                if (data.messageId) {
+                    emb.lastMessageId = data.messageId;
+                    emb.lastChannelId = channelId;
+                    document.getElementById('embedEditMessageIdInput').value = data.messageId;
+                }
+                showToast(data.message || 'Embed enviado no Discord!');
+            } else {
+                showToast(data.error || 'Falha ao enviar embed.');
+            }
+        }
+
+        async function editCustomEmbedNow() {
+            if (!currentGuildId) return;
+            const emb = getActiveCustomEmbed();
+            const channelId = document.getElementById('embedTargetChannelId')?.value || emb.channelId;
+            const messageId = (document.getElementById('embedEditMessageIdInput')?.value || emb.lastMessageId || '').trim();
+            if (!channelId || !messageId) {
+                return showToast('Informe o canal e o ID da mensagem que deseja editar.');
+            }
+            emb.channelId = channelId;
+
+            await saveCurrentGuildConfig(true);
+            const res = await fetch(`/api/guild/${currentGuildId}/embeds/edit`, {
+                method: 'PATCH',
+                headers: apiHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify({ channelId, messageId, embed: emb })
+            });
+            const data = await res.json();
+            if (res.ok && data.ok) {
+                if (Array.isArray(data.customEmbeds)) {
+                    customEmbedsList = data.customEmbeds;
+                    if (guildConfigState) guildConfigState.customEmbeds = data.customEmbeds;
+                }
+                showToast(data.message || 'Mensagem editada com sucesso!');
+            } else {
+                showToast(data.error || 'Falha ao editar mensagem.');
+            }
+        }
+
+        async function saveCurrentGuildConfig(silent = false) {
             if (!currentGuildId) return;
             const payload = collectGuildPayload();
             if (payload.prefix.length > 5 || /\s/.test(payload.prefix)) {
@@ -2182,11 +2944,15 @@
                 payload.prefixForSlashCommands = typeof data.prefixForSlashCommands === 'boolean'
                     ? data.prefixForSlashCommands
                     : payload.prefixForSlashCommands;
+                if (Array.isArray(data.customEmbeds)) {
+                    customEmbedsList = data.customEmbeds;
+                    payload.customEmbeds = data.customEmbeds;
+                }
                 document.getElementById('guildPrefixInput').value = payload.prefix;
                 document.getElementById('prefixEnabledInput').checked = payload.prefixEnabled;
                 document.getElementById('prefixForSlashInput').checked = payload.prefixForSlashCommands;
                 guildConfigState = payload;
-                showToast('Configurações salvas!');
+                if (!silent) showToast('Configurações salvas!');
             } else {
                 showToast(data.error || 'Erro ao salvar configurações.');
             }
