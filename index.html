@@ -843,78 +843,200 @@
             animation: softAppear 0.35s var(--ease-smooth) both;
         }
         .sapphire-embed-shell {
-            background: rgba(14, 15, 19, 0.94);
+            background: #121316;
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 14px;
+            padding: 20px;
+        }
+        .sapphire-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .sapphire-counter-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #23252b;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-top: 10px;
+        }
+        .sapphire-counter-plus {
+            background: transparent;
+            border: none;
+            color: #d1d5db;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            transition: color 0.18s ease, transform 0.18s ease;
+        }
+        .sapphire-counter-plus:hover {
+            color: #60a5fa;
+            transform: scale(1.12);
+        }
+        .sapphire-search-bar-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        @media(max-width: 640px) {
+            .sapphire-search-bar-row { grid-template-columns: 1fr; }
+        }
+        .sapphire-search-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .sapphire-search-input-wrap i {
+            position: absolute;
+            left: 13px;
+            color: #9ca3af;
+            font-size: 0.86rem;
+            pointer-events: none;
+        }
+        .sapphire-search-field {
+            width: 100%;
+            background: #1a1b20;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 8px;
+            padding: 10px 12px 10px 36px;
+            color: #f3f4f6;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+        .sapphire-search-field:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        .btn-sapphire-create {
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+        .btn-sapphire-create:hover {
+            background: #1d4ed8;
+            transform: translate3d(0, -1px, 0);
+        }
+        .sapphire-template-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .sapphire-template-row {
+            background: #1a1b20;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 8px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+        .sapphire-template-row:hover {
+            background: #22242c;
+            border-color: rgba(255, 255, 255, 0.16);
+        }
+        .sapphire-template-row-main {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+        .sapphire-template-row-name {
+            font-weight: 700;
+            font-size: 0.94rem;
+            color: #f3f4f6;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .sapphire-template-row-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #9ca3af;
+        }
+        .sapphire-row-icon-btn {
+            background: transparent;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            padding: 4px;
+            font-size: 0.92rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.18s ease;
+        }
+        .sapphire-row-icon-btn:hover {
+            color: #ffffff;
+        }
+        .sapphire-row-icon-btn.danger:hover {
+            color: #f87171;
+        }
+        .sapphire-create-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(4px);
+            z-index: 1300;
+            display: none;
+            align-items: center;
+            justify-content: center;
             padding: 18px;
         }
-        .sapphire-top-header {
+        .sapphire-create-modal-backdrop.open {
+            display: flex;
+        }
+        .sapphire-create-modal-card {
+            background: #16171b;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 22px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+            animation: softAppear 0.25s var(--ease-smooth) both;
+        }
+        .sapphire-editor-topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
             padding-bottom: 14px;
             margin-bottom: 16px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .sapphire-grid-main {
-            display: grid;
-            grid-template-columns: 270px 1fr;
-            gap: 18px;
-            align-items: start;
-        }
-        @media(max-width: 1080px) {
-            .sapphire-grid-main { grid-template-columns: 1fr; }
-        }
-        .sapphire-saved-box {
-            background: #16171d;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            padding: 14px;
-        }
-        .sapphire-saved-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-top: 10px;
-            max-height: 460px;
-            overflow-y: auto;
-        }
-        .sapphire-saved-card {
-            background: #1e2028;
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            border-radius: 10px;
-            padding: 10px 12px;
-            cursor: pointer;
-            transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
-        }
-        .sapphire-saved-card:hover {
-            border-color: rgba(88, 101, 242, 0.55);
-            transform: translate3d(2px, 0, 0);
-        }
-        .sapphire-saved-card.active {
-            border-color: #5865f2;
-            background: rgba(88, 101, 242, 0.16);
-        }
-        .sapphire-saved-title {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 700;
-            font-size: 0.9rem;
-            color: #fff;
         }
         .sapphire-color-dot {
             width: 11px;
             height: 11px;
             border-radius: 50%;
             flex-shrink: 0;
-        }
-        .sapphire-saved-sub {
-            font-size: 0.76rem;
-            color: #9ca3af;
-            margin-top: 4px;
         }
         .sapphire-composer-card {
             background: #16171d;
@@ -1739,42 +1861,64 @@
 
                     <div id="panel-embeds" class="cfg-pane" style="display:none;">
                         <div class="sapphire-embed-shell">
-                            <div class="sapphire-top-header">
-                                <div>
-                                    <h3 style="margin:0; font-family:'Orbitron',sans-serif; font-size:1.15rem;">Mensagens & Embeds</h3>
-                                    <p style="color:#9ca3af; font-size:0.84rem; margin-top:4px;">Listinha à esquerda para organizar e escolher o template; criador e prévia ao lado para editar sem bagunça.</p>
-                                    <div style="margin-top:8px; display:inline-flex; align-items:center; gap:8px; background:#1e2028; border:1px solid rgba(255,255,255,0.08); border-radius:999px; padding:4px 12px; font-size:0.78rem; font-weight:700; color:#e2e8f0;">
-                                        <span id="embedCountBadge">0/100</span>
-                                        <button type="button" onclick="createNewCustomEmbed()" title="Criar novo template" style="background:none; border:none; color:var(--accent-cyan); cursor:pointer; font-size:0.85rem;">
-                                            <i class="fa-solid fa-plus"></i>
-                                        </button>
+                            <!-- TELA INICIAL: LISTINHA IGUAL SAPPHIRE -->
+                            <div id="embedListView">
+                                <div class="sapphire-list-header">
+                                    <div>
+                                        <div style="display:flex; align-items:center; gap:10px;">
+                                            <i class="fa-solid fa-message" style="color:#d1d5db; font-size:1.25rem;"></i>
+                                            <h3 style="margin:0; font-size:1.3rem; font-weight:800; color:#f9fafb;">Mensagens &gt; Templates</h3>
+                                        </div>
+                                        <p style="color:#9ca3af; font-size:0.88rem; margin-top:8px; line-height:1.45;">
+                                            Crie mensagens personalizadas para enviar manualmente ou interagir. Clique em um template para abrir o editor.
+                                        </p>
+                                        <div class="sapphire-counter-pill">
+                                            <span id="embedCountBadge">0/100</span>
+                                            <button type="button" class="sapphire-counter-plus" onclick="openCreateEmbedModal()" title="Criar novo template">
+                                                <i class="fa-solid fa-circle-plus"></i>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
-                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                    <button type="button" class="btn-save" onclick="createNewCustomEmbed()"><i class="fa-solid fa-plus"></i> Novo Embed</button>
-                                    <button type="button" class="btn-secondary" onclick="duplicateCurrentCustomEmbed()"><i class="fa-regular fa-copy"></i> Duplicar</button>
-                                    <button type="button" class="btn-secondary" onclick="deleteCurrentCustomEmbed()" style="border-color:rgba(248,113,113,0.4); color:#fca5a5;"><i class="fa-solid fa-trash"></i> Excluir</button>
+
+                                <div class="sapphire-search-bar-row">
+                                    <div class="sapphire-search-input-wrap">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                        <input type="search" id="savedEmbedsSearchInput" class="sapphire-search-field" placeholder="Pesquisar" oninput="renderEmbedTemplateRows()">
+                                    </div>
+                                    <button type="button" class="btn-sapphire-create" onclick="openCreateEmbedModal()">
+                                        Criar novo template
+                                    </button>
                                 </div>
+
+                                <select id="customEmbedSelect" class="form-select" style="display:none;" onchange="onSelectCustomEmbed(this.value)"></select>
+                                <div id="savedEmbedsSidebarList" class="sapphire-template-stack"></div>
                             </div>
 
-                            <div class="sapphire-grid-main">
-                                <!-- LISTINHA DO LADO ESQUERDO -->
-                                <div class="sapphire-saved-box">
-                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                                        <strong style="font-size:0.9rem; color:#e2e8f0;">Templates Salvos</strong>
+                            <!-- TELA DO EDITOR: ABRE SOMENTE AO CLICAR EM UM EMBED SALVO OU CRIAR UM NOVO -->
+                            <div id="embedEditorView" style="display:none;">
+                                <div class="sapphire-editor-topbar">
+                                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                        <button type="button" class="btn-secondary" onclick="backToEmbedListView()">
+                                            <i class="fa-solid fa-arrow-left"></i> Voltar para a lista
+                                        </button>
+                                        <div>
+                                            <strong id="editingEmbedBannerName" style="font-size:1rem; color:#f9fafb;">Embed</strong>
+                                            <div style="font-size:0.78rem; color:#9ca3af;">Editando template selecionado</div>
+                                        </div>
                                     </div>
-                                    <input type="search" id="savedEmbedsSearchInput" class="picker-search-input" style="margin-bottom:8px;" placeholder="Pesquisar template..." oninput="renderEmbedTemplateRows()">
-                                    <select id="customEmbedSelect" class="form-select" style="display:none;" onchange="onSelectCustomEmbed(this.value)"></select>
-                                    <div id="savedEmbedsSidebarList" class="sapphire-saved-list"></div>
+                                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                        <button type="button" class="btn-secondary" onclick="duplicateCurrentCustomEmbed()"><i class="fa-regular fa-copy"></i> Duplicar</button>
+                                        <button type="button" class="btn-secondary" onclick="deleteCurrentCustomEmbed()" style="border-color:rgba(248,113,113,0.4); color:#fca5a5;"><i class="fa-solid fa-trash"></i> Excluir</button>
+                                    </div>
                                 </div>
 
-                                <!-- CRIADOR + PRÉVIA NO MEIO / DIREITA -->
                                 <div class="sapphire-composer-card">
                                     <div class="sapphire-tabs-bar">
-                                        <button type="button" class="sapphire-tab-btn active" data-emod="mensagem" onclick="switchEmbedStudioTab('mensagem')"><i class="fa-solid fa-align-left"></i> Mensagem & Embed</button>
+                                        <button type="button" class="sapphire-tab-btn active" data-emod="mensagem" onclick="switchEmbedStudioTab('mensagem')"><i class="fa-solid fa-align-left"></i> Mensagem &amp; Embed</button>
                                         <button type="button" class="sapphire-tab-btn" data-emod="campos" onclick="switchEmbedStudioTab('campos')"><i class="fa-solid fa-table-cells-large"></i> Campos</button>
-                                        <button type="button" class="sapphire-tab-btn" data-emod="midia" onclick="switchEmbedStudioTab('midia')"><i class="fa-regular fa-image"></i> Autor, Imagens & Rodapé</button>
-                                        <button type="button" class="sapphire-tab-btn" data-emod="componentes" onclick="switchEmbedStudioTab('componentes')"><i class="fa-solid fa-mouse-pointer"></i> Botões & Menu</button>
+                                        <button type="button" class="sapphire-tab-btn" data-emod="midia" onclick="switchEmbedStudioTab('midia')"><i class="fa-regular fa-image"></i> Autor, Imagens &amp; Rodapé</button>
+                                        <button type="button" class="sapphire-tab-btn" data-emod="componentes" onclick="switchEmbedStudioTab('componentes')"><i class="fa-solid fa-mouse-pointer"></i> Botões &amp; Menu</button>
                                         <button type="button" class="sapphire-tab-btn" data-emod="enviar" onclick="switchEmbedStudioTab('enviar')"><i class="fa-solid fa-paper-plane"></i> Enviar / Editar</button>
                                     </div>
 
@@ -1947,6 +2091,22 @@
                                         </div>
                                         <div id="previewEmbedComponents" class="discord-preview-components"></div>
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MODAL PARA ESCOLHER O NOME AO CRIAR NOVO TEMPLATE -->
+                        <div id="createEmbedNameModal" class="sapphire-create-modal-backdrop" onclick="if(event.target===this)closeCreateEmbedModal()">
+                            <div class="sapphire-create-modal-card">
+                                <h4 style="margin:0 0 6px; font-size:1.05rem; color:#f9fafb;">Criar novo template de Embed</h4>
+                                <p style="color:#9ca3af; font-size:0.84rem; margin-bottom:14px;">Escolha um nome para o seu embed antes de abrir o editor.</p>
+                                <div class="form-group" style="margin-bottom:16px;">
+                                    <label>Nome do embed</label>
+                                    <input type="text" id="newEmbedModalNameInput" class="form-control" maxlength="80" placeholder="Ex.: regras, boas-vindas, vip..." onkeydown="if(event.key==='Enter'){event.preventDefault();confirmCreateEmbedWithName();}">
+                                </div>
+                                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                                    <button type="button" class="btn-secondary" onclick="closeCreateEmbedModal()">Cancelar</button>
+                                    <button type="button" class="btn-sapphire-create" onclick="confirmCreateEmbedWithName()">Criar e editar</button>
                                 </div>
                             </div>
                         </div>
@@ -2459,6 +2619,10 @@
         }
 
         function selectConfigTab(tabKey) {
+            if (tabKey === 'embeds') {
+                setEmbedViewMode(false);
+                renderEmbedTemplateRows();
+            }
             document.querySelectorAll('.config-tab-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.tab === tabKey);
             });
@@ -2774,15 +2938,71 @@
             });
         }
 
-        function initCustomEmbedsEditor(savedEmbeds, textChannels) {
-            guildTextChannelsCache = Array.isArray(textChannels) ? textChannels : [];
-            customEmbedsList = Array.isArray(savedEmbeds) && savedEmbeds.length > 0
-                ? JSON.parse(JSON.stringify(savedEmbeds))
-                : [makeDefaultCustomEmbed(0)];
-            activeEmbedIndex = 0;
-            switchEmbedStudioTab(activeEmbedStudioTab || 'mensagem');
+        let isEmbedEditorOpen = false;
+
+        function setEmbedViewMode(openEditor) {
+            isEmbedEditorOpen = Boolean(openEditor);
+            const listView = document.getElementById('embedListView');
+            const editorView = document.getElementById('embedEditorView');
+            if (listView) listView.style.display = isEmbedEditorOpen ? 'none' : 'block';
+            if (editorView) editorView.style.display = isEmbedEditorOpen ? 'block' : 'none';
+            if (isEmbedEditorOpen) {
+                const emb = getActiveCustomEmbed();
+                const bannerName = document.getElementById('editingEmbedBannerName');
+                if (bannerName) bannerName.textContent = emb.name || `Embed ${activeEmbedIndex + 1}`;
+            }
+        }
+
+        function backToEmbedListView() {
+            setEmbedViewMode(false);
+            renderEmbedTemplateRows();
+        }
+
+        function openCreateEmbedModal() {
+            const modal = document.getElementById('createEmbedNameModal');
+            const input = document.getElementById('newEmbedModalNameInput');
+            if (!modal || !input) return;
+            input.value = '';
+            modal.classList.add('open');
+            setTimeout(() => input.focus(), 20);
+        }
+
+        function closeCreateEmbedModal() {
+            const modal = document.getElementById('createEmbedNameModal');
+            if (modal) modal.classList.remove('open');
+        }
+
+        function confirmCreateEmbedWithName() {
+            const input = document.getElementById('newEmbedModalNameInput');
+            const chosenName = String(input?.value || '').trim();
+            if (!chosenName) {
+                showToast('Digite um nome para o embed antes de criar.');
+                input?.focus();
+                return;
+            }
+            const next = makeDefaultCustomEmbed(customEmbedsList.length);
+            next.name = chosenName;
+            next.title = chosenName;
+            customEmbedsList.push(next);
+            activeEmbedIndex = customEmbedsList.length - 1;
+            closeCreateEmbedModal();
             renderEmbedTemplateRows();
             loadActiveCustomEmbedIntoForm();
+            switchEmbedStudioTab('mensagem');
+            setEmbedViewMode(true);
+            showToast(`Embed "${chosenName}" criado! Agora você pode editá-lo.`);
+        }
+
+        function initCustomEmbedsEditor(savedEmbeds, textChannels) {
+            guildTextChannelsCache = Array.isArray(textChannels) ? textChannels : [];
+            customEmbedsList = Array.isArray(savedEmbeds) ? JSON.parse(JSON.stringify(savedEmbeds)) : [];
+            activeEmbedIndex = 0;
+            switchEmbedStudioTab(activeEmbedStudioTab || 'mensagem');
+            setEmbedViewMode(false);
+            renderEmbedTemplateRows();
+            if (customEmbedsList.length > 0) {
+                loadActiveCustomEmbedIntoForm();
+            }
         }
 
         function renderEmbedTemplateRows() {
@@ -2797,50 +3017,44 @@
                 .filter(({ item, idx }) => !q || normalizeSearchText(item.name || `Embed ${idx + 1}`).includes(q));
 
             if (filtered.length === 0) {
-                listEl.innerHTML = '<div style="background:#1c1e26; border:1px solid rgba(255,255,255,0.07); border-radius:10px; padding:14px; color:#9ca3af; font-size:0.84rem;">Nenhum template encontrado.</div>';
+                listEl.innerHTML = '<div style="background:#1a1b20; border:1px solid rgba(255,255,255,0.07); border-radius:8px; padding:16px; color:#9ca3af; font-size:0.86rem;">Nenhum template criado ainda. Clique em <strong>Criar novo template</strong> para começar.</div>';
                 return;
             }
 
             listEl.innerHTML = filtered.map(({ item, idx }) => {
-                const isActive = idx === activeEmbedIndex;
                 const name = item.name || `Embed ${idx + 1}`;
-                const btnCount = Array.isArray(item.buttons) ? item.buttons.length : 0;
-                const hasMenu = item.selectMenu?.enabled ? ' • Menu' : '';
                 return `
-                    <div class="sapphire-saved-card ${isActive ? 'active' : ''}" onclick="onSelectCustomEmbed(${idx})">
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                            <div class="sapphire-saved-title" style="min-width:0; flex:1;">
-                                <span class="sapphire-color-dot" style="background:${escapeHtmlAttr(item.color || '#a855f7')};"></span>
-                                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtmlAttr(name)}</span>
-                            </div>
-                            <button type="button" class="btn-secondary" style="padding:4px 8px; font-size:0.75rem;" title="Excluir" onclick="event.stopPropagation(); deleteEmbedAtIndex(${idx})">
+                    <div class="sapphire-template-row" onclick="onSelectCustomEmbed(${idx}, true)">
+                        <div class="sapphire-template-row-main">
+                            <span class="sapphire-color-dot" style="background:${escapeHtmlAttr(item.color || '#5865f2')};"></span>
+                            <span class="sapphire-template-row-name">${escapeHtmlAttr(name)}</span>
+                        </div>
+                        <div class="sapphire-template-row-actions">
+                            <button type="button" class="sapphire-row-icon-btn danger" title="Excluir template" onclick="event.stopPropagation(); deleteEmbedAtIndex(${idx})">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
-                        </div>
-                        <div class="sapphire-saved-sub">
-                            <span>${btnCount} botão(ões)${hasMenu}</span>
+                            <i class="fa-solid fa-chevron-right" style="font-size:0.78rem; color:#6b7280;"></i>
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
-        function onSelectCustomEmbed(val) {
+        function onSelectCustomEmbed(val, shouldOpenEditor = true) {
             activeEmbedIndex = Math.max(0, Number(val) || 0);
-            renderEmbedTemplateRows();
             loadActiveCustomEmbedIntoForm();
+            if (shouldOpenEditor) {
+                switchEmbedStudioTab('mensagem');
+                setEmbedViewMode(true);
+            }
         }
 
         function createNewCustomEmbed() {
-            const next = makeDefaultCustomEmbed(customEmbedsList.length);
-            customEmbedsList.push(next);
-            activeEmbedIndex = customEmbedsList.length - 1;
-            renderEmbedTemplateRows();
-            loadActiveCustomEmbedIntoForm();
-            showToast('Novo embed criado!');
+            openCreateEmbedModal();
         }
 
         function duplicateCurrentCustomEmbed() {
+            if (!customEmbedsList.length) return;
             const current = getActiveCustomEmbed();
             const copy = JSON.parse(JSON.stringify(current));
             copy.id = `embed_${Date.now()}_${customEmbedsList.length + 1}`;
@@ -2851,19 +3065,23 @@
             activeEmbedIndex = customEmbedsList.length - 1;
             renderEmbedTemplateRows();
             loadActiveCustomEmbedIntoForm();
+            setEmbedViewMode(true);
             showToast('Embed duplicado!');
         }
 
         function deleteEmbedAtIndex(idx) {
-            if (customEmbedsList.length <= 1) {
-                customEmbedsList = [makeDefaultCustomEmbed(0)];
-                activeEmbedIndex = 0;
-            } else {
-                customEmbedsList.splice(idx, 1);
-                activeEmbedIndex = Math.max(0, Math.min(activeEmbedIndex, customEmbedsList.length - 1));
-            }
+            if (idx < 0 || idx >= customEmbedsList.length) return;
+            customEmbedsList.splice(idx, 1);
+            activeEmbedIndex = customEmbedsList.length > 0
+                ? Math.max(0, Math.min(activeEmbedIndex, customEmbedsList.length - 1))
+                : 0;
             renderEmbedTemplateRows();
-            loadActiveCustomEmbedIntoForm();
+            if (customEmbedsList.length > 0) {
+                loadActiveCustomEmbedIntoForm();
+                if (isEmbedEditorOpen) setEmbedViewMode(true);
+            } else {
+                setEmbedViewMode(false);
+            }
             showToast('Template removido.');
         }
 
@@ -2872,7 +3090,10 @@
         }
 
         function loadActiveCustomEmbedIntoForm() {
+            if (!customEmbedsList.length) return;
             const emb = getActiveCustomEmbed();
+            const bannerName = document.getElementById('editingEmbedBannerName');
+            if (bannerName) bannerName.textContent = emb.name || `Embed ${activeEmbedIndex + 1}`;
             document.getElementById('embedNameInput').value = emb.name || '';
             document.getElementById('embedContentInput').value = emb.content || '';
             document.getElementById('embedAuthorNameInput').value = emb.authorName || '';
@@ -2902,9 +3123,14 @@
         }
 
         function syncEmbedField(field, value) {
+            if (!customEmbedsList.length) return;
             const emb = getActiveCustomEmbed();
             emb[field] = value;
             emb.updatedAt = Date.now();
+            if (field === 'name') {
+                const bannerName = document.getElementById('editingEmbedBannerName');
+                if (bannerName) bannerName.textContent = value || `Embed ${activeEmbedIndex + 1}`;
+            }
             if (field === 'name' || field === 'color') {
                 renderEmbedTemplateRows();
             }
