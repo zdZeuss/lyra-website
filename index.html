@@ -1378,7 +1378,10 @@
                 <h2 id="dashHeading" style="font-family:'Orbitron',sans-serif;">Seus Servidores</h2>
                 <p id="dashSubheading" style="color:var(--text-sub); margin-top:4px;">Selecione um servidor onde você tenha permissão de gerenciar.</p>
             </div>
-            <button type="button" class="btn-secondary" onclick="showHome()"><i class="fa-solid fa-arrow-left"></i> Início</button>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn-secondary" onclick="openServersSection()"><i class="fa-solid fa-rotate"></i> Atualizar Servidores</button>
+                <button type="button" class="btn-secondary" onclick="showHome()"><i class="fa-solid fa-arrow-left"></i> Início</button>
+            </div>
         </div>
 
         <div id="guildsGrid" class="guilds-grid"></div>
@@ -1446,6 +1449,10 @@
                         <div class="form-group">
                             <label>Canal do painel de tickets</label>
                             <select id="ticketsPanelChannelId" class="form-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Canal de transcript</label>
+                            <select id="ticketsTranscriptChannelId" class="form-select"></select>
                         </div>
                         <div class="form-group">
                             <label>Categoria dos tickets</label>
@@ -2669,6 +2676,7 @@
                 renderMultiRoleCheckboxes('autoroleRolesList', guildRolesCache, selectedAutoRoles);
 
                 fillSelect('ticketsPanelChannelId', data.textChannels, guildConfigState.tickets?.panelChannelId, 'Escolha um canal');
+                fillSelect('ticketsTranscriptChannelId', data.textChannels, guildConfigState.tickets?.transcriptChannelId, 'Escolha um canal de transcript');
                 fillSelect('ticketsCategoryId', data.categories, guildConfigState.tickets?.categoryId, 'Escolha uma categoria');
                 fillSelect('ticketsSupportRoleId', data.roles, guildConfigState.tickets?.supportRoleId, 'Escolha um cargo');
                 fillSelect('blackHoleChannelId', data.textChannels, guildConfigState.blackHole?.channelId, 'Escolha o canal armadilha');
@@ -2790,6 +2798,7 @@
                     panelMode: document.getElementById('ticketsPanelMode').value,
                     panelColor: document.getElementById('ticketsPanelColor').value,
                     panelChannelId: document.getElementById('ticketsPanelChannelId').value,
+                    transcriptChannelId: document.getElementById('ticketsTranscriptChannelId').value,
                     categoryId: document.getElementById('ticketsCategoryId').value,
                     supportRoleId: document.getElementById('ticketsSupportRoleId').value,
                     panelTitle: document.getElementById('ticketsPanelTitle').value,
