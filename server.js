@@ -1039,6 +1039,36 @@ app.get('/api/invite', (req, res) => {
     res.redirect(url);
 });
 
+async function refreshDiscordAccessToken(sess) {
+    if (!sess?.refreshToken) return null;
+    const clientId = process.env.LIGHT_CLIENT_ID || process.env.DISCORD_CLIENT_ID || process.env.CLIENT_ID;
+    const clientSecret = process.env.LIGHT_CLIENT_SECRET || process.env.DISCORD_CLIENT_SECRET || process.env.CLIENT_SECRET;
+    if (!clientId || !clientSecret) return null;
+
+    const res = await fetch('https://discord.com/api/oauth2/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+            client_id: clientId,
+            client_secret: clientSecret,
+            grant_type: 'refresh_token',
+            refresh_token: sess.refreshToken
+        })
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    if (!data?.access_token) return null;
+
+    const updated = {
+        ...sess,
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token || sess.refreshToken
+    };
+    const { token, ...sessionData } = updated;
+    await setSession(token, sessionData);
+    return data.access_token;
+}
+
 app.get('/api/guilds', async (req, res) => {
     const sess = getSessionFromReq(req);
     if (!sess) return res.status(401).json({ error: 'Não autenticado' });
@@ -1047,20 +1077,40 @@ app.get('/api/guilds', async (req, res) => {
     const inviteUrl = getInviteUrl();
 
     try {
-        const userGuildsRes = await fetch('https://discord.com/api/v10/users/@me/guilds', {
-            headers: { Authorization: `Bearer ${sess.accessToken}` }
+        let accessToken = sess.accessToken;
+        let userGuildsRes = await fetch('https://discord.com/api/v10/users/@me/guilds', {
+            headers: { Authorization: `Bearer ${accessToken}` }
         });
-        const userGuilds = await userGuildsRes.json();
-        if (!Array.isArray(userGuilds)) return res.json({ guilds: [] });
+
+        if (userGuildsRes.status === 401) {
+            const renewed = await refreshDiscordAccessToken(sess);
+            if (renewed) {
+                accessToken = renewed;
+                userGuildsRes = await fetch('https://discord.com/api/v10/users/@me/guilds', {
+                    headers: { Authorization: `Bearer ${accessToken}` }
+                });
+            }
+        }
+
+        const userGuilds = await userGuildsRes.json().catch(() => null);
+        if (!userGuildsRes.ok || !Array.isArray(userGuilds)) {
+            console.error('[GUILDS] Discord /users/@me/guilds falhou:', userGuildsRes.status, userGuilds);
+            return res.status(userGuildsRes.status === 401 ? 401 : 200).json({
+                guilds: [],
+                error: userGuilds?.message || 'Não foi possível ler os servidores no Discord.'
+            });
+        }
 
         let botGuildIds = new Set();
         if (botToken) {
             const botGuildsRes = await fetch('https://discord.com/api/v10/users/@me/guilds', {
                 headers: { Authorization: `Bot ${botToken}` }
             });
-            const botGuilds = await botGuildsRes.json();
-            if (Array.isArray(botGuilds)) {
+            const botGuilds = await botGuildsRes.json().catch(() => []);
+            if (botGuildsRes.ok && Array.isArray(botGuilds)) {
                 botGuilds.forEach(g => botGuildIds.add(g.id));
+            } else {
+                console.error('[GUILDS] Falha ao listar servidores do bot:', botGuildsRes.status, botGuilds);
             }
         }
 
