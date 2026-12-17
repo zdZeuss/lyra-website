@@ -259,8 +259,36 @@
         .tribute-letter p { margin: 0 0 18px; }
         .tribute-letter p:last-child { margin-bottom: 0; color: var(--text-white); font-weight: 600; }
 
+        .memorial-spotify {
+            width: 100%;
+            max-width: 340px;
+            margin: 26px 0 0 auto;
+        }
+
+        .memorial-spotify-label {
+            display: block;
+            margin: 0 0 7px;
+            color: var(--text-muted);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-align: right;
+            text-transform: uppercase;
+        }
+
+        .memorial-spotify iframe {
+            display: block;
+            width: 100%;
+            min-width: 280px;
+            height: 152px;
+            border: 0;
+            border-radius: 12px;
+            background: transparent;
+        }
+
         @media (max-width: 600px) {
-            .tribute-card { padding: 30px 20px; border-radius: 18px; }
+            .tribute-main { padding-left: 10px; padding-right: 10px; }
+            .tribute-card { padding: 30px 10px; border-radius: 18px; }
             .tribute-letter { font-size: 0.96rem; line-height: 1.72; }
         }
     </style>
@@ -292,12 +320,12 @@
                 <div class="avatar-frame">
                     <img
                         id="maryAvatar"
-                        src="./assetsmary-pfp.png.jfif"
+                        src="./assets/mary-pfp.png.jfif"
                         alt="Avatar da Mary no Discord"
                         width="132"
                         height="132"
                         loading="eager"
-                        onerror="if (!this.dataset.fallbackStage) { this.dataset.fallbackStage = '1'; this.src = './assetsmary-pfp.png'; } else if (this.dataset.fallbackStage === '1') { this.dataset.fallbackStage = '2'; this.src = './logo.png'; }"
+                        onerror="if (!this.dataset.fallbackStage) { this.dataset.fallbackStage = '1'; this.src = './assets/mary-pfp.png'; } else if (this.dataset.fallbackStage === '1') { this.dataset.fallbackStage = '2'; this.src = './logo.png'; }"
                     >
                 </div>
 
@@ -322,6 +350,11 @@
                     <p>
                         Para nós, o dia dela é todo dia. Obrigado por tudo, Mary — seu legado e o seu lugar na equipe continuam vivos para sempre.
                     </p>
+                </div>
+
+                <div id="memorialSpotifyWrap" class="memorial-spotify" hidden>
+                    <span class="memorial-spotify-label">Uma música para Mary</span>
+                    <iframe id="memorialSpotifyFrame" title="Música do memorial Eterna Mary no Spotify" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
                 </div>
             </article>
         </main>
@@ -396,6 +429,29 @@
                 }
                 showMemorial();
             });
+
+            async function loadMemorialSpotifyPlayer() {
+                const wrap = document.getElementById('memorialSpotifyWrap');
+                const frame = document.getElementById('memorialSpotifyFrame');
+                if (!wrap || !frame) return;
+
+                try {
+                    const response = await fetch('https://lyra-dev-zj96.onrender.com/api/team-profiles', { cache: 'no-store' });
+                    if (!response.ok) return;
+                    const payload = await response.json();
+                    const profiles = payload?.profiles || payload || {};
+                    const rawUrl = String(profiles['eterna-mary']?.spotifyUrl || '').trim();
+                    const match = rawUrl.match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(?:embed\/)?track\/([A-Za-z0-9]{22})(?:[/?#]|$)/i);
+                    if (!match) return;
+
+                    frame.src = `https://open.spotify.com/embed/track/${match[1]}?utm_source=generator&theme=0`;
+                    wrap.hidden = false;
+                } catch (err) {
+                    console.warn('[ETERNA_MARY] Não foi possível carregar a música do memorial:', err);
+                }
+            }
+
+            loadMemorialSpotifyPlayer();
 
             // Céu noturno realista + chuva moderada e bonita de estrelas cadentes
             const canvas = document.getElementById('starfieldCanvas');
