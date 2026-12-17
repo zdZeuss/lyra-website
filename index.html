@@ -1389,7 +1389,10 @@
         <div id="guildConfigBox" style="display:none;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
                 <h3 id="selectedGuildTitle" style="font-family:'Orbitron',sans-serif;">Servidor</h3>
-                <button type="button" class="btn-secondary" onclick="backToGuilds()"><i class="fa-solid fa-layer-group"></i> Trocar Servidor</button>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button type="button" class="btn-save" onclick="saveCurrentGuildConfig()"><i class="fa-solid fa-floppy-disk"></i> Salvar Agora</button>
+                    <button type="button" class="btn-secondary" onclick="backToGuilds()"><i class="fa-solid fa-layer-group"></i> Trocar Servidor</button>
+                </div>
             </div>
 
             <div class="config-layout">
@@ -1868,7 +1871,6 @@
 
                     <div id="panel-embeds" class="cfg-pane" style="display:none;">
                         <div class="sapphire-embed-shell">
-                            <!-- TELA INICIAL: LISTINHA IGUAL SAPPHIRE -->
                             <div id="embedListView">
                                 <div class="sapphire-list-header">
                                     <div>
@@ -1902,7 +1904,6 @@
                                 <div id="savedEmbedsSidebarList" class="sapphire-template-stack"></div>
                             </div>
 
-                            <!-- TELA DO EDITOR: ABRE SOMENTE AO CLICAR EM UM EMBED SALVO OU CRIAR UM NOVO -->
                             <div id="embedEditorView" style="display:none;">
                                 <div class="sapphire-editor-topbar">
                                     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -2102,7 +2103,6 @@
                             </div>
                         </div>
 
-                        <!-- MODAL PARA ESCOLHER O NOME AO CRIAR NOVO TEMPLATE -->
                         <div id="createEmbedNameModal" class="sapphire-create-modal-backdrop" onclick="if(event.target===this)closeCreateEmbedModal()">
                             <div class="sapphire-create-modal-card">
                                 <h4 style="margin:0 0 6px; font-size:1.05rem; color:#f9fafb;">Criar novo template de Embed</h4>
@@ -2611,15 +2611,21 @@
                     const isBotInGuild = Boolean(g.botPresent ?? g.botInGuild);
                     return `
                     <div class="guild-card">
-                        <img src="${iconSrc}" alt="${g.name}">
-                        <strong style="font-size:1rem;">${g.name}</strong>
+                        <img src="${iconSrc}" alt="${escapeHtmlAttr(g.name)}">
+                        <strong style="font-size:1rem;">${escapeHtmlAttr(g.name)}</strong>
                         ${isBotInGuild
-                            ? `<button type="button" class="btn-manage" onclick="openGuildConfig('${g.id}', '${String(g.name).replace(/'/g, "\\'")}')">Configurar</button>`
+                            ? `<button type="button" class="btn-manage guild-config-trigger" data-guild-id="${escapeHtmlAttr(g.id)}" data-guild-name="${escapeHtmlAttr(g.name)}">Configurar</button>`
                             : `<a href="${g.inviteUrl || inviteUrlGlobal}" target="_blank" class="btn-add-bot"><i class="fa-solid fa-plus"></i> Adicionar Lyra</a>`
                         }
                     </div>
                 `;
                 }).join('');
+
+                grid.querySelectorAll('.guild-config-trigger').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        openGuildConfig(btn.getAttribute('data-guild-id'), btn.getAttribute('data-guild-name'));
+                    });
+                });
             } catch (_) {
                 grid.innerHTML = '<p style="color:#f87171;">Erro ao carregar servidores.</p>';
             }
@@ -3597,7 +3603,6 @@
                 showToast(data.error || 'Falha ao editar mensagem.');
             }
         }
-
 
         async function saveCurrentGuildConfig(silent = false) {
             if (!currentGuildId) return;
