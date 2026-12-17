@@ -320,12 +320,12 @@
                 <div class="avatar-frame">
                     <img
                         id="maryAvatar"
-                        src="./assets/mary-pfp.png.jfif"
+                        src="./assetsmary-pfp.png.jfif"
                         alt="Avatar da Mary no Discord"
                         width="132"
                         height="132"
                         loading="eager"
-                        onerror="if (!this.dataset.fallbackStage) { this.dataset.fallbackStage = '1'; this.src = './assets/mary-pfp.png'; } else if (this.dataset.fallbackStage === '1') { this.dataset.fallbackStage = '2'; this.src = './logo.png'; }"
+                        onerror="this.onerror=null; this.src='./logo.png';"
                     >
                 </div>
 
@@ -499,7 +499,8 @@
                         y: Math.random() * height,
                         r,
                         baseAlpha,
-                        twinkleSpeed: Math.random() * 0.01 + 0.004,
+                        twinkleSpeed: Math.random() * 0.014 + 0.008,
+                        twinkleDepth: Math.random() * 0.34 + 0.24,
                         phase: Math.random() * Math.PI * 2,
                         hasSoftAura: isProminent
                     };
@@ -523,8 +524,11 @@
                     vx: Math.cos(angle) * speed,
                     vy: Math.sin(angle) * speed,
                     len: Math.random() * 145 + 105,
-                    alpha: Math.random() * 0.25 + 0.75,
-                    decay: Math.random() * 0.0075 + 0.0065
+                    baseAlpha: Math.random() * 0.18 + 0.72,
+                    age: 0,
+                    life: Math.floor(Math.random() * 45 + 105),
+                    fadeIn: 18,
+                    fadeOut: 34
                 });
             }
 
@@ -537,8 +541,9 @@
                     for (let i = 0; i < stars.length; i++) {
                         const s = stars[i];
                         s.phase += s.twinkleSpeed;
-                        const twinkle = 0.76 + 0.24 * Math.sin(s.phase);
-                        const alpha = Math.max(0.05, Math.min(0.95, s.baseAlpha * twinkle));
+                        const twinkleWave = (Math.sin(s.phase) + 1) / 2;
+                        const twinkle = 1 - s.twinkleDepth + (s.twinkleDepth * twinkleWave);
+                        const alpha = Math.max(0.035, Math.min(0.95, s.baseAlpha * twinkle));
 
                         if (s.hasSoftAura) {
                             const aura = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 3.4);
@@ -572,7 +577,9 @@
                         const steps = st.len / 6.5;
                         const tailX = st.x - st.vx * steps;
                         const tailY = st.y - st.vy * steps;
-                        const currentAlpha = Math.max(st.alpha, 0);
+                        const fadeIn = Math.min(1, st.age / st.fadeIn);
+                        const fadeOut = Math.min(1, Math.max(0, (st.life - st.age) / st.fadeOut));
+                        const currentAlpha = Math.max(0, st.baseAlpha * Math.min(fadeIn, fadeOut));
 
                         if (Number.isFinite(tailX) && Number.isFinite(tailY)) {
                             const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
@@ -600,9 +607,9 @@
 
                         st.x += st.vx;
                         st.y += st.vy;
-                        st.alpha -= st.decay;
+                        st.age += 1;
 
-                        if (st.alpha <= 0 || st.x < -200 || st.x > width + 200 || st.y > height + 200) {
+                        if (st.age >= st.life || st.x < -200 || st.x > width + 200 || st.y > height + 200) {
                             shootingStars.splice(i, 1);
                         }
                     }
