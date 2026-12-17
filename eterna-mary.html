@@ -292,12 +292,12 @@
                 <div class="avatar-frame">
                     <img
                         id="maryAvatar"
-                        src="./assetsmary-pfp.png.jfif"
+                        src="./assets/mary-pfp.png.jfif"
                         alt="Avatar da Mary no Discord"
                         width="132"
                         height="132"
                         loading="eager"
-                        onerror="if (!this.dataset.fallbackTried) { this.dataset.fallbackTried = '1'; this.src = './assets/mary-pfp.png'; }"
+                        onerror="if (!this.dataset.fallbackStage) { this.dataset.fallbackStage = '1'; this.src = './assets/mary-pfp.png'; } else if (this.dataset.fallbackStage === '1') { this.dataset.fallbackStage = '2'; this.src = './logo.png'; }"
                     >
                 </div>
 
@@ -351,7 +351,10 @@
             let leaving = false;
 
             function showMemorial() {
-                if (enterTimer) clearTimeout(enterTimer);
+                if (enterTimer) {
+                    clearTimeout(enterTimer);
+                    enterTimer = null;
+                }
                 if (stage) {
                     stage.classList.remove('is-exiting');
                     stage.classList.add('is-done');
@@ -367,7 +370,14 @@
                     if (leaving) return;
                     e.preventDefault();
                     leaving = true;
-                    if (enterTimer) clearTimeout(enterTimer);
+                    if (enterTimer) {
+                        clearTimeout(enterTimer);
+                        enterTimer = null;
+                    }
+                    if (exitTimer) {
+                        clearTimeout(exitTimer);
+                        exitTimer = null;
+                    }
                     if (stageTitle) stageTitle.textContent = 'Voltando para Equipe';
                     if (shell) shell.classList.add('is-dimmed');
                     stage.classList.remove('is-done');
@@ -380,7 +390,10 @@
 
             window.addEventListener('pageshow', function () {
                 leaving = false;
-                if (exitTimer) clearTimeout(exitTimer);
+                if (exitTimer) {
+                    clearTimeout(exitTimer);
+                    exitTimer = null;
+                }
                 showMemorial();
             });
 
@@ -403,6 +416,8 @@
                 canvas.width = Math.max(Math.floor(width * dpr), 1);
                 canvas.height = Math.max(Math.floor(height * dpr), 1);
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                shootingStars = shootingStars.filter(st => st.x >= -200 && st.x <= width + 200 && st.y <= height + 200);
 
                 // Estrelas naturais como no céu real: maioria pequena, poucas mais brilhantes
                 const starCount = Math.min(240, Math.max(130, Math.floor((width * height) / 6800)));
