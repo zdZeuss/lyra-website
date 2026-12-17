@@ -242,6 +242,7 @@
 
         .team-card i, .team-card span {
             font-size: 1.2rem;
+            line-height: 1;
         }
 
         .base-font { font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 700; }
@@ -501,6 +502,12 @@
             margin-bottom: 6px;
         }
 
+        .profile-modal-name-row span,
+        .profile-modal-name-row i {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
         .profile-modal-box {
             margin-top: 12px;
             padding: 12px 14px;
@@ -517,15 +524,6 @@
             color: var(--text-muted);
             margin-bottom: 6px;
             display: block;
-        }
-
-        .profile-modal-spotify-frame {
-            width: 100%;
-            height: 80px;
-            border: 0;
-            border-radius: 12px;
-            display: block;
-            background: transparent;
         }
 
         .profile-modal-close {
@@ -569,7 +567,7 @@
         </div>
         <div class="nav-links">
             <a href="index.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Início</a>
-            <a href="https://discord.com" target="_blank" class="btn-primary"><i class="fa-brands fa-discord"></i> Adicionar ao Discord</a>
+            <a href="https://discord.com" target="_blank" rel="noopener" class="btn-primary"><i class="fa-brands fa-discord"></i> Adicionar ao Discord</a>
         </div>
     </nav>
 
@@ -579,42 +577,42 @@
 
     <main class="team-container">
         <div id="teamGrid" class="team-grid">
-            <div class="team-card" data-member-id="yuki" onclick="openMemberProfile('yuki')">
+            <div class="team-card" data-member-id="yuki">
                 <div class="header-info"><span class="icon-yuki">☪</span><h3 class="base-font name-yuki">Yuki</h3></div>
                 <div class="bar-yuki"></div>
                 <p class="member-card-copy">Fundador & Dev Principal<br>Responsável pelo código, comandos e projeto da Lyra.</p>
             </div>
-            <div class="team-card" data-member-id="misa" onclick="openMemberProfile('misa')">
+            <div class="team-card" data-member-id="misa">
                 <div class="header-info"><i class="fa-solid fa-star icon-misa"></i><h3 class="base-font name-misa">Misa</h3></div>
                 <div class="bar-misa"></div>
                 <p class="member-card-copy">Scripter / Dubladora / Designer<br>Co Owner da Comunidade da Lyra.</p>
             </div>
-            <div class="team-card" data-member-id="yuko" onclick="openMemberProfile('yuko')">
+            <div class="team-card" data-member-id="yuko">
                 <div class="header-info"><i class="fa-solid fa-snowflake icon-yuko"></i><h3 class="base-font name-yuko">Yuko</h3></div>
                 <div class="bar-yuko"></div>
                 <p class="member-card-copy">Dubladora / Designer<br>Lead Manager da Comunidade da Lyra.</p>
             </div>
-            <div class="team-card" data-member-id="jpedro" onclick="openMemberProfile('jpedro')">
+            <div class="team-card" data-member-id="jpedro">
                 <div class="header-info"><i class="fa-solid fa-sun icon-jpedro"></i><h3 class="base-font name-jpedro">JPedro</h3></div>
                 <div class="bar-jpedro"></div>
                 <p class="member-card-copy">Modelador / Animador<br>Lead Manager da Comunidade da Lyra.</p>
             </div>
-            <div class="team-card" data-member-id="wdzintws" onclick="openMemberProfile('wdzintws')">
+            <div class="team-card" data-member-id="wdzintws">
                 <div class="header-info"><i class="fa-solid fa-bolt icon-wd"></i><h3 class="base-font name-wd">Wdzintws</h3></div>
                 <div class="bar-wd"></div>
                 <p class="member-card-copy">Lead Manager da comunidade da Lyra.<br>Faz Todas as Funções.</p>
             </div>
-            <div class="team-card" data-member-id="yuna" onclick="openMemberProfile('yuna')">
+            <div class="team-card" data-member-id="yuna">
                 <div class="header-info"><i class="fa-solid fa-crown icon-yuna"></i><h3 class="base-font name-yuna">Yuna</h3></div>
                 <div class="bar-yuna"></div>
                 <p class="member-card-copy">Lead Manager da comunidade da Lyra.<br>Master e Scripter.</p>
             </div>
-            <div class="team-card" data-member-id="nyra" onclick="openMemberProfile('nyra')">
+            <div class="team-card" data-member-id="nyra">
                 <div class="header-info"><i class="fa-solid fa-cloud icon-nyra"></i><h3 class="base-font name-nyra">Nyra</h3></div>
                 <div class="bar-nyra"></div>
                 <p class="member-card-copy">Lead Manager da comunidade da Lyra.<br>Scripter / Dubladora / Designer.</p>
             </div>
-            <div class="team-card" data-member-id="vanilla" onclick="openMemberProfile('vanilla')">
+            <div class="team-card" data-member-id="vanilla">
                 <div class="header-info"><span class="icon-vanilla">༒</span><h3 class="base-font name-vanilla">Vanilla</h3></div>
                 <div class="bar-vanilla"></div>
                 <p class="member-card-copy">Scripter<br>Nova integrante da equipe de devs da Lyra.</p>
@@ -629,7 +627,7 @@
         </div>
     </main>
 
-    <div id="memberProfileModal" class="profile-modal-backdrop" onclick="if(event.target===this) closeMemberProfile()">
+    <div id="memberProfileModal" class="profile-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileModalName">
         <div id="profileModalCard" class="profile-modal-card">
             <div id="profileModalBannerWrap" class="profile-modal-banner is-empty">
                 <img id="profileModalBannerImg" src="" alt="Banner do membro">
@@ -652,18 +650,7 @@
                     <span class="profile-modal-label">Sobre</span>
                     <p id="profileModalBio" style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.55; white-space: pre-wrap;"></p>
                 </div>
-                <div id="profileModalSpotifyBox" class="profile-modal-box" style="display: none;">
-                    <span class="profile-modal-label"><i class="fa-brands fa-spotify"></i> Música no Perfil</span>
-                    <iframe
-                        id="profileModalSpotifyFrame"
-                        class="profile-modal-spotify-frame"
-                        src=""
-                        allow="encrypted-media"
-                        loading="lazy"
-                        title="Player do Spotify do membro">
-                    </iframe>
-                </div>
-                <button type="button" class="profile-modal-close" onclick="closeMemberProfile()">Fechar</button>
+                <button type="button" id="closeProfileModalBtn" class="profile-modal-close">Fechar</button>
             </div>
         </div>
     </div>
@@ -689,8 +676,7 @@
                 bio: 'Criador e desenvolvedor principal da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
                 banner: '',
-                bannerType: 'estatico',
-                spotifyUrl: ''
+                bannerType: 'estatico'
             },
             misa: {
                 name: 'Misa',
@@ -698,8 +684,7 @@
                 bio: 'Co-owner da comunidade da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
                 banner: '',
-                bannerType: 'animado',
-                spotifyUrl: ''
+                bannerType: 'animado'
             },
             yuko: {
                 name: 'Yuko',
@@ -707,8 +692,7 @@
                 bio: 'Lead Manager da comunidade da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/2.png',
                 banner: '',
-                bannerType: 'estatico',
-                spotifyUrl: ''
+                bannerType: 'estatico'
             },
             jpedro: {
                 name: 'JPedro',
@@ -716,8 +700,7 @@
                 bio: 'Modelador, animador e Lead Manager da comunidade da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/3.png',
                 banner: '',
-                bannerType: 'estatico',
-                spotifyUrl: ''
+                bannerType: 'estatico'
             },
             wdzintws: {
                 name: 'Wdzintws',
@@ -725,8 +708,7 @@
                 bio: 'Lead Manager da comunidade da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/4.png',
                 banner: '',
-                bannerType: 'estatico',
-                spotifyUrl: ''
+                bannerType: 'estatico'
             },
             yuna: {
                 name: 'Yuna',
@@ -734,8 +716,7 @@
                 bio: 'Lead Manager, Master e Scripter da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/5.png',
                 banner: '',
-                bannerType: 'estatico',
-                spotifyUrl: ''
+                bannerType: 'estatico'
             },
             nyra: {
                 name: 'Nyra',
@@ -743,8 +724,7 @@
                 bio: 'Lead Manager da comunidade da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
                 banner: '',
-                bannerType: 'estatico',
-                spotifyUrl: ''
+                bannerType: 'estatico'
             },
             vanilla: {
                 name: 'Vanilla',
@@ -752,22 +732,9 @@
                 bio: 'Scripter e nova integrante da equipe de devs da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
                 banner: '',
-                bannerType: 'estatico',
-                spotifyUrl: ''
+                bannerType: 'estatico'
             }
         };
-
-        function getSpotifyEmbedUrl(rawValue) {
-            const input = String(rawValue || '').trim();
-            if (!input) return '';
-
-            const trackIdMatch = input.match(/spotify\.com\/(?:intl-[a-z]{2}\/)?track\/([A-Za-z0-9]+)/i)
-                || input.match(/^spotify:track:([A-Za-z0-9]+)$/i)
-                || input.match(/^([A-Za-z0-9]{22})$/);
-
-            if (!trackIdMatch || !trackIdMatch[1]) return '';
-            return `https://open.spotify.com/embed/track/${trackIdMatch[1]}?utm_source=generator&theme=0`;
-        }
 
         function syncCardsCopyFromProfiles() {
             document.querySelectorAll('.team-card[data-member-id]').forEach(card => {
@@ -810,9 +777,9 @@
             if (!p) return;
 
             applyMemberThemeToModal(memberId);
-            document.getElementById('profileModalName').innerText = p.name;
-            document.getElementById('profileModalRoles').innerText = p.roles;
-            document.getElementById('profileModalBio').innerText = p.bio;
+            document.getElementById('profileModalName').textContent = p.name;
+            document.getElementById('profileModalRoles').textContent = p.roles;
+            document.getElementById('profileModalBio').textContent = p.bio;
             document.getElementById('profileModalAvatarImg').src = p.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png';
 
             const bannerWrap = document.getElementById('profileModalBannerWrap');
@@ -827,27 +794,33 @@
                 bannerImg.style.display = 'none';
             }
 
-            const spotifyBox = document.getElementById('profileModalSpotifyBox');
-            const spotifyFrame = document.getElementById('profileModalSpotifyFrame');
-            const spotifyEmbedUrl = getSpotifyEmbedUrl(p.spotifyUrl || p.spotifyTrack || '');
-            if (spotifyBox && spotifyFrame) {
-                if (spotifyEmbedUrl) {
-                    spotifyFrame.src = spotifyEmbedUrl;
-                    spotifyBox.style.display = 'block';
-                } else {
-                    spotifyFrame.removeAttribute('src');
-                    spotifyBox.style.display = 'none';
-                }
-            }
-
             document.getElementById('memberProfileModal').classList.add('is-open');
         }
 
         function closeMemberProfile() {
-            const spotifyFrame = document.getElementById('profileModalSpotifyFrame');
-            if (spotifyFrame) spotifyFrame.removeAttribute('src');
             document.getElementById('memberProfileModal').classList.remove('is-open');
         }
+
+        document.querySelectorAll('.team-card[data-member-id]').forEach(card => {
+            card.addEventListener('click', () => {
+                const memberId = card.getAttribute('data-member-id');
+                if (memberId) openMemberProfile(memberId);
+            });
+        });
+
+        const modalBackdropEl = document.getElementById('memberProfileModal');
+        const closeModalBtnEl = document.getElementById('closeProfileModalBtn');
+        if (modalBackdropEl) {
+            modalBackdropEl.addEventListener('click', (event) => {
+                if (event.target === modalBackdropEl) closeMemberProfile();
+            });
+        }
+        if (closeModalBtnEl) {
+            closeModalBtnEl.addEventListener('click', closeMemberProfile);
+        }
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') closeMemberProfile();
+        });
 
         async function loadCustomTeamProfiles() {
             try {
@@ -863,8 +836,7 @@
                             ...remote,
                             avatar: remote.discordAvatar || remote.avatar || TEAM_PROFILES[key].avatar,
                             banner: remote.banner || TEAM_PROFILES[key].banner,
-                            bannerType: remote.bannerType === 'animado' ? 'animado' : 'estatico',
-                            spotifyUrl: remote.spotifyUrl || remote.spotifyTrack || TEAM_PROFILES[key].spotifyUrl || ''
+                            bannerType: remote.bannerType === 'animado' ? 'animado' : 'estatico'
                         };
                     }
                 });
