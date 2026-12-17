@@ -342,7 +342,6 @@
             text-shadow: 0 0 10px #ff0000, 0 0 20px rgba(255, 0, 0, 0.85);
         }
 
-        /* Animação sincronizada da Misa (mesmo ciclo 4.2s de pcLedVibrant) */
         @keyframes misaModalSync {
             0%   { border-color: #ff2a85; box-shadow: 0 0 22px rgba(255, 42, 133, 0.45), 0 26px 65px rgba(0, 0, 0, 0.85); }
             25%  { border-color: #c084fc; box-shadow: 0 0 22px rgba(192, 132, 252, 0.45), 0 26px 65px rgba(0, 0, 0, 0.85); }
@@ -367,7 +366,6 @@
             100% { border-color: rgba(255, 42, 133, 0.35); background: rgba(255, 42, 133, 0.05); }
         }
 
-        /* Animação sincronizada da Yuko (mesmo ciclo 6s de ledYukoAnim) */
         @keyframes yukoModalSync {
             0%, 100% { border-color: #00fffc; box-shadow: 0 0 22px rgba(0, 255, 252, 0.42), 0 26px 65px rgba(0, 0, 0, 0.85); }
             50%      { border-color: #007bff; box-shadow: 0 0 22px rgba(0, 123, 255, 0.42), 0 26px 65px rgba(0, 0, 0, 0.85); }
@@ -407,7 +405,6 @@
             animation: yukoBoxSync 6s ease-in-out infinite;
         }
 
-        /* Adaptação máxima ao tamanho real do banner/GIF sem cortar */
         .profile-modal-backdrop {
             position: fixed;
             inset: 0;
@@ -520,6 +517,15 @@
             color: var(--text-muted);
             margin-bottom: 6px;
             display: block;
+        }
+
+        .profile-modal-spotify-frame {
+            width: 100%;
+            height: 80px;
+            border: 0;
+            border-radius: 12px;
+            display: block;
+            background: transparent;
         }
 
         .profile-modal-close {
@@ -646,6 +652,17 @@
                     <span class="profile-modal-label">Sobre</span>
                     <p id="profileModalBio" style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.55; white-space: pre-wrap;"></p>
                 </div>
+                <div id="profileModalSpotifyBox" class="profile-modal-box" style="display: none;">
+                    <span class="profile-modal-label"><i class="fa-brands fa-spotify"></i> Música no Perfil</span>
+                    <iframe
+                        id="profileModalSpotifyFrame"
+                        class="profile-modal-spotify-frame"
+                        src=""
+                        allow="encrypted-media"
+                        loading="lazy"
+                        title="Player do Spotify do membro">
+                    </iframe>
+                </div>
                 <button type="button" class="profile-modal-close" onclick="closeMemberProfile()">Fechar</button>
             </div>
         </div>
@@ -672,7 +689,8 @@
                 bio: 'Criador e desenvolvedor principal da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
                 banner: '',
-                bannerType: 'estatico'
+                bannerType: 'estatico',
+                spotifyUrl: ''
             },
             misa: {
                 name: 'Misa',
@@ -680,7 +698,8 @@
                 bio: 'Co-owner da comunidade da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
                 banner: '',
-                bannerType: 'animado'
+                bannerType: 'animado',
+                spotifyUrl: ''
             },
             yuko: {
                 name: 'Yuko',
@@ -688,7 +707,8 @@
                 bio: 'Lead Manager da comunidade da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/2.png',
                 banner: '',
-                bannerType: 'estatico'
+                bannerType: 'estatico',
+                spotifyUrl: ''
             },
             jpedro: {
                 name: 'JPedro',
@@ -696,7 +716,8 @@
                 bio: 'Modelador, animador e Lead Manager da comunidade da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/3.png',
                 banner: '',
-                bannerType: 'estatico'
+                bannerType: 'estatico',
+                spotifyUrl: ''
             },
             wdzintws: {
                 name: 'Wdzintws',
@@ -704,7 +725,8 @@
                 bio: 'Lead Manager da comunidade da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/4.png',
                 banner: '',
-                bannerType: 'estatico'
+                bannerType: 'estatico',
+                spotifyUrl: ''
             },
             yuna: {
                 name: 'Yuna',
@@ -712,7 +734,8 @@
                 bio: 'Lead Manager, Master e Scripter da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/5.png',
                 banner: '',
-                bannerType: 'estatico'
+                bannerType: 'estatico',
+                spotifyUrl: ''
             },
             nyra: {
                 name: 'Nyra',
@@ -720,7 +743,8 @@
                 bio: 'Lead Manager da comunidade da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
                 banner: '',
-                bannerType: 'estatico'
+                bannerType: 'estatico',
+                spotifyUrl: ''
             },
             vanilla: {
                 name: 'Vanilla',
@@ -728,9 +752,22 @@
                 bio: 'Scripter e nova integrante da equipe de devs da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
                 banner: '',
-                bannerType: 'estatico'
+                bannerType: 'estatico',
+                spotifyUrl: ''
             }
         };
+
+        function getSpotifyEmbedUrl(rawValue) {
+            const input = String(rawValue || '').trim();
+            if (!input) return '';
+
+            const trackIdMatch = input.match(/spotify\.com\/(?:intl-[a-z]{2}\/)?track\/([A-Za-z0-9]+)/i)
+                || input.match(/^spotify:track:([A-Za-z0-9]+)$/i)
+                || input.match(/^([A-Za-z0-9]{22})$/);
+
+            if (!trackIdMatch || !trackIdMatch[1]) return '';
+            return `https://open.spotify.com/embed/track/${trackIdMatch[1]}?utm_source=generator&theme=0`;
+        }
 
         function syncCardsCopyFromProfiles() {
             document.querySelectorAll('.team-card[data-member-id]').forEach(card => {
@@ -790,10 +827,25 @@
                 bannerImg.style.display = 'none';
             }
 
+            const spotifyBox = document.getElementById('profileModalSpotifyBox');
+            const spotifyFrame = document.getElementById('profileModalSpotifyFrame');
+            const spotifyEmbedUrl = getSpotifyEmbedUrl(p.spotifyUrl || p.spotifyTrack || '');
+            if (spotifyBox && spotifyFrame) {
+                if (spotifyEmbedUrl) {
+                    spotifyFrame.src = spotifyEmbedUrl;
+                    spotifyBox.style.display = 'block';
+                } else {
+                    spotifyFrame.removeAttribute('src');
+                    spotifyBox.style.display = 'none';
+                }
+            }
+
             document.getElementById('memberProfileModal').classList.add('is-open');
         }
 
         function closeMemberProfile() {
+            const spotifyFrame = document.getElementById('profileModalSpotifyFrame');
+            if (spotifyFrame) spotifyFrame.removeAttribute('src');
             document.getElementById('memberProfileModal').classList.remove('is-open');
         }
 
@@ -811,7 +863,8 @@
                             ...remote,
                             avatar: remote.discordAvatar || remote.avatar || TEAM_PROFILES[key].avatar,
                             banner: remote.banner || TEAM_PROFILES[key].banner,
-                            bannerType: remote.bannerType === 'animado' ? 'animado' : 'estatico'
+                            bannerType: remote.bannerType === 'animado' ? 'animado' : 'estatico',
+                            spotifyUrl: remote.spotifyUrl || remote.spotifyTrack || TEAM_PROFILES[key].spotifyUrl || ''
                         };
                     }
                 });
