@@ -526,6 +526,39 @@
             display: block;
         }
 
+        .profile-spotify-wrap {
+            width: 100%;
+            max-width: 360px;
+            margin: 16px 0 0 auto;
+        }
+
+        .profile-spotify-label {
+            display: block;
+            margin: 0 0 7px;
+            color: var(--text-muted);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            text-align: right;
+        }
+
+        .profile-spotify-frame {
+            display: block;
+            width: 100%;
+            min-width: 280px;
+            height: 152px;
+            border: 0;
+            border-radius: 12px;
+            background: transparent;
+        }
+
+        @media (max-width: 600px) {
+            .profile-modal-backdrop { padding: 10px; }
+            .profile-modal-body { padding: 0 12px 18px; }
+            .profile-spotify-wrap { width: calc(100% + 8px); max-width: none; margin-left: -4px; }
+        }
+
         .profile-modal-close {
             margin-top: 16px;
             width: 100%;
@@ -650,6 +683,10 @@
                     <span class="profile-modal-label">Sobre</span>
                     <p id="profileModalBio" style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.55; white-space: pre-wrap;"></p>
                 </div>
+                <div id="profileSpotifyWrap" class="profile-spotify-wrap" hidden>
+                    <span class="profile-spotify-label">Música do perfil</span>
+                    <iframe id="profileSpotifyFrame" class="profile-spotify-frame" title="Música do perfil no Spotify" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                </div>
                 <button type="button" id="closeProfileModalBtn" class="profile-modal-close">Fechar</button>
             </div>
         </div>
@@ -772,15 +809,39 @@
             iconEl.innerHTML = theme.iconHtml;
         }
 
+        function buildSpotifyEmbedUrl(value) {
+            const clean = String(value || '').trim();
+            const match = clean.match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(?:embed\/)?track\/([A-Za-z0-9]{22})(?:[/?#]|$)/i);
+            return match ? `https://open.spotify.com/embed/track/${match[1]}?utm_source=generator&theme=0` : '';
+        }
+
+        function renderProfileSpotifyPlayer(value) {
+            const wrap = document.getElementById('profileSpotifyWrap');
+            const frame = document.getElementById('profileSpotifyFrame');
+            const embedUrl = buildSpotifyEmbedUrl(value);
+            if (!wrap || !frame) return;
+            if (embedUrl) {
+                frame.src = embedUrl;
+                wrap.hidden = false;
+            } else {
+                frame.removeAttribute('src');
+                wrap.hidden = true;
+            }
+        }
+
+        let activeProfileMemberId = '';
+
         function openMemberProfile(memberId) {
             const p = TEAM_PROFILES[memberId];
             if (!p) return;
 
+            activeProfileMemberId = memberId;
             applyMemberThemeToModal(memberId);
             document.getElementById('profileModalName').textContent = p.name;
             document.getElementById('profileModalRoles').textContent = p.roles;
             document.getElementById('profileModalBio').textContent = p.bio;
             document.getElementById('profileModalAvatarImg').src = p.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png';
+            renderProfileSpotifyPlayer(p.spotifyUrl || '');
 
             const bannerWrap = document.getElementById('profileModalBannerWrap');
             const bannerImg = document.getElementById('profileModalBannerImg');
@@ -798,7 +859,10 @@
         }
 
         function closeMemberProfile() {
+            activeProfileMemberId = '';
             document.getElementById('memberProfileModal').classList.remove('is-open');
+            const frame = document.getElementById('profileSpotifyFrame');
+            if (frame) frame.removeAttribute('src');
         }
 
         document.querySelectorAll('.team-card[data-member-id]').forEach(card => {
@@ -841,6 +905,9 @@
                     }
                 });
                 syncCardsCopyFromProfiles();
+                if (activeProfileMemberId && TEAM_PROFILES[activeProfileMemberId]) {
+                    renderProfileSpotifyPlayer(TEAM_PROFILES[activeProfileMemberId].spotifyUrl || '');
+                }
             } catch (_) {}
         }
 
