@@ -2599,22 +2599,27 @@
                     grid.innerHTML = '<p style="color:#f87171;">Faça login novamente para ver seus servidores.</p>';
                     return;
                 }
-                const guilds = await res.json();
-                if (!Array.isArray(guilds) || guilds.length === 0) {
+                const data = await res.json();
+                const guilds = Array.isArray(data) ? data : (Array.isArray(data?.guilds) ? data.guilds : []);
+                if (guilds.length === 0) {
                     grid.innerHTML = '<p style="color:var(--text-sub);">Nenhum servidor gerenciável encontrado.</p>';
                     return;
                 }
 
-                grid.innerHTML = guilds.map(g => `
+                grid.innerHTML = guilds.map(g => {
+                    const iconSrc = g.iconUrl || (g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png');
+                    const isBotInGuild = Boolean(g.botPresent ?? g.botInGuild);
+                    return `
                     <div class="guild-card">
-                        <img src="${g.icon}" alt="${g.name}">
+                        <img src="${iconSrc}" alt="${g.name}">
                         <strong style="font-size:1rem;">${g.name}</strong>
-                        ${g.botPresent
+                        ${isBotInGuild
                             ? `<button type="button" class="btn-manage" onclick="openGuildConfig('${g.id}', '${String(g.name).replace(/'/g, "\\'")}')">Configurar</button>`
                             : `<a href="${g.inviteUrl || inviteUrlGlobal}" target="_blank" class="btn-add-bot"><i class="fa-solid fa-plus"></i> Adicionar Lyra</a>`
                         }
                     </div>
-                `).join('');
+                `;
+                }).join('');
             } catch (_) {
                 grid.innerHTML = '<p style="color:#f87171;">Erro ao carregar servidores.</p>';
             }
