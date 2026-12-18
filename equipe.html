@@ -2169,58 +2169,76 @@
 
     
 
-        /* AJUSTES FINAIS — glitch individual, ciclos de revelação e nomes no perfil. */
+
+        /* CORREÇÃO — animações do Sobre mim com ciclos visíveis e repetidos. */
+
+        /* Yuki: falhas de sinal individuais, com saltos, cortes e interferência RGB.
+           Pequena defasagem entre letras; o glitch volta a cada 5 segundos. */
         .profile-modal-card.theme-yuki #profileModalBio .profile-modal-bio-char {
-            animation: yukiIndividualSignal 5s steps(1,end) var(--char-delay,0ms) infinite !important;
-            transform-origin:center; will-change:opacity,transform,filter,clip-path,text-shadow;
+            opacity:1 !important;
+            animation-name:yukiGlitchPlayback !important;
+            animation-duration:5s !important;
+            animation-timing-function:steps(1,end) !important;
+            animation-delay:var(--char-delay,0ms) !important;
+            animation-iteration-count:infinite !important;
+            animation-fill-mode:both !important;
+            display:inline-block;
+            transform-origin:center;
+            will-change:opacity,transform,filter,clip-path,text-shadow;
         }
-        @keyframes yukiIndividualSignal {
-            0%,87%,100% { opacity:1; transform:translate(0,0) skewX(0); clip-path:inset(0); filter:none; color:inherit; text-shadow:0 0 5px rgba(168,85,247,.22); }
-            88% { opacity:.08; transform:translate(-3px,-2px) skewX(-16deg); clip-path:inset(35% 0 40% 0); filter:contrast(2.4); color:#fff; text-shadow:4px 0 #a855f7,-4px 0 #22d3ee; }
-            89% { opacity:1; transform:translate(4px,1px) skewX(12deg); clip-path:inset(0 0 62% 0); filter:brightness(2); text-shadow:-4px 0 #a855f7,4px 0 #22d3ee; }
-            90% { opacity:.18; transform:translate(-2px,3px) scaleY(.72); clip-path:inset(58% 0 8% 0); filter:blur(.7px); text-shadow:3px 0 #a855f7,-3px 0 #22d3ee; }
-            91% { opacity:1; transform:translate(2px,-1px) scaleY(1.08); clip-path:inset(0); filter:brightness(1.8); color:#f3e8ff; text-shadow:0 0 12px #a855f7,2px 0 #22d3ee; }
-            92% { opacity:.55; transform:translate(-1px,0); clip-path:inset(20% 0 25% 0); filter:contrast(2); }
-            93%,99% { opacity:1; transform:none; clip-path:inset(0); filter:none; color:inherit; text-shadow:0 0 5px rgba(168,85,247,.22); }
+        @keyframes yukiGlitchPlayback {
+            0%, 82%, 100% { opacity:1; transform:translate(0,0); clip-path:inset(0); filter:none; text-shadow:0 0 5px #a855f7; }
+            83% { opacity:.08; transform:translate(-4px,-2px) skewX(-18deg); clip-path:inset(30% 0 42% 0); filter:contrast(2.5); text-shadow:4px 0 #a855f7,-4px 0 #22d3ee; }
+            84% { opacity:1; transform:translate(5px,1px) skewX(14deg); clip-path:inset(0 0 60% 0); filter:brightness(2.2); text-shadow:-4px 0 #a855f7,4px 0 #22d3ee; }
+            85% { opacity:.12; transform:translate(-2px,3px) scaleY(.7); clip-path:inset(58% 0 8% 0); filter:blur(1px); text-shadow:3px 0 #a855f7,-3px 0 #22d3ee; }
+            86% { opacity:1; transform:translate(2px,-1px) scaleY(1.12); clip-path:inset(0); filter:brightness(2); text-shadow:0 0 13px #a855f7,2px 0 #22d3ee; }
+            87% { opacity:.45; transform:translate(-1px,0); clip-path:inset(20% 0 25% 0); filter:contrast(2); }
+            88%, 99% { opacity:1; transform:none; clip-path:inset(0); filter:none; text-shadow:0 0 5px #a855f7; }
         }
 
-        /* Yuko: o Sobre reaparece no ritmo da queda da neve e já anima ao abrir. */
+        /* Yuko: revelação sincronizada com a neve, em ciclos contínuos de 5,8s. */
         .profile-modal-card.theme-yuko #profileModalBio .profile-modal-bio-char {
-            animation:yukoSnowReveal 9.5s cubic-bezier(.16,.8,.2,1) var(--char-delay,0ms) infinite !important;
+            opacity:1 !important;
+            animation-name:yukoSnowPlayback !important;
+            animation-duration:5.8s !important;
+            animation-timing-function:cubic-bezier(.16,.8,.2,1) !important;
+            animation-delay:var(--char-delay,0ms) !important;
+            animation-iteration-count:infinite !important;
+            animation-fill-mode:both !important;
+            display:inline-block;
             will-change:opacity,transform,filter,text-shadow;
         }
-        @keyframes yukoSnowReveal {
-            0% { opacity:0; transform:translateY(-12px) scale(.82); filter:blur(7px); color:#eaffff; text-shadow:0 0 22px #67e8f9,0 0 34px #38bdf8; }
-            5% { opacity:1; transform:translateY(2px) scale(1.1); filter:blur(0); color:#dffcff; text-shadow:0 0 15px #a5f3fc,0 0 25px #22d3ee; }
-            9% { opacity:1; transform:translateY(-1px) scale(1); color:#bff7ff; text-shadow:0 0 12px #67e8f9; }
-            13%,100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 7px rgba(103,232,249,.4); }
+        @keyframes yukoSnowPlayback {
+            0% { opacity:0; transform:translateY(-13px) scale(.82); filter:blur(8px); color:#eaffff; text-shadow:0 0 22px #67e8f9,0 0 34px #38bdf8; }
+            7% { opacity:1; transform:translateY(2px) scale(1.1); filter:blur(0); color:#dffcff; text-shadow:0 0 15px #a5f3fc,0 0 25px #22d3ee; }
+            13% { opacity:1; transform:translateY(-1px) scale(1); color:#bff7ff; text-shadow:0 0 12px #67e8f9; }
+            20%, 100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 7px rgba(103,232,249,.4); }
         }
 
-        /* Yuna: clarão branco e dourado a cada cinco segundos. */
+        /* Yuna: clarão forte branco/dourado no início de cada ciclo de 5s. */
         .profile-modal-card.theme-yuna #profileModalBio .profile-modal-bio-char {
-            animation:yunaRecurringFlare 5s ease-out var(--char-delay,0ms) infinite !important;
+            opacity:1 !important;
+            animation-name:yunaLightPlayback !important;
+            animation-duration:5s !important;
+            animation-timing-function:ease-out !important;
+            animation-delay:var(--char-delay,0ms) !important;
+            animation-iteration-count:infinite !important;
+            animation-fill-mode:both !important;
+            display:inline-block;
             will-change:opacity,transform,filter,text-shadow;
         }
-        @keyframes yunaRecurringFlare {
-            0% { opacity:0; transform:translateY(4px) scale(.86); filter:brightness(3) blur(7px); color:#fff; text-shadow:0 0 28px #fff; }
-            7% { opacity:1; transform:translateY(-1px) scale(1.08); filter:brightness(2.2) blur(0); color:#fff; text-shadow:0 0 20px #fff,0 0 34px #fff4c2; }
-            14% { opacity:1; transform:scale(1); filter:brightness(1.35); text-shadow:0 0 13px #fff,0 0 22px #fff4c2; }
-            20%,100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 6px rgba(255,255,255,.35); }
+        @keyframes yunaLightPlayback {
+            0% { opacity:0; transform:translateY(5px) scale(.82); filter:brightness(3.5) blur(8px); color:#fff; text-shadow:0 0 30px #fff; }
+            9% { opacity:1; transform:translateY(-2px) scale(1.12); filter:brightness(2.6) blur(0); color:#fff; text-shadow:0 0 22px #fff,0 0 38px #fff1b8; }
+            17% { opacity:1; transform:scale(1); filter:brightness(1.5); text-shadow:0 0 15px #fff,0 0 25px #ffe9a3; }
+            25%, 100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 7px rgba(255,248,214,.55); }
         }
 
-        /* Reproduz no nome do perfil as mesmas cores/animações dos cards. */
+        /* Nome no modal mantém a identidade visual dos nomes dos cards. */
         .theme-yuki #profileModalName { animation:yukiNameSmoothLed 3.8s ease-in-out infinite; }
         .theme-yuko #profileModalName { display:inline-block; animation:ledYukoAnim 6s ease-in-out infinite; }
         .theme-yuna #profileModalName { color:#fffdf2; text-shadow:0 0 10px #fff,0 0 24px rgba(255,248,214,.9); }
         .theme-vanilla #profileModalName { color:#ff0000; text-shadow:0 0 10px #ff0000,0 0 22px rgba(255,0,0,.85); }
-
-        @media (prefers-reduced-motion: reduce) {
-            .profile-modal-card.theme-yuki #profileModalBio .profile-modal-bio-char,
-            .profile-modal-card.theme-yuko #profileModalBio .profile-modal-bio-char,
-            .profile-modal-card.theme-yuna #profileModalBio .profile-modal-bio-char {
-                animation:none!important; opacity:1!important; transform:none!important; filter:none!important; clip-path:none!important;
-            }
-        }
 
     </style>
 </head>
@@ -2575,7 +2593,7 @@
                 Array.from(String(text || '')).forEach((char, index) => {
                     const span = document.createElement('span');
                     span.className = 'profile-modal-bio-char';
-                    span.style.setProperty('--char-delay', `${Math.min(index * step, 6200)}ms`);
+                    span.style.setProperty('--char-delay', `${Math.min(index * step, 650)}ms`);
                     span.textContent = char;
                     fragment.appendChild(span);
                 });
