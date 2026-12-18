@@ -1818,7 +1818,7 @@
 
 
 
-        /* Quadradinhos do JPedro caindo infinitamente */
+        /* Quadrados amarelos do JPedro caindo infinitamente */
 
         .theme-jpedro .profile-modal-fx {
 
@@ -1836,15 +1836,15 @@
 
             aspect-ratio: 1;
 
-            background: linear-gradient(135deg, #fde047, #ca8a04 68%, #713f12);
+            background: linear-gradient(135deg, #fde047 0%, #facc15 58%, #eab308 100%);
 
-            border: 2px solid rgba(254, 249, 195, 0.85);
+            border: 2px solid #fef08a;
 
-            box-shadow: inset -2px -2px 0 rgba(70, 42, 6, 0.45), 0 0 12px rgba(250, 204, 21, 0.45);
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.75), inset -2px -2px 0 rgba(161, 98, 7, 0.45);
 
             opacity: 0;
 
-            animation: jpedroBlockFall var(--duration, 5.4s) var(--delay, 0ms) linear infinite;
+            animation: jpedroBlockFall var(--duration, 5.2s) var(--delay, 0ms) linear infinite;
 
         }
 
@@ -1860,13 +1860,13 @@
 
             10% {
 
-                opacity: 0.85;
+                opacity: 0.92;
 
             }
 
             90% {
 
-                opacity: 0.8;
+                opacity: 0.88;
 
             }
 
@@ -1882,7 +1882,7 @@
 
 
 
-        /* Neve contínua no perfil da Yuko */
+        /* Flocos de neve azuis caindo infinitamente no perfil da Yuko */
 
         .theme-yuko .profile-modal-fx {
 
@@ -1896,15 +1896,15 @@
 
             top: -16px;
 
-            font-size: var(--size, 12px);
+            font-size: var(--size, 13px);
 
-            color: #e8fdff;
+            color: #38bdf8;
 
-            text-shadow: 0 0 8px #fff, 0 0 18px #baf7ff, 0 0 28px #32cfff;
+            text-shadow: 0 0 8px #00e5ff, 0 0 16px #0284c7, 0 0 24px rgba(0, 229, 255, 0.85);
 
             opacity: 0;
 
-            animation: yukoSnowFall var(--duration, 5.6s) var(--delay, 0ms) linear infinite;
+            animation: yukoSnowFall var(--duration, 5.4s) var(--delay, 0ms) linear infinite;
 
         }
 
@@ -1920,13 +1920,13 @@
 
             10% {
 
-                opacity: 0.95;
+                opacity: 0.98;
 
             }
 
             90% {
 
-                opacity: 0.9;
+                opacity: 0.92;
 
             }
 
@@ -3282,15 +3282,15 @@
 
             } else if (visualTheme === 'jpedro-blocks') {
 
-                for (let i = 0; i < 28; i++) {
+                for (let i = 0; i < 34; i++) {
 
                     add('fx-minecraft-block', '', {
 
                         '--x': `${(i * 17 + ((i % 4) * 5)) % 95}%`,
 
-                        '--delay': `-${(i * 420) % 5600}ms`,
+                        '--delay': `-${(i * 360) % 5200}ms`,
 
-                        '--duration': `${4.2 + (i % 5) * 0.8}s`,
+                        '--duration': `${3.8 + (i % 5) * 0.7}s`,
 
                         '--size': `${10 + (i % 4) * 3}px`,
 
@@ -3302,17 +3302,17 @@
 
             } else if (visualTheme === 'yuko-ice') {
 
-                for (let i = 0; i < 76; i++) {
+                for (let i = 0; i < 84; i++) {
 
                     add('fx-snowflake', i % 3 === 0 ? '❄' : '✧', {
 
                         '--x': `${(i * 31) % 98}%`,
 
-                        '--delay': `-${(i * 260) % 5800}ms`,
+                        '--delay': `-${(i * 240) % 5400}ms`,
 
-                        '--duration': `${4.2 + (i % 6) * 0.65}s`,
+                        '--duration': `${4.0 + (i % 6) * 0.6}s`,
 
-                        '--size': `${8 + (i % 5) * 3.5}px`,
+                        '--size': `${9 + (i % 5) * 3.5}px`,
 
                         '--drift': `${((i % 7) - 3) * 24}px`
 
