@@ -912,11 +912,11 @@
         @keyframes yukiAvatarLedSync {
             0%, 100% {
                 border-color: #a855f7;
-                box-shadow: 0 0 18px rgba(168, 85, 247, 0.88), 0 0 30px rgba(147, 51, 234, 0.45);
+                box-shadow: 0 0 18px rgba(168, 85, 247, 0.9), 0 0 32px rgba(147, 51, 234, 0.5);
             }
             50% {
                 border-color: #000000;
-                box-shadow: 0 0 10px rgba(0, 0, 0, 0.95), 0 0 18px rgba(0, 0, 0, 0.85);
+                box-shadow: 0 0 12px rgba(0, 0, 0, 0.96), 0 0 22px rgba(0, 0, 0, 0.9);
             }
         }
 
@@ -935,23 +935,23 @@
                 box-shadow:
                     inset 0 0 0 3px #000000,
                     inset 0 0 0 5px rgba(0, 0, 0, 0.95),
-                    0 0 10px rgba(0, 0, 0, 0.95);
+                    0 0 12px rgba(0, 0, 0, 0.96);
             }
         }
 
-        /* Estilo LED PC suave e contínuo: vai até o preto completo e volta para o roxo sem piscar */
+        /* Estilo LED PC: opacidade sempre 100%, mudando a cor e o brilho como LED sem apagar */
         @keyframes yukiAngerEmojiSync {
             0%, 100% {
                 opacity: 1;
                 transform: translate(0, 0) scale(1) rotate(0deg);
-                filter: hue-rotate(-78deg) saturate(2.1) brightness(1);
-                text-shadow: 0 0 12px rgba(168, 85, 247, 0.95), 0 0 22px rgba(147, 51, 234, 0.65);
+                filter: hue-rotate(-78deg) saturate(2.2) brightness(1.05);
+                text-shadow: 0 0 12px rgba(168, 85, 247, 0.95), 0 0 24px rgba(147, 51, 234, 0.7);
             }
             50% {
-                opacity: 0.22;
+                opacity: 1;
                 transform: translate(0, 0) scale(1) rotate(0deg);
-                filter: hue-rotate(-78deg) saturate(0.2) brightness(0.18);
-                text-shadow: 0 0 4px rgba(0, 0, 0, 0.95);
+                filter: hue-rotate(0deg) saturate(1.8) brightness(0.45);
+                text-shadow: 0 0 10px rgba(0, 0, 0, 0.95), 0 0 16px rgba(88, 28, 135, 0.55);
             }
         }
 
@@ -975,6 +975,12 @@
                 color: #000000;
                 text-shadow: 0 0 6px rgba(0, 0, 0, 0.95);
             }
+        }
+
+        .theme-yuki .profile-modal-avatar-wrap,
+        .theme-yuki .profile-modal-avatar-wrap::before,
+        .theme-yuki .profile-modal-avatar-wrap::after {
+            animation-delay: 0s !important;
         }
 
         .theme-yuki .profile-modal-avatar-wrap {
@@ -1133,11 +1139,11 @@
         /* --- ANIMAÇÕES AMBIENTAIS DENTRO DO CARD --- */
         .theme-yuki {
             --member-accent: #a855f7;
-            animation: yukiCardSmoothLed 4.2s ease-in-out infinite;
+            animation: yukiCardSmoothLed 4.4s ease-in-out infinite;
         }
         .theme-yuki .profile-modal-name-row .base-font,
         .theme-yuki .profile-modal-name-row .icon-yuki {
-            animation: yukiNameSmoothLed 4.2s ease-in-out infinite;
+            animation: yukiNameSmoothLed 4.4s ease-in-out infinite;
         }
         .theme-misa { --member-accent: #ff2a85; }
         .theme-nyra { --member-accent: #b00020; border-color: #b00020; }
