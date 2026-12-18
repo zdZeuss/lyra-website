@@ -520,10 +520,6 @@
 
         .name-yuki {
 
-            color: #a855f7;
-
-            text-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
-
             animation: yukiNameSmoothLed 3.8s ease-in-out 0s infinite;
 
         }
@@ -674,7 +670,7 @@
 
         .team-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
 
-        .icon-yuki { color: #a855f7; animation: yukiNameSmoothLed 3.8s ease-in-out 0s infinite; }
+        .icon-yuki { animation: yukiNameSmoothLed 3.8s ease-in-out 0s infinite; }
 
         .icon-jpedro { color: #facc15; }
 
@@ -2214,7 +2210,9 @@
 
         .theme-yuki .profile-modal-icon-wrap > * {
 
-            animation: yukiNameSmoothLed 3.8s ease-in-out infinite;
+            display: inline-block !important;
+
+            animation: yukiNameSmoothLed 3.8s ease-in-out 0s infinite !important;
 
             filter: none !important;
 
@@ -3336,7 +3334,7 @@
 
             modal.classList.add('is-open');
 
-            syncModalIdentityWithCard(memberId, profile);
+            requestAnimationFrame(() => syncModalIdentityWithCard(memberId, profile));
 
             animateProfileBio(profile.bio, visualTheme);
 
