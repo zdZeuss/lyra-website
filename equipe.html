@@ -2417,62 +2417,52 @@
             animation: pcLedVibrant 4.2s linear infinite !important;
         }
 
-        /* Sincronização completa de nomes e símbolos dos cards dentro do modal de perfil */
+        /* Sincronização única de nome e símbolo do card no modal (sem duplicar ícones nem travar cor) */
+        .profile-modal-icon-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .profile-modal-icon-wrap > * {
+            display: inline-block;
+            line-height: 1;
+        }
         .theme-yuki #profileModalName,
-        .theme-yuki #profileModalIcon {
-            display: inline-block !important;
-            filter: none !important;
-            animation: yukiNameSmoothLed 3.8s ease-in-out infinite !important;
+        .theme-yuki .profile-modal-icon-wrap > * {
+            animation: yukiNameSmoothLed 3.8s ease-in-out infinite;
         }
         .theme-misa #profileModalName,
-        .theme-misa #profileModalIcon {
-            display: inline-block !important;
-            filter: none !important;
-            animation: pcLedVibrant 4.2s linear infinite !important;
+        .theme-misa .profile-modal-icon-wrap > * {
+            animation: pcLedVibrant 4.2s linear infinite;
         }
         .theme-yuko #profileModalName,
-        .theme-yuko #profileModalIcon {
-            display: inline-block !important;
-            filter: none !important;
-            animation: ledYukoAnim 6s ease-in-out infinite !important;
+        .theme-yuko .profile-modal-icon-wrap > * {
+            animation: ledYukoAnim 6s ease-in-out infinite;
         }
         .theme-jpedro #profileModalName,
-        .theme-jpedro #profileModalIcon {
-            display: inline-block !important;
-            color: #facc15 !important;
-            text-shadow: 0 0 8px rgba(250, 204, 21, 0.6) !important;
-            filter: none !important;
-            animation: none !important;
+        .theme-jpedro .profile-modal-icon-wrap > * {
+            color: #facc15;
+            text-shadow: 0 0 8px rgba(250, 204, 21, 0.6);
         }
         .theme-default #profileModalName,
-        .theme-default #profileModalIcon {
-            display: inline-block !important;
-            color: #38bdf8 !important;
-            text-shadow: 0 0 8px rgba(56, 189, 248, 0.6) !important;
-            filter: none !important;
-            animation: none !important;
+        .theme-default .profile-modal-icon-wrap > * {
+            color: #38bdf8;
+            text-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
         }
         .theme-yuna #profileModalName,
-        .theme-yuna #profileModalIcon {
-            display: inline-block !important;
-            color: #fffdf2 !important;
-            text-shadow: 0 0 10px #fff, 0 0 24px rgba(255, 248, 214, 0.9) !important;
-            filter: none !important;
-            animation: none !important;
+        .theme-yuna .profile-modal-icon-wrap > * {
+            color: #fffdf2;
+            text-shadow: 0 0 10px #fff, 0 0 24px rgba(255, 248, 214, 0.9);
         }
         .theme-nyra #profileModalName,
-        .theme-nyra #profileModalIcon {
-            display: inline-block !important;
-            filter: none !important;
-            animation: ledNyra 4.2s linear infinite !important;
+        .theme-nyra .profile-modal-icon-wrap > * {
+            animation: ledNyra 4.2s linear infinite;
         }
         .theme-vanilla #profileModalName,
-        .theme-vanilla #profileModalIcon {
-            display: inline-block !important;
-            color: #ff0000 !important;
-            text-shadow: 0 0 10px #ff0000, 0 0 22px rgba(255, 0, 0, 0.85) !important;
-            filter: none !important;
-            animation: none !important;
+        .theme-vanilla .profile-modal-icon-wrap > * {
+            color: #ff0000;
+            text-shadow: 0 0 10px #ff0000, 0 0 22px rgba(255, 0, 0, 0.85);
         }
 </style>
 </head>
@@ -2733,42 +2723,36 @@
             return MEMBER_THEME[memberId]?.visualTheme || 'default';
         }
 
-        function copyComputedVisuals(sourceEl, targetEl, fallbackClass = '') {
+        function applyCardVisualsToElement(sourceEl, targetEl, fallbackClass = '') {
             if (!targetEl) return;
+            targetEl.style.removeProperty('color');
+            targetEl.style.removeProperty('text-shadow');
+            targetEl.style.removeProperty('filter');
+            targetEl.style.removeProperty('animation');
+
             if (!sourceEl) {
                 if (fallbackClass) targetEl.className = fallbackClass;
                 return;
             }
+
             targetEl.className = sourceEl.className || fallbackClass;
             const cs = window.getComputedStyle(sourceEl);
+            const hasKeyframes = cs.animationName && cs.animationName !== 'none';
 
-            const colorVal = sourceEl.style.color || cs.color;
-            const shadowVal = sourceEl.style.textShadow || cs.textShadow;
-            const filterVal = sourceEl.style.filter || cs.filter;
-            const animVal = sourceEl.style.animation || (
-                cs.animationName && cs.animationName !== 'none'
-                    ? `${cs.animationName} ${cs.animationDuration} ${cs.animationTimingFunction} ${cs.animationDelay} ${cs.animationIterationCount} ${cs.animationDirection} ${cs.animationFillMode}`
-                    : ''
-            );
-
-            if (colorVal) targetEl.style.setProperty('color', colorVal, 'important');
-            if (shadowVal) targetEl.style.setProperty('text-shadow', shadowVal, 'important');
-            if (filterVal && filterVal !== 'none') {
-                targetEl.style.setProperty('filter', filterVal, 'important');
-            } else {
-                targetEl.style.setProperty('filter', 'none', 'important');
-            }
-            if (animVal) {
-                targetEl.style.setProperty('animation', animVal, 'important');
-            } else {
-                targetEl.style.setProperty('animation', 'none', 'important');
+            if (!hasKeyframes) {
+                const colorVal = sourceEl.style.color || cs.color;
+                const shadowVal = sourceEl.style.textShadow || cs.textShadow;
+                const filterVal = sourceEl.style.filter || cs.filter;
+                if (colorVal) targetEl.style.setProperty('color', colorVal, 'important');
+                if (shadowVal && shadowVal !== 'none') targetEl.style.setProperty('text-shadow', shadowVal, 'important');
+                if (filterVal && filterVal !== 'none') targetEl.style.setProperty('filter', filterVal, 'important');
             }
         }
 
         function syncModalIdentityWithCard(memberId, profile) {
             const theme = MEMBER_THEME[memberId] || MEMBER_THEME.yuki;
             const nameEl = document.getElementById('profileModalName');
-            const iconEl = document.getElementById('profileModalIcon');
+            const iconSlotEl = document.getElementById('profileModalIcon');
             const cardEl = document.querySelector(`.team-card[data-member-id="${memberId}"]`);
             const cardNameEl = cardEl ? cardEl.querySelector('.base-font') : null;
             const cardIconEl = cardEl ? cardEl.querySelector('.header-info > :first-child') : null;
@@ -2779,18 +2763,24 @@
                 if (cardNameEl) cardNameEl.textContent = syncedName;
             }
 
-            if (iconEl) {
-                if (cardIconEl && cardIconEl.innerHTML.trim()) {
-                    iconEl.innerHTML = cardIconEl.innerHTML;
-                } else if (cardIconEl && cardIconEl.textContent.trim()) {
-                    iconEl.textContent = cardIconEl.textContent.trim();
+            applyCardVisualsToElement(cardNameEl, nameEl, `base-font ${theme.nameClass}`);
+
+            if (iconSlotEl) {
+                iconSlotEl.className = 'profile-modal-icon-wrap';
+                iconSlotEl.style.removeProperty('color');
+                iconSlotEl.style.removeProperty('text-shadow');
+                iconSlotEl.style.removeProperty('filter');
+                iconSlotEl.style.removeProperty('animation');
+
+                if (cardIconEl) {
+                    const clonedIcon = cardIconEl.cloneNode(true);
+                    clonedIcon.removeAttribute('id');
+                    applyCardVisualsToElement(cardIconEl, clonedIcon, theme.iconClass);
+                    iconSlotEl.replaceChildren(clonedIcon);
                 } else {
-                    iconEl.innerHTML = theme.iconHtml;
+                    iconSlotEl.innerHTML = theme.iconHtml;
                 }
             }
-
-            copyComputedVisuals(cardNameEl, nameEl, `base-font ${theme.nameClass}`);
-            copyComputedVisuals(cardIconEl, iconEl, theme.iconClass);
         }
 
         function applyMemberThemeToModal(memberId, profile) {
@@ -2825,8 +2815,6 @@
             }
 
             syncModalIdentityWithCard(memberId, profile);
-            iconEl.className = theme.iconClass;
-            iconEl.innerHTML = theme.iconHtml;
             return visualTheme;
         }
 
