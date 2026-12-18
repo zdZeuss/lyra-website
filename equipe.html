@@ -2072,6 +2072,55 @@
             to { opacity:1; transform:none; filter:none; }
         }
 
+
+        /* REFINO FINAL — animações do texto Sobre mim */
+        .profile-modal-card.theme-yuki .profile-modal-bio-char {
+            animation-name:yukiBioGlitch!important;
+            animation-duration:.68s;
+            animation-timing-function:steps(1,end);
+        }
+        @keyframes yukiBioGlitch {
+            0% { opacity:0; transform:translate(0,0); color:#d9c4ff; text-shadow:2px 0 #a855f7,-2px 0 #22d3ee; clip-path:inset(45% 0 45% 0); }
+            18% { opacity:1; transform:translate(-2px,0); clip-path:inset(10% 0 65% 0); text-shadow:3px 0 #a855f7,-3px 0 #22d3ee; }
+            34% { transform:translate(2px,0); clip-path:inset(65% 0 8% 0); text-shadow:-2px 0 #a855f7,2px 0 #22d3ee; }
+            52% { transform:translate(-1px,1px); clip-path:inset(0); color:#fff; text-shadow:0 0 9px #a855f7,0 0 16px #7c3aed; }
+            72% { transform:translate(1px,0); text-shadow:2px 0 #a855f7,-1px 0 #22d3ee; }
+            100% { opacity:1; transform:none; clip-path:inset(0); color:inherit; text-shadow:0 0 7px rgba(168,85,247,.45); }
+        }
+        .profile-modal-card.theme-yuko .profile-modal-bio-char {
+            animation-name:yukoBioCrystal!important;
+            animation-duration:.95s;
+            animation-timing-function:cubic-bezier(.16,.8,.2,1);
+        }
+        @keyframes yukoBioCrystal {
+            0% { opacity:0; transform:translateY(-10px) scale(.82); color:#eaffff; filter:blur(5px); text-shadow:0 0 18px #67e8f9,0 0 28px #38bdf8; }
+            45% { opacity:1; transform:translateY(2px) scale(1.08); color:#dffcff; filter:blur(0); text-shadow:0 0 14px #a5f3fc,0 0 22px #22d3ee; }
+            72% { transform:translateY(-1px) scale(1); color:#bff7ff; text-shadow:0 0 10px #67e8f9; }
+            100% { opacity:1; transform:none; color:inherit; filter:none; text-shadow:0 0 5px rgba(103,232,249,.28); }
+        }
+        .profile-modal-card.theme-yuna .profile-modal-bio-char {
+            animation-name:yunaBioPrism!important;
+            animation-duration:1s;
+            animation-timing-function:ease-out;
+        }
+        @keyframes yunaBioPrism {
+            0% { opacity:0; transform:translateX(-5px) scale(.94); filter:brightness(2.8) blur(5px); color:#fff; text-shadow:-12px 0 18px rgba(255,255,255,0); }
+            35% { opacity:1; transform:translateX(2px) scale(1.04); filter:brightness(2.2) blur(0); color:#fff; text-shadow:0 0 18px #fff,0 0 30px #fff4c2; }
+            68% { transform:translateX(0) scale(1); filter:brightness(1.4); text-shadow:0 0 12px #fff,0 0 20px #fff4c2; }
+            100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 5px rgba(255,255,255,.25); }
+        }
+        .profile-modal-card.theme-vanilla .profile-modal-bio-char {
+            animation-name:vanillaBioExplosion!important;
+            animation-duration:1.05s;
+            animation-timing-function:cubic-bezier(.15,.8,.2,1);
+        }
+        @keyframes vanillaBioExplosion {
+            0% { opacity:0; transform:scale(.15) rotate(-35deg); filter:blur(7px) brightness(2); color:#ff1b32; text-shadow:0 0 0 #ff001e; }
+            38% { opacity:1; transform:scale(1.35) rotate(12deg); filter:blur(0) brightness(2.5); color:#fff; text-shadow:0 0 8px #ff001e,0 0 20px #ff1b32,0 0 32px #b00016; }
+            62% { transform:scale(.92) rotate(-4deg); filter:brightness(1.6); color:#ff394b; text-shadow:0 0 14px #ff001e,0 0 24px #b00016; }
+            100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 6px rgba(255,20,45,.35); }
+        }
+
     </style>
 </head>
 <body>
