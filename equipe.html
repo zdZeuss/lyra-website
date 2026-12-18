@@ -28,6 +28,10 @@
             position: relative;
         }
 
+        body.cutscene-lock {
+            overflow: hidden;
+        }
+
         .lyra-exit-screen {
             position: fixed;
             inset: 0;
@@ -55,8 +59,6 @@
             height: 96px;
             object-fit: contain;
             filter: grayscale(100%) brightness(1.4) contrast(1.25) drop-shadow(0 0 24px rgba(255, 255, 255, 0.75));
-            opacity: 1;
-            transform: scale(1);
         }
 
         .lyra-exit-label {
@@ -66,7 +68,6 @@
             text-transform: uppercase;
             color: #ffffff;
             text-shadow: 0 0 14px rgba(255, 255, 255, 0.5);
-            opacity: 1;
         }
 
         .bg-overlay {
@@ -226,6 +227,7 @@
             transition: transform 0.3s, border-color 0.3s;
             backdrop-filter: blur(5px);
             cursor: pointer;
+            user-select: none;
         }
 
         .team-card:hover {
@@ -352,12 +354,330 @@
         }
 
         /* =====================================================================
-           LYRA PROFILE 2.0 — ESTRUTURA BASE, MOLDURAS, FX E ANIMAÇÕES
+           CUTSCENE OVERLAY FULL-SCREEN (100vw x 100vh)
+           ===================================================================== */
+        .lyra-cutscene-overlay {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 350;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+        }
+
+        .lyra-cutscene-overlay.is-active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: all;
+        }
+
+        .lyra-cutscene-bg {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+        }
+
+        .lyra-cutscene-stage {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .lyra-cutscene-stage > span {
+            position: absolute;
+            display: block;
+            pointer-events: none;
+        }
+
+        /* --- CUTSCENE YUKI: LUA & ESTRELA (☪) TELA INTEIRA --- */
+        .lyra-cutscene-overlay.theme-yuki .lyra-cutscene-bg {
+            background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.38), rgba(5, 3, 14, 0.94) 72%);
+            animation: csBgFlash 2.2s ease both;
+        }
+        .lyra-cutscene-overlay.theme-yuki .cs-moon {
+            top: 50%;
+            left: -25vw;
+            font-size: clamp(7rem, 22vw, 15rem);
+            color: #f3e8ff;
+            text-shadow: 0 0 28px #fff, 0 0 70px #a855f7, 0 0 120px #7c3aed;
+            transform: translateY(-50%);
+        }
+        .lyra-cutscene-overlay.theme-yuki .cs-star {
+            top: 50%;
+            right: -25vw;
+            font-size: clamp(5rem, 16vw, 11rem);
+            color: #fff;
+            text-shadow: 0 0 28px #fff, 0 0 70px #c084fc, 0 0 120px #7c3aed;
+            transform: translateY(-50%);
+        }
+        .lyra-cutscene-overlay.theme-yuki.is-open-cs .cs-moon {
+            animation: csYukiMoonIn 1.9s cubic-bezier(.16,.84,.2,1) both;
+        }
+        .lyra-cutscene-overlay.theme-yuki.is-open-cs .cs-star {
+            animation: csYukiStarIn 1.9s cubic-bezier(.16,.84,.2,1) both;
+        }
+        .lyra-cutscene-overlay.theme-yuki.is-close-cs .cs-moon {
+            animation: csYukiMoonClose 2.2s cubic-bezier(.5,0,.2,1) both;
+        }
+        .lyra-cutscene-overlay.theme-yuki.is-close-cs .cs-star {
+            animation: csYukiStarClose 2.2s cubic-bezier(.5,0,.2,1) both;
+        }
+        .lyra-cutscene-overlay.theme-yuki .cs-dust {
+            left: var(--x);
+            top: var(--y);
+            color: #e9d5ff;
+            font-size: var(--size);
+            text-shadow: 0 0 14px #a855f7;
+            opacity: 0;
+            animation: csDustExplode 1.6s var(--delay) ease-out both;
+        }
+        @keyframes csYukiMoonIn {
+            0% { left: -25vw; opacity: 0; transform: translateY(-50%) rotate(-45deg) scale(0.4); }
+            35% { opacity: 1; }
+            72% { left: 40vw; opacity: 1; transform: translateY(-50%) rotate(-8deg) scale(1.08); }
+            100% { left: 43vw; opacity: 0; transform: translateY(-50%) rotate(0deg) scale(1.8); }
+        }
+        @keyframes csYukiStarIn {
+            0% { right: -25vw; opacity: 0; transform: translateY(-50%) rotate(90deg) scale(0.4); }
+            35% { opacity: 1; }
+            72% { right: 41vw; opacity: 1; transform: translateY(-50%) rotate(12deg) scale(1.08); }
+            100% { right: 44vw; opacity: 0; transform: translateY(-50%) rotate(0deg) scale(1.8); }
+        }
+        @keyframes csYukiMoonClose {
+            0% { left: 42vw; opacity: 0.2; transform: translateY(-50%) scale(0.6); }
+            35% { left: 10vw; opacity: 1; transform: translateY(-50%) scale(2.1) rotate(-25deg); }
+            70% { left: 43vw; opacity: 1; transform: translateY(-50%) scale(2.4) rotate(0deg); }
+            100% { left: 45vw; opacity: 0; transform: translateY(-50%) scale(4.2); filter: blur(18px); }
+        }
+        @keyframes csYukiStarClose {
+            0% { right: 42vw; opacity: 0.2; transform: translateY(-50%) scale(0.6); }
+            35% { right: 10vw; opacity: 1; transform: translateY(-50%) scale(2.1) rotate(35deg); }
+            70% { right: 43vw; opacity: 1; transform: translateY(-50%) scale(2.4) rotate(0deg); }
+            100% { right: 45vw; opacity: 0; transform: translateY(-50%) scale(4.2); filter: blur(18px); }
+        }
+
+        /* --- CUTSCENE MISA: COLISÃO DE PULSARES RGB TELA INTEIRA --- */
+        .lyra-cutscene-overlay.theme-misa .lyra-cutscene-bg {
+            background: radial-gradient(circle at 50% 50%, rgba(255, 42, 133, 0.3), rgba(5, 6, 15, 0.94) 72%);
+            animation: csBgFlash 2.2s ease both;
+        }
+        .lyra-cutscene-overlay.theme-misa .cs-pulsar {
+            top: 50%;
+            width: min(46vw, 380px);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle, #fff 0 8%, rgba(255,42,133,0.9) 24%, rgba(34,211,238,0.5) 48%, transparent 70%);
+            box-shadow: 0 0 80px #ff2a85, inset 0 0 50px #22d3ee;
+            transform: translateY(-50%);
+        }
+        .lyra-cutscene-overlay.theme-misa .cs-pulsar-l { left: -35vw; animation: csPulsarL 1.95s cubic-bezier(.16,.8,.2,1) both; }
+        .lyra-cutscene-overlay.theme-misa .cs-pulsar-r { right: -35vw; filter: hue-rotate(135deg); animation: csPulsarR 1.95s cubic-bezier(.16,.8,.2,1) both; }
+        .lyra-cutscene-overlay.theme-misa .cs-ring {
+            left: 50%; top: 50%;
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            border: 4px solid #fff;
+            transform: translate(-50%, -50%) scale(0.1);
+            opacity: 0;
+            animation: csRingBlast 1.7s 0.55s ease-out both;
+        }
+        .lyra-cutscene-overlay.theme-misa .cs-dust {
+            left: var(--x);
+            top: var(--y);
+            color: hsl(var(--hue), 100%, 72%);
+            font-size: var(--size);
+            text-shadow: 0 0 16px currentColor;
+            opacity: 0;
+            animation: csDustExplode 1.8s var(--delay) ease-out both;
+        }
+        @keyframes csPulsarL {
+            0% { left: -35vw; opacity: 0; transform: translateY(-50%) scale(0.4); }
+            40% { opacity: 1; }
+            68% { left: 32vw; opacity: 1; transform: translateY(-50%) scale(1.25); }
+            100% { left: 36vw; opacity: 0; transform: translateY(-50%) scale(2.8); filter: blur(18px); }
+        }
+        @keyframes csPulsarR {
+            0% { right: -35vw; opacity: 0; transform: translateY(-50%) scale(0.4); }
+            40% { opacity: 1; }
+            68% { right: 32vw; opacity: 1; transform: translateY(-50%) scale(1.25); }
+            100% { right: 36vw; opacity: 0; transform: translateY(-50%) scale(2.8); filter: blur(18px); }
+        }
+        @keyframes csRingBlast {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.1); box-shadow: 0 0 0 #ff2a85; }
+            30% { opacity: 1; box-shadow: 0 0 90px #ff2a85, inset 0 0 60px #22d3ee; }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(16); }
+        }
+
+        /* --- CUTSCENE NYRA: FOICE CORTANDO E SANGUE ESCORRENDO TELA INTEIRA --- */
+        .lyra-cutscene-overlay.theme-nyra .lyra-cutscene-bg {
+            background: radial-gradient(circle at 50% 50%, rgba(176, 0, 32, 0.35), rgba(10, 0, 4, 0.94) 72%);
+            animation: csBgFlash 2.2s ease both;
+        }
+        .lyra-cutscene-overlay.theme-nyra .cs-scythe {
+            left: -120vw;
+            top: 48vh;
+            width: 220vw;
+            height: 22px;
+            border-radius: 100%;
+            background: linear-gradient(90deg, transparent, #fff 36%, #ff5e78 49%, #8b001b 58%, transparent 74%);
+            box-shadow: 0 0 38px #ff1744, 0 0 95px #b00020;
+            transform: rotate(-24deg);
+            animation: csScytheCut 1.5s 0.1s cubic-bezier(.4,0,.2,1) both;
+        }
+        .lyra-cutscene-overlay.theme-nyra .cs-blood-drop {
+            top: -15vh;
+            left: var(--x);
+            width: var(--size);
+            height: calc(var(--size) * 2.2);
+            border-radius: 50% 50% 60% 60%;
+            background: linear-gradient(180deg, #ff4d6d, #8b001b 78%);
+            box-shadow: 0 0 18px rgba(255, 0, 48, 0.8);
+            animation: csBloodFall 1.9s var(--delay) ease-in both;
+        }
+        @keyframes csScytheCut {
+            0% { left: -120vw; opacity: 0; }
+            20% { opacity: 1; }
+            72% { opacity: 1; }
+            100% { left: 110vw; opacity: 0; }
+        }
+        @keyframes csBloodFall {
+            0% { opacity: 0; transform: translateY(0) scale(0.6); }
+            18% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(130vh) scale(1.2); }
+        }
+
+        /* --- CUTSCENE YUNA: LUZ PURA TELA INTEIRA --- */
+        .lyra-cutscene-overlay.theme-yuna .lyra-cutscene-bg {
+            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.92), rgba(255, 248, 214, 0.45) 45%, rgba(10, 10, 14, 0.85) 85%);
+            animation: csBgFlash 2.0s ease both;
+        }
+        .lyra-cutscene-overlay.theme-yuna .cs-ray {
+            left: 50%;
+            top: 50%;
+            width: 3px;
+            height: 120vh;
+            transform-origin: 50% 0;
+            transform: rotate(var(--angle)) scaleY(0);
+            background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,0.95), rgba(255,248,214,0));
+            box-shadow: 0 0 24px #fff;
+            animation: csRayBloom 1.85s var(--delay) ease-out both;
+        }
+        @keyframes csRayBloom {
+            0% { opacity: 0; transform: rotate(var(--angle)) scaleY(0); }
+            35% { opacity: 1; }
+            100% { opacity: 0; transform: rotate(var(--angle)) scaleY(1.2); }
+        }
+
+        /* --- CUTSCENE JPEDRO: BLOCOS MINECRAFT TELA INTEIRA --- */
+        .lyra-cutscene-overlay.theme-jpedro .lyra-cutscene-bg {
+            background: radial-gradient(circle at 50% 50%, rgba(250, 204, 21, 0.28), rgba(14, 11, 4, 0.92) 72%);
+            animation: csBgFlash 2.0s ease both;
+        }
+        .lyra-cutscene-overlay.theme-jpedro .cs-block {
+            left: var(--x);
+            top: var(--y);
+            width: clamp(22px, 5vw, 54px);
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #fef08a, #ca8a04 68%, #713f12);
+            border: 3px solid rgba(255, 250, 190, 0.85);
+            box-shadow: inset -6px -6px 0 rgba(70, 42, 6, 0.3), 0 0 18px rgba(250, 204, 21, 0.55);
+            opacity: 0;
+            animation: csBlockSnap 1.85s var(--delay) cubic-bezier(.2,.8,.2,1) both;
+        }
+        @keyframes csBlockSnap {
+            0% { opacity: 0; transform: translate3d(var(--from-x), var(--from-y), 0) rotate(90deg) scale(0.2); }
+            45% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+            100% { opacity: 0; transform: translate3d(0, 0, 0) scale(1.25); }
+        }
+
+        /* --- CUTSCENE YUKO: NEVASCA CIANO TELA INTEIRA --- */
+        .lyra-cutscene-overlay.theme-yuko .lyra-cutscene-bg {
+            background: radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.35), rgba(2, 16, 26, 0.92) 72%);
+            animation: csBgFlash 2.1s ease both;
+        }
+        .lyra-cutscene-overlay.theme-yuko .cs-flake {
+            left: var(--x);
+            top: -12vh;
+            font-size: var(--size);
+            color: #e8fdff;
+            text-shadow: 0 0 16px #fff, 0 0 32px #00e5ff;
+            animation: csBlizzard 2.0s var(--delay) ease-out both;
+        }
+        @keyframes csBlizzard {
+            0% { opacity: 0; transform: translate3d(var(--drift), 0, 0) rotate(0) scale(0.4); }
+            30% { opacity: 1; }
+            100% { opacity: 0; transform: translate3d(0, 125vh, 0) rotate(260deg) scale(1.25); }
+        }
+
+        /* --- CUTSCENE VANILLA: MEGUMIN / EXPLOSÃO TELA INTEIRA --- */
+        .lyra-cutscene-overlay.theme-vanilla .lyra-cutscene-bg {
+            background: radial-gradient(circle at 50% 50%, rgba(255, 70, 20, 0.65), rgba(25, 2, 2, 0.94) 72%);
+            animation: csBgFlash 2.2s ease both;
+        }
+        .lyra-cutscene-overlay.theme-vanilla .cs-circle {
+            left: 50%; top: 50%;
+            width: min(84vw, 680px);
+            aspect-ratio: 1;
+            border: 4px solid rgba(255, 95, 65, 0.95);
+            border-radius: 50%;
+            box-shadow: 0 0 70px #ff2d18, inset 0 0 60px rgba(255, 60, 20, 0.7);
+            transform: translate(-50%, -50%) scale(0.1) rotate(-90deg);
+            animation: csMagicCircle 2.0s ease-out both;
+        }
+        .lyra-cutscene-overlay.theme-vanilla .cs-sigil {
+            left: 50%; top: 50%;
+            font-size: clamp(6rem, 20vw, 13rem);
+            color: #ff7a59;
+            text-shadow: 0 0 40px #ff1e00, 0 0 90px #ff8a00;
+            transform: translate(-50%, -50%) scale(0.1);
+            animation: csMagicSigil 1.95s ease-out both;
+        }
+        @keyframes csMagicCircle {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.1) rotate(-120deg); }
+            45% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(20deg); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(2.1) rotate(120deg); }
+        }
+        @keyframes csMagicSigil {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.1); }
+            45% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(3.1); filter: blur(14px); }
+        }
+
+        /* --- CUTSCENE DEFAULT (Wdzintws) --- */
+        .lyra-cutscene-overlay.theme-default .lyra-cutscene-bg {
+            background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.35), rgba(5, 8, 18, 0.92) 72%);
+            animation: csBgFlash 1.2s ease both;
+        }
+
+        @keyframes csBgFlash {
+            0% { opacity: 0; }
+            25% { opacity: 1; }
+            75% { opacity: 0.92; }
+            100% { opacity: 0; }
+        }
+        @keyframes csDustExplode {
+            0% { opacity: 0; transform: scale(0.2); }
+            35% { opacity: 1; transform: scale(1.6); }
+            100% { opacity: 0; transform: translateY(-45px) scale(2.2); }
+        }
+
+        /* =====================================================================
+           LYRA PROFILE MODAL 2.0
            ===================================================================== */
         .profile-modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(2, 4, 10, 0.84);
+            background: rgba(2, 4, 10, 0.86);
             backdrop-filter: blur(8px);
             display: none;
             align-items: center;
@@ -383,8 +703,34 @@
             box-shadow: 0 26px 65px rgba(0, 0, 0, 0.85);
             position: relative;
             isolation: isolate;
-            transform-origin: 50% 50%;
-            will-change: transform, opacity, filter;
+        }
+
+        /* BOTÃO X EXCLUSIVO PARA FECHAR */
+        .profile-modal-x-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 10;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(5, 6, 11, 0.78);
+            color: #ffffff;
+            font-size: 1.15rem;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            transition: transform 0.2s, background 0.2s, border-color 0.2s;
+        }
+
+        .profile-modal-x-btn:hover {
+            transform: scale(1.08);
+            background: rgba(255, 42, 133, 0.25);
+            border-color: var(--member-accent, #ffffff);
         }
 
         .profile-modal-card::before,
@@ -541,33 +887,6 @@
             background: transparent;
         }
 
-        @media (max-width: 600px) {
-            .profile-modal-backdrop { padding: 10px; }
-            .profile-modal-body { padding: 0 12px 18px; }
-            .profile-spotify-wrap { width: calc(100% + 8px); max-width: none; margin-left: -4px; }
-            .profile-modal-card .fx-moon { font-size: 5.2rem; }
-            .profile-modal-card .fx-star-core { font-size: 4rem; }
-            .profile-modal-card .fx-magic-circle { width: 84vw; }
-            .profile-modal-card .fx-rune { font-size: 16px; }
-        }
-
-        .profile-modal-close {
-            margin-top: 16px;
-            width: 100%;
-            background: rgba(255, 255, 255, 0.09);
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            padding: 10px 16px;
-            border-radius: 10px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s ease;
-        }
-
-        .profile-modal-close:hover {
-            background: rgba(255, 255, 255, 0.16);
-        }
-
         /* --- MOLDURAS DOS AVATARES --- */
         .theme-yuki .profile-modal-avatar-wrap {
             border: 2px solid #c4a2ff;
@@ -664,7 +983,7 @@
         .theme-jpedro .profile-modal-avatar,
         .theme-jpedro .profile-modal-banner,
         .theme-jpedro .profile-modal-box,
-        .theme-jpedro .profile-modal-close {
+        .theme-jpedro .profile-modal-x-btn {
             border-radius: 3px;
         }
 
@@ -702,566 +1021,23 @@
             box-shadow: 0 0 10px #ff3030;
         }
 
-        /* --- YUKI: ESPAÇO, LUA + ESTRELA (☪) E POEIRA CÓSMICA --- */
+        /* --- ANIMAÇÕES AMBIENTAIS DENTRO DO CARD --- */
         .theme-yuki { --member-accent: #a855f7; }
-        .theme-yuki::before {
-            opacity: 0.24;
-            background:
-                radial-gradient(circle at 22% 24%, rgba(168, 85, 247, 0.45), transparent 48%),
-                radial-gradient(circle at 78% 68%, rgba(109, 40, 217, 0.35), transparent 52%);
-        }
-        .theme-yuki .fx-moon {
-            left: -24%;
-            top: 34%;
-            z-index: 2;
-            font-size: clamp(5.5rem, 18vw, 11rem);
-            line-height: 1;
-            color: #e9ddff;
-            text-shadow: 0 0 18px #fff, 0 0 38px #b78aff, 0 0 90px #782bda;
-            opacity: 0;
-        }
-        .theme-yuki .fx-star-core {
-            right: -18%;
-            top: 16%;
-            z-index: 2;
-            font-size: clamp(3.8rem, 12vw, 7.5rem);
-            color: #fff;
-            text-shadow: 0 0 18px #fff, 0 0 42px #c4a2ff, 0 0 90px #7c3aed;
-            opacity: 0;
-        }
-        .theme-yuki .fx-cosmic-dust {
-            left: var(--x);
-            top: var(--y);
-            color: #d9c4ff;
-            font-size: var(--size);
-            opacity: 0;
-            text-shadow: 0 0 12px #a855f7;
-        }
-        .theme-yuki.is-opening { animation: yukiCardReveal 2.9s cubic-bezier(.16,.78,.18,1) both; }
-        .theme-yuki.is-opening .fx-moon { animation: yukiMoonConverge 2.35s .12s cubic-bezier(.18,.78,.2,1) both; }
-        .theme-yuki.is-opening .fx-star-core { animation: yukiStarConverge 2.35s .2s cubic-bezier(.18,.78,.2,1) both; }
-        .theme-yuki.is-opening .fx-cosmic-dust { animation: yukiDustIgnite 2.2s var(--delay) ease-out both; }
-        .theme-yuki.is-closing { animation: yukiCardCollapse 3.05s cubic-bezier(.7,0,.84,.22) both; }
-        .theme-yuki.is-closing .fx-moon { animation: yukiMoonFinale 2.8s ease-in both; }
-        .theme-yuki.is-closing .fx-star-core { animation: yukiStarFinale 2.8s ease-in both; }
-        .theme-yuki.is-closing .fx-cosmic-dust { animation: yukiDustBurst 2.5s var(--delay) ease-out both; }
-
-        @keyframes yukiCardReveal {
-            0% { opacity: 0; transform: scale(.68) rotate(-5deg); filter: blur(18px) brightness(2.2); }
-            42% { opacity: 1; filter: blur(3px) brightness(1.5); }
-            72% { transform: scale(1.025); filter: blur(0) brightness(1.15); }
-            100% { opacity: 1; transform: scale(1); filter: none; }
-        }
-        @keyframes yukiMoonConverge {
-            0% { left: -24%; opacity: 0; transform: rotate(-42deg) scale(.25); }
-            22% { opacity: 1; }
-            72% { left: 36%; opacity: 1; transform: rotate(-12deg) scale(1.08); }
-            100% { left: 39%; opacity: .16; transform: rotate(-18deg) scale(.78); }
-        }
-        @keyframes yukiStarConverge {
-            0% { right: -18%; opacity: 0; transform: rotate(95deg) scale(.2); }
-            25% { opacity: 1; }
-            72% { right: 39%; opacity: 1; transform: rotate(12deg) scale(1.18); }
-            100% { right: 40%; opacity: .22; transform: rotate(25deg) scale(.72); }
-        }
-        @keyframes yukiDustIgnite {
-            0%, 100% { opacity: 0; transform: scale(.2); }
-            38% { opacity: .95; transform: scale(1.5); }
-            72% { opacity: .35; transform: scale(.8); }
-        }
-        @keyframes yukiCardCollapse {
-            0% { opacity: 1; transform: scale(1); filter: none; }
-            35% { opacity: 1; transform: scale(1.04); filter: brightness(1.45); }
-            72% { opacity: .82; transform: scale(.84) rotate(2deg); filter: blur(4px) brightness(1.8); }
-            100% { opacity: 0; transform: scale(.18) rotate(-8deg); filter: blur(24px) brightness(2.8); }
-        }
-        @keyframes yukiMoonFinale {
-            0% { left: 39%; top: 34%; opacity: .2; transform: scale(.8); }
-            48% { left: 8%; top: 12%; opacity: 1; transform: scale(2.5) rotate(-24deg); }
-            78% { left: 40%; top: 32%; opacity: 1; transform: scale(3.5) rotate(12deg); }
-            100% { left: 48%; top: 40%; opacity: 0; transform: scale(4.4); }
-        }
-        @keyframes yukiStarFinale {
-            0% { right: 40%; top: 16%; opacity: .2; transform: scale(.8); }
-            48% { right: 8%; top: 14%; opacity: 1; transform: scale(2.4) rotate(30deg); }
-            78% { right: 40%; top: 32%; opacity: 1; transform: scale(3.4) rotate(110deg); }
-            100% { right: 48%; top: 40%; opacity: 0; transform: scale(4.3); }
-        }
-        @keyframes yukiDustBurst {
-            0% { opacity: 0; transform: scale(.1); }
-            45% { opacity: 1; transform: scale(1.5); }
-            100% { opacity: 0; transform: translateY(-35px) scale(2.2); }
-        }
-
-        /* --- MISA: RGB, ESTRELAS, COLISÃO DE PULSARES E POEIRA CÓSMICA --- */
         .theme-misa { --member-accent: #ff2a85; }
-        .theme-misa::before {
-            opacity: .2;
-            background:
-                radial-gradient(circle at 18% 22%, #ff2a85 0 2px, transparent 3px),
-                radial-gradient(circle at 82% 30%, #22d3ee 0 2px, transparent 3px),
-                radial-gradient(circle at 70% 78%, #c084fc 0 2px, transparent 3px),
-                radial-gradient(circle at 25% 80%, #facc15 0 2px, transparent 3px);
-        }
-        .theme-misa .fx-pulsar {
-            top: 50%;
-            width: min(34vw, 230px);
-            aspect-ratio: 1;
-            border-radius: 50%;
-            opacity: 0;
-            background:
-                radial-gradient(circle, #fff 0 2%, #ffefff 4%, transparent 18%),
-                radial-gradient(circle, transparent 35%, rgba(255, 42, 133, .85) 38%, rgba(34, 211, 238, .5) 42%, transparent 58%);
-            box-shadow: 0 0 38px #ff2a85, inset 0 0 32px #22d3ee;
-        }
-        .theme-misa .fx-pulsar-left { left: -30%; transform: translateY(-50%); }
-        .theme-misa .fx-pulsar-right { right: -30%; transform: translateY(-50%); filter: hue-rotate(125deg); }
-        .theme-misa .fx-pulsar-ring {
-            inset: 12%;
-            border: 2px solid rgba(255, 255, 255, 0);
-            border-radius: 50%;
-            box-shadow: 0 0 50px rgba(192, 132, 252, 0), inset 0 0 40px rgba(34, 211, 238, 0);
-        }
-        .theme-misa .fx-rgb-particle {
-            left: var(--x);
-            top: var(--y);
-            font-size: 12px;
-            color: hsl(var(--hue), 100%, 75%);
-            text-shadow: 0 0 12px currentColor;
-            opacity: 0;
-        }
-        .theme-misa.is-opening { animation: misaCardIgnite 2.75s cubic-bezier(.16,.78,.18,1) both; }
-        .theme-misa.is-opening .fx-pulsar-left { animation: pulsarFromLeft 2.35s cubic-bezier(.16,.8,.2,1) both; }
-        .theme-misa.is-opening .fx-pulsar-right { animation: pulsarFromRight 2.35s cubic-bezier(.16,.8,.2,1) both; }
-        .theme-misa.is-opening .fx-pulsar-ring { animation: rgbImpactRing 2.5s .7s ease-out both; }
-        .theme-misa.is-opening .fx-rgb-particle { animation: rgbParticleIgnite 2.2s var(--delay) ease-out both; }
-        .theme-misa.is-closing { animation: misaCardDisintegrate 2.85s ease-in both; }
-        .theme-misa.is-closing .fx-pulsar { animation: rgbPulsarFade 2.45s ease-in both; }
-        .theme-misa.is-closing .fx-rgb-particle { animation: rgbParticleBurst 2.4s var(--delay) ease-out both; }
-
-        @keyframes misaCardIgnite {
-            0% { opacity: 0; transform: scale(.72); filter: brightness(2.8) blur(16px); }
-            42% { opacity: 1; filter: brightness(1.65) blur(2px); }
-            70% { transform: scale(1.025); }
-            100% { opacity: 1; transform: scale(1); filter: none; }
-        }
-        @keyframes pulsarFromLeft {
-            0% { left: -30%; opacity: 0; transform: translateY(-50%) scale(.25) rotate(-80deg); }
-            25% { opacity: 1; }
-            68% { left: 34%; opacity: 1; transform: translateY(-50%) scale(1.15) rotate(25deg); }
-            100% { left: 42%; opacity: .12; transform: translateY(-50%) scale(.45); }
-        }
-        @keyframes pulsarFromRight {
-            0% { right: -30%; opacity: 0; transform: translateY(-50%) scale(.25) rotate(80deg); }
-            25% { opacity: 1; }
-            68% { right: 34%; opacity: 1; transform: translateY(-50%) scale(1.15) rotate(-25deg); }
-            100% { right: 42%; opacity: .12; transform: translateY(-50%) scale(.45); }
-        }
-        @keyframes rgbImpactRing {
-            0% { transform: scale(.15); opacity: 0; border-color: #fff; box-shadow: 0 0 0 #ff2a85; }
-            40% { opacity: 1; border-color: #fff; box-shadow: 0 0 65px #ff2a85, inset 0 0 65px #22d3ee; }
-            100% { transform: scale(1.25); opacity: 0; border-color: #c084fc; }
-        }
-        @keyframes rgbParticleIgnite {
-            0%, 100% { opacity: 0; transform: scale(.1); }
-            40% { opacity: 1; transform: scale(1.5); }
-            75% { opacity: .4; transform: scale(.8); }
-        }
-        @keyframes misaCardDisintegrate {
-            0% { opacity: 1; transform: scale(1); filter: none; }
-            35% { opacity: 1; filter: brightness(1.8) saturate(1.8); }
-            100% { opacity: 0; transform: scale(.78) rotate(2deg); filter: blur(22px) brightness(2.4) saturate(2); }
-        }
-        @keyframes rgbPulsarFade {
-            0% { opacity: .2; transform: translateY(-50%) scale(.45); }
-            55% { opacity: 1; transform: translateY(-50%) scale(1.9); }
-            100% { opacity: 0; transform: translateY(-50%) scale(3.1); }
-        }
-        @keyframes rgbParticleBurst {
-            0% { opacity: .1; transform: scale(.2); }
-            45% { opacity: 1; transform: scale(1.8); }
-            100% { opacity: 0; transform: translateY(-45px) scale(.1); }
-        }
-
-        /* --- NYRA: SANGUE, FOICE, GOTAS POR LETRA E FECHAMENTO AMASSADO/ESCORRENDO --- */
         .theme-nyra { --member-accent: #b00020; border-color: #b00020; }
-        .theme-nyra::before {
-            opacity: .18;
-            background: repeating-linear-gradient(115deg, transparent 0 34px, rgba(176, 0, 32, .5) 35px 37px, transparent 38px 70px);
-        }
-        .theme-nyra::after {
-            background: radial-gradient(circle at 50% 45%, rgba(176, 0, 32, .22), rgba(20, 0, 6, .88));
-        }
-        .theme-nyra .fx-scythe-blade {
-            z-index: 2;
-            left: -80%;
-            top: 46%;
-            width: 155%;
-            height: 12px;
-            border-radius: 100%;
-            background: linear-gradient(90deg, transparent, #fff 35%, #ffb5c0 48%, #8d001b 56%, transparent 72%);
-            box-shadow: 0 0 18px #ff1744, 0 0 46px rgba(176, 0, 32, .9);
-            transform: rotate(-27deg);
-            opacity: 0;
-        }
-        .theme-nyra .fx-scythe-handle {
-            z-index: 2;
-            left: -80%;
-            top: 44%;
-            width: 150%;
-            height: 5px;
-            background: linear-gradient(90deg, transparent, #171018 20%, #d7c3c9 48%, #171018 70%, transparent);
-            box-shadow: 0 0 10px #b00020;
-            transform: rotate(-27deg);
-            opacity: 0;
-        }
-        .theme-nyra .fx-red-drop {
-            top: -12%;
-            left: var(--x);
-            width: var(--size);
-            height: calc(var(--size) * 1.45);
-            border-radius: 55% 55% 60% 60%;
-            background: linear-gradient(145deg, #ff536b, #8b001b 72%);
-            box-shadow: 0 0 12px rgba(255, 0, 48, .65);
-            opacity: 0;
-        }
-        .theme-nyra.is-opening { animation: nyraReveal 2.55s cubic-bezier(.18,.78,.2,1) both; }
-        .theme-nyra.is-opening .fx-scythe-blade { animation: scytheSweepLong 1.55s .12s cubic-bezier(.4,0,.2,1) both; }
-        .theme-nyra.is-opening .fx-scythe-handle { animation: scytheSweepLong 1.55s .12s cubic-bezier(.4,0,.2,1) both; }
-        .theme-nyra.is-opening .fx-red-drop { animation: nyraDropIn 1.9s var(--delay) ease-out both; }
-        .theme-nyra.is-closing { animation: nyraPaperCrush 2.9s ease-in both; }
-        .theme-nyra.is-closing::after { animation: nyraBloodWash 2.9s ease-in both; }
-        .theme-nyra.is-closing .fx-red-drop { animation: nyraRain 2.6s var(--delay) ease-in both; }
-
-        @keyframes nyraReveal {
-            0% { opacity: 0; clip-path: inset(0 50%); filter: blur(12px); }
-            42% { opacity: 1; clip-path: inset(0); filter: blur(0); }
-            100% { opacity: 1; clip-path: inset(0); transform: none; }
-        }
-        @keyframes scytheSweepLong {
-            0% { left: -80%; opacity: 0; }
-            18% { opacity: 1; }
-            70% { opacity: 1; }
-            100% { left: 120%; opacity: 0; }
-        }
-        @keyframes nyraDropIn {
-            0% { opacity: 0; transform: translateY(-20px) scale(.4); }
-            35% { opacity: 1; }
-            100% { opacity: 0; transform: translateY(115vh) scale(1.15); }
-        }
-        @keyframes nyraPaperCrush {
-            0% { opacity: 1; transform: perspective(900px) rotateX(0) rotateY(0) scale(1); filter: none; clip-path: inset(0); }
-            28% { opacity: 1; transform: perspective(900px) rotateX(12deg) rotateY(-8deg) scale(.92, .94); clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%); }
-            58% { opacity: .92; transform: perspective(900px) rotateX(42deg) rotateY(14deg) scale(.48, .58); clip-path: polygon(15% 8%, 85% 8%, 75% 92%, 25% 92%); }
-            100% { opacity: 0; transform: perspective(900px) rotateX(70deg) rotateY(30deg) scale(.08); filter: blur(14px); clip-path: circle(8%); }
-        }
-        @keyframes nyraBloodWash {
-            0% { opacity: 0; }
-            35% { opacity: .65; background: linear-gradient(180deg, rgba(139, 0, 27, .35), rgba(176, 0, 32, .85)); }
-            100% { opacity: 0; }
-        }
-        @keyframes nyraRain {
-            0% { opacity: 0; transform: translateY(-12vh) scale(.6); }
-            25% { opacity: 1; }
-            100% { opacity: 0; transform: translateY(110vh) scale(1.25); }
-        }
-
-        /* --- YUNA: BRANCO LUZ, RAIOS E DESINTEGRAÇÃO EM CINZAS DE LUZ --- */
-        .theme-yuna {
-            --member-accent: #fff8d6;
-            border-color: #fff8d6;
-            box-shadow: 0 0 30px rgba(255, 248, 214, .35), 0 26px 65px rgba(0, 0, 0, .85);
-        }
-        .theme-yuna::before {
-            opacity: .2;
-            background: linear-gradient(115deg, transparent 15%, rgba(255, 255, 255, .8) 48%, transparent 55%);
-            transform: translateX(-120%);
-        }
-        .theme-yuna.is-opening::before { animation: lightSweep 1s ease-out both; }
-        .theme-yuna .fx-light-ray {
-            left: 50%;
-            top: 50%;
-            width: 1px;
-            height: 90%;
-            transform-origin: 50% 0;
-            transform: rotate(var(--angle)) scaleY(0);
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .9), rgba(255, 248, 214, 0));
-            box-shadow: 0 0 18px rgba(255, 255, 255, .8);
-            opacity: 0;
-        }
-        .theme-yuna .fx-light-ash {
-            left: var(--x);
-            top: var(--y);
-            font-size: 14px;
-            color: #fff;
-            text-shadow: 0 0 14px #fff, 0 0 24px #fff8d6;
-            opacity: 0;
-        }
-        .theme-yuna.is-opening { animation: yunaRadiance 2.65s ease-out both; }
-        .theme-yuna.is-opening .fx-light-ray { animation: yunaRayReveal 2.3s var(--delay) ease-out both; }
-        .theme-yuna.is-opening .fx-light-ash { animation: yunaAshFloat 2.5s var(--delay) ease-out both; }
-        .theme-yuna.is-closing { animation: yunaLightDissolve 2.7s ease-in both; }
-        .theme-yuna.is-closing .fx-light-ray { animation: yunaRayFade 2.2s ease-in both; }
-        .theme-yuna.is-closing .fx-light-ash { animation: yunaAshDissolve 2.4s var(--delay) ease-in both; }
-
-        @keyframes lightSweep { to { transform: translateX(120%); } }
-        @keyframes yunaRadiance {
-            0% { opacity: 0; filter: brightness(4) blur(18px); transform: scale(.92); }
-            35% { opacity: 1; filter: brightness(2) blur(3px); }
-            68% { filter: brightness(1.25); transform: scale(1.015); }
-            100% { opacity: 1; filter: none; transform: scale(1); }
-        }
-        @keyframes yunaRayReveal {
-            0% { opacity: 0; transform: rotate(var(--angle)) scaleY(0); }
-            35% { opacity: .8; }
-            100% { opacity: .16; transform: rotate(var(--angle)) scaleY(1); }
-        }
-        @keyframes yunaAshFloat {
-            0%, 100% { opacity: 0; transform: translateY(12px) scale(.3); }
-            45% { opacity: .9; transform: translateY(-8px) scale(1.2); }
-        }
-        @keyframes yunaLightDissolve {
-            0% { opacity: 1; filter: none; transform: scale(1); }
-            38% { opacity: 1; filter: brightness(2.8); transform: scale(1.02); }
-            100% { opacity: 0; filter: grayscale(1) brightness(3) blur(24px); transform: translateY(-18px) scale(1.12); }
-        }
-        @keyframes yunaRayFade { to { opacity: 0; transform: rotate(var(--angle)) scaleY(1.8); } }
-        @keyframes yunaAshDissolve {
-            0% { opacity: .7; }
-            100% { opacity: 0; transform: translateY(-55px) scale(.1) rotate(90deg); }
-        }
-
-        /* --- JPEDRO: AMARELO & MINECRAFT (BLOCOS MONTANDO E PALAVRAS CAINDO) --- */
+        .theme-yuna { --member-accent: #fff8d6; border-color: #fff8d6; }
         .theme-jpedro { --member-accent: #facc15; border-radius: 3px; }
-        .theme-jpedro .fx-minecraft-block {
-            left: var(--x);
-            top: var(--y);
-            width: clamp(12px, 2.6vw, 25px);
-            aspect-ratio: 1;
-            background: linear-gradient(135deg, #ffe879, #c28b21 70%, #79551b);
-            border: 2px solid rgba(255, 245, 170, .7);
-            box-shadow: inset -5px -5px 0 rgba(75, 48, 8, .22), 0 0 12px rgba(250, 204, 21, .4);
-            opacity: 0;
-        }
-        .theme-jpedro.is-opening { animation: minecraftBuild 2.8s steps(12, end) both; }
-        .theme-jpedro.is-opening .fx-minecraft-block { animation: blockFlyIn 2.35s var(--delay) cubic-bezier(.2,.75,.2,1) both; }
-        .theme-jpedro.is-closing { animation: minecraftUnbuild 2.45s steps(10, end) both; }
-        .theme-jpedro.is-closing .fx-minecraft-block { animation: blockFlyOut 2.15s var(--delay) ease-in both; }
-
-        @keyframes minecraftBuild {
-            0% { opacity: 0; clip-path: inset(50%); transform: scale(.82); }
-            18% { opacity: 1; }
-            100% { opacity: 1; clip-path: inset(0); transform: scale(1); }
-        }
-        @keyframes blockFlyIn {
-            0% { opacity: 0; transform: translate3d(var(--from-x, 0), var(--from-y, 0), 0) rotate(90deg) scale(.2); }
-            65% { opacity: 1; }
-            100% { opacity: .16; transform: translate3d(0, 0, 0) rotate(0) scale(1); }
-        }
-        @keyframes minecraftUnbuild {
-            0% { opacity: 1; clip-path: inset(0); transform: scale(1); }
-            35% { opacity: 1; clip-path: inset(0 0 10% 0); }
-            100% { opacity: 0; clip-path: inset(48% 40%); transform: scale(.68); }
-        }
-        @keyframes blockFlyOut {
-            0% { opacity: .2; transform: scale(1); }
-            30% { opacity: 1; }
-            100% { opacity: 0; transform: translate3d(0, 45px, 0) rotate(130deg) scale(.25); }
-        }
-
-        /* --- YUKO: CIANO, FLOCOS DE GELO, NEVASCAS E GELO DERRETENDO --- */
         .theme-yuko { --member-accent: #00e5ff; }
-        .theme-yuko::before {
-            opacity: .22;
-            background:
-                radial-gradient(circle at 20% 10%, rgba(255, 255, 255, .9) 0 1px, transparent 3px),
-                radial-gradient(circle at 80% 30%, rgba(170, 240, 255, .8) 0 2px, transparent 4px),
-                radial-gradient(circle at 55% 75%, rgba(255, 255, 255, .7) 0 1px, transparent 3px);
-            background-size: 80px 90px;
-            animation: snowDrift 7s linear infinite;
-        }
-        .theme-yuko .fx-snowflake {
-            left: var(--x);
-            top: -12%;
-            font-size: var(--size);
-            color: #e8fdff;
-            text-shadow: 0 0 10px #fff, 0 0 22px #00d9ff;
-            opacity: 0;
-        }
-        .theme-yuko .fx-ice-crystal {
-            inset: 12%;
-            border: 1px solid rgba(190, 250, 255, 0);
-            clip-path: polygon(50% 0, 62% 35%, 100% 50%, 62% 65%, 50% 100%, 38% 65%, 0 50%, 38% 35%);
-            background: radial-gradient(circle, rgba(225, 255, 255, .2), transparent 62%);
-            opacity: 0;
-        }
-        .theme-yuko.is-opening { animation: yukoBlizzardReveal 2.8s ease-out both; }
-        .theme-yuko.is-opening .fx-snowflake { animation: snowstormEntry 2.5s var(--delay) cubic-bezier(.2,.6,.25,1) both; }
-        .theme-yuko.is-opening .fx-ice-crystal { animation: iceCrystalBloom 2.35s .3s ease-out both; }
-        .theme-yuko.is-closing { animation: yukoIceMelt 2.85s ease-in both; }
-        .theme-yuko.is-closing .fx-snowflake { animation: snowMeltAway 2.5s var(--delay) ease-in both; }
-        .theme-yuko.is-closing .fx-ice-crystal { animation: iceCrystalCrack 2.5s ease-in both; }
-
-        @keyframes snowDrift { to { background-position: 80px 180px; } }
-        @keyframes yukoBlizzardReveal {
-            0% { opacity: 0; transform: translateY(-34px); filter: blur(18px) saturate(1.5); }
-            35% { opacity: 1; filter: blur(4px); }
-            70% { filter: blur(0); transform: translateY(3px); }
-            100% { opacity: 1; transform: none; filter: none; }
-        }
-        @keyframes snowstormEntry {
-            0% { opacity: 0; transform: translate3d(var(--drift), -30vh, 0) rotate(0) scale(.3); }
-            45% { opacity: 1; }
-            100% { opacity: .35; transform: translate3d(0, 115vh, 0) rotate(220deg) scale(1); }
-        }
-        @keyframes iceCrystalBloom {
-            0% { opacity: 0; transform: scale(.1) rotate(0); }
-            55% { opacity: .8; transform: scale(1.15) rotate(35deg); }
-            100% { opacity: .08; transform: scale(1) rotate(55deg); }
-        }
-        @keyframes yukoIceMelt {
-            0% { opacity: 1; filter: none; transform: scale(1); }
-            30% { filter: brightness(1.7) saturate(1.6); }
-            65% { opacity: .8; transform: scaleY(1.04) skewX(-2deg); }
-            100% { opacity: 0; filter: blur(18px) saturate(1.8); transform: translateY(24px) scaleY(.82); }
-        }
-        @keyframes snowMeltAway {
-            0% { opacity: .45; }
-            45% { opacity: 1; }
-            100% { opacity: 0; transform: translateY(80px) scale(.2) rotate(120deg); }
-        }
-        @keyframes iceCrystalCrack {
-            0% { opacity: .12; transform: scale(1); }
-            35% { opacity: .9; filter: brightness(2); }
-            100% { opacity: 0; transform: scale(1.7) rotate(25deg); filter: blur(8px); }
-        }
-
-        /* --- VANILLA: VERMELHO & MEGUMIN (CÍRCULO MÁGICO, RUNAS E EXPLOSÃO) --- */
         .theme-vanilla { --member-accent: #ff3030; }
-        .theme-vanilla::before {
-            opacity: .2;
-            background: radial-gradient(circle at 50% 50%, rgba(255, 55, 20, .5), transparent 58%);
-        }
-        .theme-vanilla .fx-magic-circle,
-        .theme-vanilla .fx-magic-inner {
-            left: 50%;
-            top: 50%;
-            width: min(76vw, 510px);
-            aspect-ratio: 1;
-            border: 2px solid rgba(255, 75, 55, 0);
-            border-radius: 50%;
-            transform: translate(-50%, -50%) scale(.15) rotate(0);
-            box-shadow: 0 0 35px rgba(255, 45, 25, 0), inset 0 0 28px rgba(255, 45, 25, 0);
-            opacity: 0;
-        }
-        .theme-vanilla .fx-magic-inner { width: min(58vw, 390px); border-style: dashed; }
-        .theme-vanilla .fx-magic-sigil {
-            left: 50%;
-            top: 50%;
-            font-size: clamp(5rem, 15vw, 9rem);
-            color: #ff6247;
-            text-shadow: 0 0 22px #ff1e00, 0 0 70px #ff8a00;
-            opacity: 0;
-            transform: translate(-50%, -50%) scale(.1);
-        }
-        .theme-vanilla .fx-rune {
-            left: 50%;
-            top: 50%;
-            color: #ffb199;
-            font-size: 22px;
-            text-shadow: 0 0 14px #ff2d18;
-            opacity: 0;
-            transform: rotate(var(--angle)) translateY(-210px);
-        }
-        .theme-vanilla .fx-magic-spark {
-            left: var(--x);
-            top: var(--y);
-            color: #ff765e;
-            font-size: 14px;
-            text-shadow: 0 0 14px #ff2d18;
-            opacity: 0;
-        }
-        .theme-vanilla.is-opening { animation: vanillaSummon 2.9s cubic-bezier(.16,.78,.18,1) both; }
-        .theme-vanilla.is-opening .fx-magic-circle { animation: magicCircleDraw 2.35s .15s ease-out both; }
-        .theme-vanilla.is-opening .fx-magic-inner { animation: magicCircleDraw 2.1s .45s ease-out both; }
-        .theme-vanilla.is-opening .fx-magic-sigil { animation: magicSigilCharge 2.25s .35s ease-out both; }
-        .theme-vanilla.is-opening .fx-rune { animation: runeOrbitIn 2.3s var(--delay) ease-out both; }
-        .theme-vanilla.is-opening .fx-magic-spark { animation: magicSparkIgnite 2.3s var(--delay) ease-out both; }
-        .theme-vanilla.is-closing { animation: vanillaExplosion 2.95s ease-in both; }
-        .theme-vanilla.is-closing .fx-magic-circle,
-        .theme-vanilla.is-closing .fx-magic-inner { animation: magicCircleBurst 2.55s ease-in both; }
-        .theme-vanilla.is-closing .fx-magic-sigil { animation: magicSigilBurst 2.55s ease-in both; }
-        .theme-vanilla.is-closing .fx-rune,
-        .theme-vanilla.is-closing .fx-magic-spark { animation: magicSparkBurst 2.4s var(--delay) ease-out both; }
 
-        @keyframes vanillaSummon {
-            0% { opacity: 0; transform: scale(.55) rotate(-7deg); filter: brightness(3) blur(14px); }
-            35% { opacity: 1; filter: brightness(1.8) blur(2px); }
-            72% { transform: scale(1.025); }
-            100% { opacity: 1; transform: scale(1); filter: none; }
-        }
-        @keyframes magicCircleDraw {
-            0% { opacity: 0; transform: translate(-50%, -50%) scale(.15) rotate(-90deg); border-color: rgba(255, 75, 55, 0); box-shadow: 0 0 0 rgba(255, 45, 25, 0); }
-            55% { opacity: 1; border-color: rgba(255, 95, 65, .9); box-shadow: 0 0 45px rgba(255, 45, 25, .75), inset 0 0 35px rgba(255, 45, 25, .4); }
-            100% { opacity: .38; transform: translate(-50%, -50%) scale(1) rotate(25deg); border-color: rgba(255, 95, 65, .45); }
-        }
-        @keyframes magicSigilCharge {
-            0% { opacity: 0; transform: translate(-50%, -50%) scale(.1) rotate(-120deg); }
-            58% { opacity: 1; transform: translate(-50%, -50%) scale(1.25) rotate(20deg); }
-            100% { opacity: .14; transform: translate(-50%, -50%) scale(.75) rotate(0); }
-        }
-        @keyframes runeOrbitIn {
-            0% { opacity: 0; transform: rotate(var(--angle)) translateY(-210px) scale(.2); }
-            45% { opacity: 1; }
-            100% { opacity: .4; transform: rotate(calc(var(--angle) + 18deg)) translateY(-170px) scale(1); }
-        }
-        @keyframes magicSparkIgnite {
-            0%, 100% { opacity: 0; transform: scale(.1); }
-            42% { opacity: 1; transform: scale(1.6); }
-            72% { opacity: .35; }
-        }
-        @keyframes vanillaExplosion {
-            0% { opacity: 1; transform: scale(1); filter: none; }
-            32% { opacity: 1; filter: brightness(2.8) saturate(2); }
-            58% { opacity: 1; transform: scale(1.06); filter: brightness(3) blur(2px); }
-            100% { opacity: 0; transform: scale(1.5) rotate(5deg); filter: brightness(3.5) blur(22px); }
-        }
-        @keyframes magicCircleBurst {
-            0% { opacity: .35; transform: translate(-50%, -50%) scale(1) rotate(25deg); }
-            65% { opacity: 1; box-shadow: 0 0 90px #ff2d18; }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(2.4) rotate(125deg); }
-        }
-        @keyframes magicSigilBurst {
-            0% { opacity: .2; transform: translate(-50%, -50%) scale(.75); }
-            55% { opacity: 1; transform: translate(-50%, -50%) scale(1.8); }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(3.5) rotate(45deg); }
-        }
-        @keyframes magicSparkBurst {
-            0% { opacity: .2; transform: scale(.2); }
-            45% { opacity: 1; transform: scale(1.8); }
-            100% { opacity: 0; transform: translateY(-55px) scale(.1); }
-        }
-
-        /* --- EFEITOS AMBIENTAIS ENQUANTO O PERFIL ESTÁ ABERTO --- */
-        .profile-modal-card:not(.is-opening):not(.is-closing) .fx-cosmic-dust { animation: ambientTwinkle 4.5s var(--delay) ease-in-out infinite; }
-        .profile-modal-card:not(.is-opening):not(.is-closing) .fx-rgb-particle { animation: ambientTwinkle 3.6s var(--delay) ease-in-out infinite; }
-        .profile-modal-card:not(.is-opening):not(.is-closing) .fx-snowflake { animation: ambientSnow 8s var(--delay) linear infinite; }
-        .profile-modal-card:not(.is-opening):not(.is-closing) .fx-magic-spark { animation: ambientTwinkle 4s var(--delay) ease-in-out infinite; }
-        .profile-modal-card.theme-yuna:not(.is-opening):not(.is-closing) .fx-light-ray {
-            opacity: .14;
-            transform: rotate(var(--angle)) scaleY(1);
-            animation: ambientLightRay 5s var(--delay) ease-in-out infinite;
-        }
-        .profile-modal-card.theme-yuna:not(.is-opening):not(.is-closing) .fx-light-ash {
-            animation: ambientTwinkle 4.2s var(--delay) ease-in-out infinite;
-        }
-        .profile-modal-card.theme-nyra:not(.is-opening):not(.is-closing) .fx-red-drop {
-            animation: ambientBloodDrip 6.5s var(--delay) ease-in infinite;
-        }
-        .profile-modal-card.theme-jpedro:not(.is-opening):not(.is-closing) .fx-minecraft-block {
-            opacity: .14;
-            transform: translate3d(0, 0, 0) scale(1);
-        }
+        .fx-cosmic-dust { left: var(--x); top: var(--y); color: #d9c4ff; font-size: var(--size); text-shadow: 0 0 12px #a855f7; animation: ambientTwinkle 4.5s var(--delay) ease-in-out infinite; }
+        .fx-rgb-particle { left: var(--x); top: var(--y); font-size: 12px; color: hsl(var(--hue), 100%, 75%); text-shadow: 0 0 12px currentColor; animation: ambientTwinkle 3.6s var(--delay) ease-in-out infinite; }
+        .fx-red-drop { top: -10%; left: var(--x); width: var(--size); height: calc(var(--size) * 1.45); border-radius: 55% 55% 60% 60%; background: linear-gradient(145deg, #ff536b, #8b001b 72%); box-shadow: 0 0 12px rgba(255, 0, 48, .65); animation: ambientBloodDrip 6.5s var(--delay) ease-in infinite; }
+        .fx-light-ray { left: 50%; top: 50%; width: 1px; height: 90%; transform-origin: 50% 0; transform: rotate(var(--angle)) scaleY(1); background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.7), rgba(255,248,214,0)); opacity: .14; animation: ambientLightRay 5s var(--delay) ease-in-out infinite; }
+        .fx-light-ash { left: var(--x); top: var(--y); font-size: 14px; color: #fff; text-shadow: 0 0 14px #fff; animation: ambientTwinkle 4.2s var(--delay) ease-in-out infinite; }
+        .fx-minecraft-block { left: var(--x); top: var(--y); width: clamp(12px, 2.6vw, 22px); aspect-ratio: 1; background: linear-gradient(135deg, #ffe879, #c28b21 70%, #79551b); border: 2px solid rgba(255, 245, 170, .6); opacity: .14; }
+        .fx-snowflake { left: var(--x); top: -12%; font-size: var(--size); color: #e8fdff; text-shadow: 0 0 10px #fff, 0 0 22px #00d9ff; animation: ambientSnow 8s var(--delay) linear infinite; }
+        .fx-magic-spark { left: var(--x); top: var(--y); color: #ff765e; font-size: 14px; text-shadow: 0 0 14px #ff2d18; animation: ambientTwinkle 4s var(--delay) ease-in-out infinite; }
 
         @keyframes ambientTwinkle {
             0%, 100% { opacity: .12; }
@@ -1282,20 +1058,61 @@
             100% { opacity: 0; transform: translateY(105vh) scale(1.05); }
         }
 
+        /* --- FECHAMENTO DO CARD (SINCRONIZADO COM A CUTSCENE) --- */
+        .profile-modal-card.is-closing.theme-nyra { animation: nyraPaperCrush 1.6s ease-in forwards; }
+        .profile-modal-card.is-closing.theme-yuna { animation: yunaLightDissolve 1.6s ease-in forwards; }
+        .profile-modal-card.is-closing.theme-yuko { animation: yukoIceMelt 1.6s ease-in forwards; }
+        .profile-modal-card.is-closing.theme-vanilla { animation: vanillaExplosion 1.6s ease-in forwards; }
+        .profile-modal-card.is-closing.theme-jpedro { animation: minecraftUnbuild 1.4s steps(10, end) forwards; }
+        .profile-modal-card.is-closing.theme-misa,
+        .profile-modal-card.is-closing.theme-yuki,
+        .profile-modal-card.is-closing.theme-default { animation: cardBurstOut 1.4s ease-in forwards; }
+
+        @keyframes nyraPaperCrush {
+            0% { opacity: 1; transform: perspective(900px) scale(1); }
+            40% { opacity: .95; transform: perspective(900px) rotateX(22deg) rotateY(-12deg) scale(.65); }
+            100% { opacity: 0; transform: perspective(900px) rotateX(70deg) rotateY(30deg) scale(.08); filter: blur(14px); }
+        }
+        @keyframes yunaLightDissolve {
+            0% { opacity: 1; filter: none; }
+            45% { opacity: 1; filter: brightness(2.8); transform: scale(1.03); }
+            100% { opacity: 0; filter: grayscale(1) brightness(3.2) blur(22px); transform: translateY(-22px) scale(1.12); }
+        }
+        @keyframes yukoIceMelt {
+            0% { opacity: 1; transform: scale(1); }
+            55% { opacity: .82; transform: scaleY(1.05) skewX(-2deg); filter: brightness(1.5); }
+            100% { opacity: 0; transform: translateY(28px) scaleY(.78); filter: blur(18px); }
+        }
+        @keyframes vanillaExplosion {
+            0% { opacity: 1; transform: scale(1); }
+            40% { opacity: 1; filter: brightness(2.8) saturate(2); transform: scale(1.06); }
+            100% { opacity: 0; filter: brightness(3.5) blur(22px); transform: scale(1.48) rotate(5deg); }
+        }
+        @keyframes minecraftUnbuild {
+            0% { opacity: 1; clip-path: inset(0); }
+            100% { opacity: 0; clip-path: inset(48% 40%); transform: scale(.65); }
+        }
+        @keyframes cardBurstOut {
+            0% { opacity: 1; transform: scale(1); }
+            40% { opacity: 1; filter: brightness(1.6); transform: scale(1.04); }
+            100% { opacity: 0; filter: blur(18px) brightness(2.4); transform: scale(.35); }
+        }
+
         /* --- ANIMAÇÃO DO "SOBRE MIM" POR IDENTIDADE --- */
         .profile-modal-card .profile-modal-bio-char {
             display: inline-block;
             opacity: 0;
-            animation-duration: .78s;
+            animation-duration: .72s;
             animation-timing-function: cubic-bezier(.18,.72,.2,1);
             animation-fill-mode: forwards;
             animation-delay: var(--char-delay, 0ms);
         }
         .profile-modal-card.theme-yuki .profile-modal-bio-char { animation-name: cosmicGlyphReveal; }
-        .profile-modal-card.theme-misa .profile-modal-bio-char { animation-name: rgbGlyphIn; animation-duration: .82s; }
-        .profile-modal-card.theme-yuna .profile-modal-bio-char { animation-name: lightGlyphIn; animation-duration: .82s; }
-        .profile-modal-card.theme-yuko .profile-modal-bio-char { animation-name: iceGlyphIn; animation-duration: .86s; }
-        .profile-modal-card.theme-vanilla .profile-modal-bio-char { animation-name: magicGlyphIn; animation-duration: .82s; }
+        .profile-modal-card.theme-misa .profile-modal-bio-char { animation-name: rgbGlyphIn; }
+        .profile-modal-card.theme-yuna .profile-modal-bio-char { animation-name: lightGlyphIn; }
+        .profile-modal-card.theme-yuko .profile-modal-bio-char { animation-name: iceGlyphIn; }
+        .profile-modal-card.theme-vanilla .profile-modal-bio-char { animation-name: magicGlyphIn; }
+        .profile-modal-card.theme-default .profile-modal-bio-char { animation-name: lightGlyphIn; }
 
         @keyframes cosmicGlyphReveal {
             0% { opacity: 0; color: #d9c4ff; text-shadow: 0 0 18px #a855f7; filter: blur(7px); transform: translateY(5px) scale(.8); }
@@ -1324,7 +1141,7 @@
         .profile-modal-card.theme-nyra .profile-modal-bio-char {
             position: relative;
             animation-name: bloodGlyphIn;
-            animation-duration: .78s;
+            animation-duration: .72s;
         }
         .profile-modal-card.theme-nyra .profile-modal-bio-char::before {
             content: "";
@@ -1338,7 +1155,7 @@
             box-shadow: 0 0 8px #b00020;
             opacity: 0;
             transform: translate(-50%, -5px) rotate(-45deg);
-            animation: nyraLetterDrop .78s var(--char-delay, 0ms) ease-out both;
+            animation: nyraLetterDrop .72s var(--char-delay, 0ms) ease-out both;
         }
         @keyframes bloodGlyphIn {
             0% { opacity: 0; color: #b00020; transform: translateY(-5px); text-shadow: 0 0 8px #b00020; }
@@ -1353,35 +1170,17 @@
         .profile-modal-card.theme-jpedro .profile-modal-bio-word {
             display: inline-block;
             opacity: 0;
-            animation: blockWordDrop .78s cubic-bezier(.2,.8,.2,1) var(--char-delay, 0ms) forwards;
+            animation: blockWordDrop .72s cubic-bezier(.2,.8,.2,1) var(--char-delay, 0ms) forwards;
         }
         @keyframes blockWordDrop {
             0% { opacity: 0; transform: translateY(-22px) scale(.82); filter: blur(3px); }
             100% { opacity: 1; transform: none; filter: none; }
         }
 
-        /* --- MOVIMENTO REDUZIDO (ACESSÍVEL SEM DESATIVAR O VISUAL) --- */
-        @media (prefers-reduced-motion: reduce) {
-            .profile-modal-card.is-opening,
-            .profile-modal-card.is-closing {
-                animation: reducedProfileFade .42s ease both;
-            }
-            .profile-modal-card.is-opening .profile-modal-fx > span,
-            .profile-modal-card.is-closing .profile-modal-fx > span {
-                animation: none;
-                opacity: .12;
-            }
-            .profile-modal-card .profile-modal-bio-char,
-            .profile-modal-card .profile-modal-bio-word {
-                animation: reducedBioFade .24s ease both;
-                animation-delay: 0ms;
-                opacity: 1;
-            }
-            .profile-modal-card:not(.is-opening):not(.is-closing) .profile-modal-fx > span {
-                animation: none;
-            }
-            @keyframes reducedProfileFade { from { opacity: 0; } to { opacity: 1; } }
-            @keyframes reducedBioFade { from { opacity: 0; } to { opacity: 1; } }
+        @media (max-width: 600px) {
+            .profile-modal-backdrop { padding: 10px; }
+            .profile-modal-body { padding: 0 12px 18px; }
+            .profile-spotify-wrap { width: calc(100% + 8px); max-width: none; margin-left: -4px; }
         }
     </style>
 </head>
@@ -1390,6 +1189,12 @@
     <div id="lyraExitScreen" class="lyra-exit-screen" aria-hidden="true">
         <img src="./logo.png" alt="Logo Lyra" class="lyra-exit-logo" onerror="this.style.display='none'">
         <span class="lyra-exit-label">Eterna Mary</span>
+    </div>
+
+    <!-- OVERLAY DE CUTSCENE EM TELA INTEIRA -->
+    <div id="lyraCutsceneOverlay" class="lyra-cutscene-overlay" aria-hidden="true">
+        <div class="lyra-cutscene-bg"></div>
+        <div id="lyraCutsceneStage" class="lyra-cutscene-stage"></div>
     </div>
 
     <div class="bg-overlay"></div>
@@ -1470,6 +1275,7 @@
 
     <div id="memberProfileModal" class="profile-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileModalName">
         <div id="profileModalCard" class="profile-modal-card">
+            <button type="button" id="closeProfileModalBtn" class="profile-modal-x-btn" aria-label="Fechar perfil">&times;</button>
             <div id="profileModalFx" class="profile-modal-fx" aria-hidden="true"></div>
             <div id="profileModalBannerWrap" class="profile-modal-banner is-empty">
                 <img id="profileModalBannerImg" src="" alt="Banner do membro">
@@ -1496,7 +1302,6 @@
                     <span class="profile-spotify-label">Música do perfil</span>
                     <iframe id="profileSpotifyFrame" class="profile-spotify-frame" title="Música do perfil no Spotify" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
                 </div>
-                <button type="button" id="closeProfileModalBtn" class="profile-modal-close">Fechar</button>
             </div>
         </div>
     </div>
@@ -1595,6 +1400,17 @@
             'jpedro-blocks', 'yuko-ice', 'vanilla-magic', 'default'
         ]);
 
+        const THEME_CLASS_MAP = {
+            'yuki-space': 'theme-yuki',
+            'misa-rgb': 'theme-misa',
+            'nyra-blood': 'theme-nyra',
+            'yuna-light': 'theme-yuna',
+            'jpedro-blocks': 'theme-jpedro',
+            'yuko-ice': 'theme-yuko',
+            'vanilla-magic': 'theme-vanilla',
+            'default': 'theme-default'
+        };
+
         function sanitizeMediaUrl(url, fallback = '') {
             const raw = String(url || '').trim();
             if (!raw) return fallback;
@@ -1616,9 +1432,7 @@
                 const p = TEAM_PROFILES[id];
                 const copyEl = card.querySelector('.member-card-copy');
                 const nameEl = card.querySelector('.base-font');
-                if (p && nameEl && p.name) {
-                    nameEl.textContent = p.name;
-                }
+                if (p && nameEl && p.name) nameEl.textContent = p.name;
                 if (p && copyEl && p.roles) {
                     const parts = String(p.roles).split('•').map(s => s.trim()).filter(Boolean);
                     copyEl.innerHTML = parts.length > 1
@@ -1640,23 +1454,13 @@
             const nameEl = document.getElementById('profileModalName');
             const iconEl = document.getElementById('profileModalIcon');
             const visualTheme = resolveVisualTheme(memberId, profile);
-            const classMap = {
-                'yuki-space': 'theme-yuki',
-                'misa-rgb': 'theme-misa',
-                'nyra-blood': 'theme-nyra',
-                'yuna-light': 'theme-yuna',
-                'jpedro-blocks': 'theme-jpedro',
-                'yuko-ice': 'theme-yuko',
-                'vanilla-magic': 'theme-vanilla',
-                'default': 'theme-default'
-            };
 
             modalCard.classList.remove(
-                'is-opening', 'is-closing',
+                'is-closing',
                 'theme-yuki', 'theme-misa', 'theme-nyra', 'theme-yuna',
                 'theme-jpedro', 'theme-yuko', 'theme-vanilla', 'theme-default'
             );
-            modalCard.classList.add(classMap[visualTheme] || 'theme-default');
+            modalCard.classList.add(THEME_CLASS_MAP[visualTheme] || 'theme-default');
 
             const visualAccents = {
                 'yuki-space': '#a855f7',
@@ -1678,50 +1482,85 @@
             return visualTheme;
         }
 
-        function animateProfileBio(text, visualTheme) {
-            const bioEl = document.getElementById('profileModalBio');
-            bioEl.textContent = '';
-            const fragment = document.createDocumentFragment();
-            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function buildCutsceneStage(visualTheme, mode) {
+            const stage = document.getElementById('lyraCutsceneStage');
+            stage.replaceChildren();
 
-            if (visualTheme === 'jpedro-blocks') {
-                const tokens = String(text || '').match(/\S+|\s+/g) || [];
-                let wordIndex = 0;
-                tokens.forEach(token => {
-                    if (/^\s+$/.test(token)) {
-                        fragment.appendChild(document.createTextNode(token));
-                        return;
-                    }
-                    const word = document.createElement('span');
-                    word.className = 'profile-modal-bio-word';
-                    word.style.setProperty('--char-delay', `${reduceMotion ? 0 : Math.min(wordIndex * 220, 3300)}ms`);
-                    word.textContent = token;
-                    fragment.appendChild(word);
-                    wordIndex += 1;
-                });
-            } else {
-                const pacing = {
-                    'nyra-blood': 88,
-                    'yuki-space': 34,
-                    'misa-rgb': 34,
-                    'yuna-light': 30,
-                    'yuko-ice': 48,
-                    'vanilla-magic': 40,
-                    'default': 0
-                };
-                const step = reduceMotion ? 0 : (pacing[visualTheme] ?? 0);
-                Array.from(String(text || '')).forEach((char, index) => {
-                    const span = document.createElement('span');
-                    span.className = 'profile-modal-bio-char';
-                    span.style.setProperty('--char-delay', `${Math.min(index * step, 6200)}ms`);
-                    span.textContent = char;
-                    fragment.appendChild(span);
-                });
+            const add = (className, text = '', style = {}) => {
+                const el = document.createElement('span');
+                el.className = className;
+                if (text) el.textContent = text;
+                Object.entries(style).forEach(([k, v]) => el.style.setProperty(k, v));
+                stage.appendChild(el);
+                return el;
+            };
+
+            if (visualTheme === 'yuki-space') {
+                add('cs-moon', '☾');
+                add('cs-star', '✦');
+                for (let i = 0; i < 28; i++) {
+                    add('cs-dust', '✧', {
+                        '--x': `${(i * 37) % 98}%`,
+                        '--y': `${(i * 23) % 94}%`,
+                        '--size': `${10 + (i % 5) * 6}px`,
+                        '--delay': `${(mode === 'close' ? 650 : 500) + (i % 8) * 70}ms`
+                    });
+                }
+            } else if (visualTheme === 'misa-rgb') {
+                add('cs-pulsar cs-pulsar-l');
+                add('cs-pulsar cs-pulsar-r');
+                add('cs-ring');
+                for (let i = 0; i < 34; i++) {
+                    add('cs-dust', '✦', {
+                        '--x': `${(i * 29) % 98}%`,
+                        '--y': `${(i * 41) % 96}%`,
+                        '--size': `${10 + (i % 4) * 5}px`,
+                        '--hue': `${(i * 47) % 360}deg`,
+                        '--delay': `${350 + (i % 9) * 65}ms`
+                    });
+                }
+            } else if (visualTheme === 'nyra-blood') {
+                add('cs-scythe');
+                for (let i = 0; i < 26; i++) {
+                    add('cs-blood-drop', '', {
+                        '--x': `${(i * 31) % 98}%`,
+                        '--size': `${10 + (i % 5) * 4}px`,
+                        '--delay': `${(i % 7) * 90}ms`
+                    });
+                }
+            } else if (visualTheme === 'yuna-light') {
+                for (let i = 0; i < 20; i++) {
+                    add('cs-ray', '', {
+                        '--angle': `${i * 18}deg`,
+                        '--delay': `${(i % 5) * 60}ms`
+                    });
+                }
+            } else if (visualTheme === 'jpedro-blocks') {
+                for (let i = 0; i < 32; i++) {
+                    add('cs-block', '', {
+                        '--x': `${(i * 17) % 94}%`,
+                        '--y': `${(i * 29) % 90}%`,
+                        '--from-x': `${((i % 3) - 1) * 140}px`,
+                        '--from-y': `${((i % 5) - 2) * 120}px`,
+                        '--delay': `${(i % 8) * 55}ms`
+                    });
+                }
+            } else if (visualTheme === 'yuko-ice') {
+                for (let i = 0; i < 36; i++) {
+                    add('cs-flake', i % 2 === 0 ? '❄' : '✧', {
+                        '--x': `${(i * 23) % 98}%`,
+                        '--size': `${12 + (i % 5) * 6}px`,
+                        '--drift': `${((i % 5) - 2) * 45}px`,
+                        '--delay': `${(i % 9) * 65}ms`
+                    });
+                }
+            } else if (visualTheme === 'vanilla-magic') {
+                add('cs-circle');
+                add('cs-sigil', '✦');
             }
-            bioEl.appendChild(fragment);
         }
 
-        function buildProfileFx(visualTheme) {
+        function buildProfileAmbientFx(visualTheme) {
             const fx = document.getElementById('profileModalFx');
             if (!fx) return;
             fx.replaceChildren();
@@ -1732,95 +1571,65 @@
                 if (text) node.textContent = text;
                 Object.entries(style).forEach(([key, value]) => node.style.setProperty(key, value));
                 fx.appendChild(node);
-                return node;
             };
 
             if (visualTheme === 'yuki-space') {
-                add('fx-moon', '☾');
-                add('fx-star-core', '✦');
-                for (let i = 0; i < 18; i++) {
-                    add('fx-cosmic-dust', '✧', {
-                        '--x': `${(i * 37) % 96}%`,
-                        '--y': `${(i * 23) % 92}%`,
-                        '--delay': `${(i % 7) * 90}ms`,
-                        '--size': `${8 + (i % 4) * 4}px`
-                    });
-                }
+                for (let i = 0; i < 16; i++) add('fx-cosmic-dust', '✧', { '--x': `${(i * 37) % 96}%`, '--y': `${(i * 23) % 92}%`, '--delay': `${(i % 7) * 90}ms`, '--size': `${8 + (i % 4) * 4}px` });
             } else if (visualTheme === 'misa-rgb') {
-                add('fx-pulsar fx-pulsar-left');
-                add('fx-pulsar fx-pulsar-right');
-                add('fx-pulsar-ring');
-                for (let i = 0; i < 24; i++) {
-                    add('fx-rgb-particle', '✦', {
-                        '--x': `${(i * 29) % 96}%`,
-                        '--y': `${(i * 41) % 94}%`,
-                        '--delay': `${(i % 8) * 75}ms`,
-                        '--hue': `${(i * 47) % 360}deg`
-                    });
-                }
+                for (let i = 0; i < 20; i++) add('fx-rgb-particle', '✦', { '--x': `${(i * 29) % 96}%`, '--y': `${(i * 41) % 94}%`, '--delay': `${(i % 8) * 75}ms`, '--hue': `${(i * 47) % 360}deg` });
             } else if (visualTheme === 'nyra-blood') {
-                add('fx-scythe-blade');
-                add('fx-scythe-handle');
-                for (let i = 0; i < 18; i++) {
-                    add('fx-red-drop', '', {
-                        '--x': `${(i * 31) % 98}%`,
-                        '--delay': `${(i % 6) * 110}ms`,
-                        '--size': `${5 + (i % 4) * 2}px`
-                    });
-                }
+                for (let i = 0; i < 14; i++) add('fx-red-drop', '', { '--x': `${(i * 31) % 98}%`, '--delay': `${(i % 6) * 110}ms`, '--size': `${5 + (i % 4) * 2}px` });
             } else if (visualTheme === 'yuna-light') {
-                for (let i = 0; i < 16; i++) {
-                    add('fx-light-ray', '', {
-                        '--angle': `${i * 22.5}deg`,
-                        '--delay': `${(i % 5) * 100}ms`
-                    });
-                }
-                for (let i = 0; i < 16; i++) {
-                    add('fx-light-ash', '✧', {
-                        '--x': `${(i * 43) % 98}%`,
-                        '--y': `${(i * 19) % 92}%`,
-                        '--delay': `${(i % 6) * 120}ms`
-                    });
-                }
+                for (let i = 0; i < 12; i++) add('fx-light-ray', '', { '--angle': `${i * 30}deg`, '--delay': `${(i % 5) * 100}ms` });
+                for (let i = 0; i < 12; i++) add('fx-light-ash', '✧', { '--x': `${(i * 43) % 98}%`, '--y': `${(i * 19) % 92}%`, '--delay': `${(i % 6) * 120}ms` });
             } else if (visualTheme === 'jpedro-blocks') {
-                for (let i = 0; i < 28; i++) {
-                    add('fx-minecraft-block', '', {
-                        '--x': `${(i * 17) % 96}%`,
-                        '--y': `${(i * 31) % 92}%`,
-                        '--delay': `${(i % 7) * 65}ms`,
-                        '--from-x': `${((i % 3) - 1) * 64}px`,
-                        '--from-y': `${((i % 5) - 2) * 48}px`,
-                        '--tone': `${i % 4}`
-                    });
-                }
+                for (let i = 0; i < 18; i++) add('fx-minecraft-block', '', { '--x': `${(i * 17) % 96}%`, '--y': `${(i * 31) % 92}%` });
             } else if (visualTheme === 'yuko-ice') {
-                for (let i = 0; i < 30; i++) {
-                    add('fx-snowflake', i % 3 === 0 ? '❄' : '✧', {
-                        '--x': `${(i * 23) % 98}%`,
-                        '--delay': `${(i % 9) * 95}ms`,
-                        '--size': `${8 + (i % 4) * 5}px`,
-                        '--drift': `${((i % 5) - 2) * 28}px`
-                    });
-                }
-                add('fx-ice-crystal');
+                for (let i = 0; i < 22; i++) add('fx-snowflake', i % 3 === 0 ? '❄' : '✧', { '--x': `${(i * 23) % 98}%`, '--delay': `${(i % 9) * 95}ms`, '--size': `${8 + (i % 4) * 5}px`, '--drift': `${((i % 5) - 2) * 28}px` });
             } else if (visualTheme === 'vanilla-magic') {
-                add('fx-magic-circle');
-                add('fx-magic-inner');
-                add('fx-magic-sigil', '✦');
-                for (let i = 0; i < 12; i++) {
-                    add('fx-rune', ['ᚱ', '✧', 'ᛟ', '✦', 'ᚨ', '◇'][i % 6], {
-                        '--angle': `${i * 30}deg`,
-                        '--delay': `${(i % 4) * 100}ms`
-                    });
-                }
-                for (let i = 0; i < 22; i++) {
-                    add('fx-magic-spark', '✦', {
-                        '--x': `${(i * 31) % 98}%`,
-                        '--y': `${(i * 17) % 92}%`,
-                        '--delay': `${(i % 8) * 70}ms`
-                    });
-                }
+                for (let i = 0; i < 18; i++) add('fx-magic-spark', '✦', { '--x': `${(i * 31) % 98}%`, '--y': `${(i * 17) % 92}%`, '--delay': `${(i % 8) * 70}ms` });
             }
+        }
+
+        function animateProfileBio(text, visualTheme) {
+            const bioEl = document.getElementById('profileModalBio');
+            bioEl.textContent = '';
+            const fragment = document.createDocumentFragment();
+            if (visualTheme === 'jpedro-blocks') {
+                const tokens = String(text || '').match(/\S+|\s+/g) || [];
+                let wordIndex = 0;
+                tokens.forEach(token => {
+                    if (/^\s+$/.test(token)) {
+                        fragment.appendChild(document.createTextNode(token));
+                        return;
+                    }
+                    const word = document.createElement('span');
+                    word.className = 'profile-modal-bio-word';
+                    word.style.setProperty('--char-delay', `${Math.min(wordIndex * 220, 3300)}ms`);
+                    word.textContent = token;
+                    fragment.appendChild(word);
+                    wordIndex += 1;
+                });
+            } else {
+                const pacing = {
+                    'nyra-blood': 82,
+                    'yuki-space': 34,
+                    'misa-rgb': 34,
+                    'yuna-light': 30,
+                    'yuko-ice': 45,
+                    'vanilla-magic': 38,
+                    'default': 22
+                };
+                const step = pacing[visualTheme] ?? 22;
+                Array.from(String(text || '')).forEach((char, index) => {
+                    const span = document.createElement('span');
+                    span.className = 'profile-modal-bio-char';
+                    span.style.setProperty('--char-delay', `${Math.min(index * step, 6200)}ms`);
+                    span.textContent = char;
+                    fragment.appendChild(span);
+                });
+            }
+            bioEl.appendChild(fragment);
         }
 
         function buildSpotifyEmbedUrl(value) {
@@ -1843,54 +1652,55 @@
             }
         }
 
+        /* =====================================================================
+           CONTROLADOR DA CUTSCENE EM TELA INTEIRA (TRAVA ANTI-BUG)
+           ===================================================================== */
+        let cutsceneActive = false;
         let activeProfileMemberId = '';
-        let profileCloseTimer = null;
-        let profileOpenTimer = null;
 
-        function getProfileCardAnimationDuration(card) {
-            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (reduceMotion) return 420;
+        function playFullScreenCutscene(visualTheme, mode, onMidpoint, onComplete) {
+            const overlay = document.getElementById('lyraCutsceneOverlay');
+            const duration = visualTheme === 'default' ? 950 : 1950;
+            const midpoint = Math.round(duration * 0.56);
 
-            const toMs = value => {
-                const raw = String(value || '0s').trim();
-                return raw.endsWith('ms') ? parseFloat(raw) || 0 : (parseFloat(raw) || 0) * 1000;
-            };
-            const maxForStyle = style => {
-                const durations = style.animationDuration.split(',').map(toMs);
-                const delays = style.animationDelay.split(',').map(toMs);
-                const iterations = style.animationIterationCount.split(',').map(v => v.trim());
-                const names = style.animationName.split(',').map(v => v.trim());
-                let max = 0;
-                const count = Math.max(durations.length, delays.length, iterations.length, names.length);
-                for (let i = 0; i < count; i += 1) {
-                    if (names[i % names.length] === 'none' || iterations[i % iterations.length] === 'infinite') continue;
-                    const iteration = Math.max(1, parseFloat(iterations[i % iterations.length]) || 1);
-                    max = Math.max(max, (durations[i % durations.length] || 0) * iteration + (delays[i % delays.length] || 0));
-                }
-                return max;
-            };
+            overlay.classList.remove(
+                'is-active', 'is-open-cs', 'is-close-cs',
+                'theme-yuki', 'theme-misa', 'theme-nyra', 'theme-yuna',
+                'theme-jpedro', 'theme-yuko', 'theme-vanilla', 'theme-default'
+            );
+            buildCutsceneStage(visualTheme, mode);
+            void overlay.offsetWidth;
 
-            let maxTime = 0;
-            const elements = [card, ...card.querySelectorAll('.profile-modal-fx, .profile-modal-fx *')];
-            elements.forEach(element => {
-                maxTime = Math.max(maxTime, maxForStyle(window.getComputedStyle(element)));
-                maxTime = Math.max(maxTime, maxForStyle(window.getComputedStyle(element, '::before')));
-                maxTime = Math.max(maxTime, maxForStyle(window.getComputedStyle(element, '::after')));
-            });
-            return Math.max(0, maxTime);
+            overlay.classList.add(
+                'is-active',
+                mode === 'close' ? 'is-close-cs' : 'is-open-cs',
+                THEME_CLASS_MAP[visualTheme] || 'theme-default'
+            );
+            document.body.classList.add('cutscene-lock');
+
+            setTimeout(() => {
+                if (typeof onMidpoint === 'function') onMidpoint();
+            }, midpoint);
+
+            setTimeout(() => {
+                overlay.classList.remove('is-active', 'is-open-cs', 'is-close-cs');
+                document.getElementById('lyraCutsceneStage').replaceChildren();
+                document.body.classList.remove('cutscene-lock');
+                if (typeof onComplete === 'function') onComplete();
+            }, duration);
         }
 
         function openMemberProfile(memberId) {
+            if (cutsceneActive) return;
             const p = TEAM_PROFILES[memberId];
             if (!p) return;
-            if (profileCloseTimer) { clearTimeout(profileCloseTimer); profileCloseTimer = null; }
-            if (profileOpenTimer) { clearTimeout(profileOpenTimer); profileOpenTimer = null; }
 
+            cutsceneActive = true;
             activeProfileMemberId = memberId;
+
             const modal = document.getElementById('memberProfileModal');
             const card = document.getElementById('profileModalCard');
             const visualTheme = applyMemberThemeToModal(memberId, p);
-            buildProfileFx(visualTheme);
 
             document.getElementById('profileModalBio').textContent = '';
             document.getElementById('profileModalName').textContent = p.name;
@@ -1911,43 +1721,51 @@
                 bannerImg.style.display = 'none';
             }
 
-            modal.classList.add('is-open');
-            card.classList.remove('is-closing', 'is-opening');
-            void card.offsetWidth;
-            card.classList.add('is-opening');
-
-            const openingDuration = getProfileCardAnimationDuration(card);
-            profileOpenTimer = window.setTimeout(() => {
-                card.classList.remove('is-opening');
-                animateProfileBio(p.bio, visualTheme);
-                profileOpenTimer = null;
-            }, openingDuration + 100);
+            playFullScreenCutscene(
+                visualTheme,
+                'open',
+                () => {
+                    buildProfileAmbientFx(visualTheme);
+                    card.classList.remove('is-closing');
+                    modal.classList.add('is-open');
+                },
+                () => {
+                    animateProfileBio(p.bio, visualTheme);
+                    cutsceneActive = false;
+                }
+            );
         }
 
         function closeMemberProfile() {
             const modal = document.getElementById('memberProfileModal');
             const card = document.getElementById('profileModalCard');
-            if (!modal.classList.contains('is-open') || card.classList.contains('is-closing')) return;
+            if (cutsceneActive || !modal.classList.contains('is-open')) return;
 
-            card.classList.remove('is-opening');
-            void card.offsetWidth;
-            if (profileOpenTimer) { clearTimeout(profileOpenTimer); profileOpenTimer = null; }
+            cutsceneActive = true;
+            const p = TEAM_PROFILES[activeProfileMemberId];
+            const visualTheme = resolveVisualTheme(activeProfileMemberId, p);
+
             card.classList.add('is-closing');
-
-            const closingDuration = getProfileCardAnimationDuration(card);
-            const finishClose = () => {
-                if (profileCloseTimer) clearTimeout(profileCloseTimer);
-                modal.classList.remove('is-open');
-                card.classList.remove('is-closing', 'is-opening');
-                document.getElementById('profileModalFx')?.replaceChildren();
-                activeProfileMemberId = '';
-                const frame = document.getElementById('profileSpotifyFrame');
-                if (frame) frame.removeAttribute('src');
-                profileCloseTimer = null;
-            };
-            profileCloseTimer = window.setTimeout(finishClose, closingDuration + 60);
+            playFullScreenCutscene(
+                visualTheme,
+                'close',
+                () => {
+                    modal.classList.remove('is-open');
+                    card.classList.remove('is-closing');
+                    document.getElementById('profileModalFx')?.replaceChildren();
+                    const frame = document.getElementById('profileSpotifyFrame');
+                    if (frame) frame.removeAttribute('src');
+                },
+                () => {
+                    activeProfileMemberId = '';
+                    cutsceneActive = false;
+                }
+            );
         }
 
+        /* GATILHOS EXCLUSIVOS:
+           - Abrir: clicar no card da equipe
+           - Fechar: APENAS clicar no botão X (sem backdrop click e sem Escape) */
         document.querySelectorAll('.team-card[data-member-id]').forEach(card => {
             card.addEventListener('click', () => {
                 const memberId = card.getAttribute('data-member-id');
@@ -1955,19 +1773,10 @@
             });
         });
 
-        const modalBackdropEl = document.getElementById('memberProfileModal');
         const closeModalBtnEl = document.getElementById('closeProfileModalBtn');
-        if (modalBackdropEl) {
-            modalBackdropEl.addEventListener('click', (event) => {
-                if (event.target === modalBackdropEl) closeMemberProfile();
-            });
-        }
         if (closeModalBtnEl) {
             closeModalBtnEl.addEventListener('click', closeMemberProfile);
         }
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') closeMemberProfile();
-        });
 
         async function loadCustomTeamProfiles() {
             try {
