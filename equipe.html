@@ -2333,14 +2333,15 @@
            as mesmas defasagens de 115ms usadas nos flocos reais do perfil.
            O ciclo é o mesmo da neve: 9,5 segundos. */
         .profile-modal-card.theme-yuko #profileModalBio .profile-modal-bio-char {
-            opacity:0!important;
-            animation:yukoTextSnowfall 9.5s cubic-bezier(.18,.72,.2,1) var(--char-delay,0ms) infinite!important;
+            /* Mantém as letras visíveis mesmo antes/depois da animação. */
+            opacity:1;
+            animation:yukoTextSnowfall 9.5s cubic-bezier(.18,.72,.2,1) var(--char-delay,0ms) infinite;
             display:inline-block;
-            will-change:opacity,transform,filter,text-shadow;
+            will-change:transform,filter,text-shadow;
         }
         @keyframes yukoTextSnowfall {
-            0% { opacity:0; transform:translateY(-22px) translateX(3px) rotate(-9deg) scale(.72); filter:blur(5px); color:#eaffff; text-shadow:0 0 18px #a5f3fc; }
-            8% { opacity:.55; transform:translateY(-8px) translateX(-2px) rotate(4deg) scale(.9); filter:blur(1.5px); color:#dffcff; }
+            0% { opacity:1; transform:translateY(-8px) translateX(3px) rotate(-9deg) scale(.92); filter:blur(1.5px); color:#eaffff; text-shadow:0 0 18px #a5f3fc; }
+            8% { opacity:1; transform:translateY(-3px) translateX(-2px) rotate(4deg) scale(.96); filter:blur(.6px); color:#dffcff; }
             16% { opacity:1; transform:translateY(2px) translateX(1px) rotate(-2deg) scale(1.08); filter:blur(0); color:#dffcff; text-shadow:0 0 16px #a5f3fc,0 0 25px #22d3ee; }
             21% { opacity:1; transform:translateY(0) rotate(0) scale(1); filter:none; color:inherit; text-shadow:0 0 8px rgba(103,232,249,.55); }
             92%,100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 8px rgba(103,232,249,.55); }
