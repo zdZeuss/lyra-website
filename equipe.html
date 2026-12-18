@@ -688,22 +688,6 @@
 
 
 
-        @keyframes misaAvatarSync {
-
-            0%   { border-color: #ff2a85; box-shadow: 0 0 14px rgba(255, 42, 133, 0.75); }
-
-            25%  { border-color: #c084fc; box-shadow: 0 0 14px rgba(192, 132, 252, 0.75); }
-
-            50%  { border-color: #22d3ee; box-shadow: 0 0 14px rgba(34, 211, 238, 0.75); }
-
-            75%  { border-color: #fbbf24; box-shadow: 0 0 14px rgba(251, 191, 36, 0.75); }
-
-            100% { border-color: #ff2a85; box-shadow: 0 0 14px rgba(255, 42, 133, 0.75); }
-
-        }
-
-
-
         @keyframes misaBoxSync {
 
             0%   { border-color: rgba(255, 42, 133, 0.35); background: rgba(255, 42, 133, 0.05); }
@@ -808,8 +792,6 @@
 
 
 
-        /* BOTÃO X EXCLUSIVO PARA FECHAR */
-
         .profile-modal-x-btn {
 
             position: absolute;
@@ -890,13 +872,15 @@
 
             inset: 0;
 
-            z-index: 2;
+            z-index: 4;
 
             pointer-events: none;
 
             overflow: hidden;
 
             contain: layout paint;
+
+            mix-blend-mode: screen;
 
         }
 
@@ -1094,7 +1078,19 @@
 
             border: 1px solid color-mix(in srgb, var(--member-accent, #ffffff) 28%, transparent);
 
+            position: relative;
+
+            overflow: hidden;
+
+            backdrop-filter: blur(8px);
+
+            transition: border-color .35s ease, background .35s ease, transform .35s ease;
+
         }
+
+
+
+        .profile-modal-box:hover { transform: translateY(-2px); }
 
 
 
@@ -1108,7 +1104,9 @@
 
             letter-spacing: 0.06em;
 
-            color: var(--text-muted);
+            color: color-mix(in srgb, var(--member-accent, #fff) 78%, #fff);
+
+            text-shadow: 0 0 12px color-mix(in srgb, var(--member-accent, #fff) 35%, transparent);
 
             margin-bottom: 6px;
 
@@ -1742,15 +1740,183 @@
 
         .fx-cosmic-dust { left: var(--x); top: var(--y); color: #d9c4ff; font-size: var(--size); text-shadow: 0 0 12px #a855f7; animation: ambientTwinkle 4.5s var(--delay) ease-in-out infinite; }
 
-        .fx-red-drop { top: -10%; left: var(--x); width: var(--size); height: calc(var(--size) * 1.45); border-radius: 55% 55% 65% 65%; background: linear-gradient(180deg, #f2f2f2 0%, #9b001d 48%, #260008 100%) !important; box-shadow: 0 0 15px rgba(150, 0, 25, .8) !important; animation: nyraRedDrip 5.4s var(--delay) ease-in infinite !important; }
+
+
+        /* Chuva de sangue fina e contínua no perfil da Nyra */
+
+        .fx-red-drop {
+
+            top: -8%;
+
+            left: var(--x);
+
+            width: var(--size);
+
+            height: calc(var(--size) * 2.1);
+
+            border-radius: 45% 45% 65% 65%;
+
+            background: linear-gradient(180deg, rgba(255, 90, 110, 0.9) 0%, #d90429 48%, #6a0014 100%) !important;
+
+            box-shadow: 0 0 7px rgba(217, 4, 41, 0.8), 0 0 14px rgba(139, 0, 27, 0.45) !important;
+
+            opacity: 0;
+
+            animation: nyraBloodRain var(--duration, 3.2s) var(--delay) linear infinite !important;
+
+        }
+
+        @keyframes nyraBloodRain {
+
+            0% {
+
+                opacity: 0;
+
+                transform: translate3d(0, -10%, 0) scaleY(0.75);
+
+            }
+
+            10% {
+
+                opacity: 0.9;
+
+            }
+
+            88% {
+
+                opacity: 0.85;
+
+            }
+
+            100% {
+
+                opacity: 0;
+
+                transform: translate3d(var(--drift, 0px), 115vh, 0) scaleY(1.25);
+
+            }
+
+        }
+
+
 
         .fx-light-ray { left: 50%; top: 50%; width: 1px; height: 90%; transform-origin: 50% 0; transform: rotate(var(--angle)) scaleY(1); background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.7), rgba(255,248,214,0)); opacity: .14; animation: ambientLightRay 5s var(--delay) ease-in-out infinite; }
 
         .fx-light-ash { left: var(--x); top: var(--y); font-size: 14px; color: #fff; text-shadow: 0 0 14px #fff; animation: ambientTwinkle 4.2s var(--delay) ease-in-out infinite; }
 
-        .fx-minecraft-block { left: var(--x); top: var(--y); width: clamp(12px, 2.6vw, 22px); aspect-ratio: 1; background: linear-gradient(135deg, #ffe879, #c28b21 70%, #79551b); border: 2px solid rgba(255, 245, 170, .6); opacity: .14; }
 
-        .fx-snowflake { left: var(--x); top: -14%; font-size: var(--size); color: #e8fdff; text-shadow: 0 0 8px #fff, 0 0 18px #baf7ff, 0 0 28px #32cfff; animation: ambientSnowFull 9.5s var(--delay) linear infinite !important; }
+
+        /* Quadradinhos do JPedro caindo infinitamente */
+
+        .fx-minecraft-block {
+
+            left: var(--x);
+
+            top: -12%;
+
+            width: var(--size, 14px);
+
+            aspect-ratio: 1;
+
+            background: linear-gradient(135deg, #ffe879, #c28b21 70%, #79551b);
+
+            border: 2px solid rgba(255, 245, 170, 0.72);
+
+            box-shadow: inset -2px -2px 0 rgba(70, 42, 6, 0.35), 0 0 10px rgba(250, 204, 21, 0.35);
+
+            opacity: 0;
+
+            animation: jpedroBlockFall var(--duration, 6.4s) var(--delay) linear infinite;
+
+        }
+
+        @keyframes jpedroBlockFall {
+
+            0% {
+
+                opacity: 0;
+
+                transform: translate3d(0, -10%, 0) rotate(0deg);
+
+            }
+
+            12% {
+
+                opacity: 0.72;
+
+            }
+
+            88% {
+
+                opacity: 0.68;
+
+            }
+
+            100% {
+
+                opacity: 0;
+
+                transform: translate3d(var(--drift, 0px), 115vh, 0) rotate(140deg);
+
+            }
+
+        }
+
+
+
+        /* Neve contínua no perfil da Yuko */
+
+        .fx-snowflake {
+
+            left: var(--x);
+
+            top: -10%;
+
+            font-size: var(--size);
+
+            color: #e8fdff;
+
+            text-shadow: 0 0 8px #fff, 0 0 18px #baf7ff, 0 0 28px #32cfff;
+
+            opacity: 0;
+
+            animation: yukoSnowFall var(--duration, 6.5s) var(--delay) linear infinite;
+
+        }
+
+        @keyframes yukoSnowFall {
+
+            0% {
+
+                opacity: 0;
+
+                transform: translate3d(0, -8%, 0) rotate(0deg);
+
+            }
+
+            12% {
+
+                opacity: 0.9;
+
+            }
+
+            88% {
+
+                opacity: 0.85;
+
+            }
+
+            100% {
+
+                opacity: 0;
+
+                transform: translate3d(var(--drift, 0px), 115vh, 0) rotate(320deg);
+
+            }
+
+        }
+
+
 
         .fx-magic-spark { left: var(--x); top: var(--y); color: #ff2638; font-size: 14px; text-shadow: 0 0 16px #ff001e, 0 0 28px #a00012; animation: ambientTwinkle 4s var(--delay) ease-in-out infinite; }
 
@@ -1764,35 +1930,11 @@
 
         }
 
-        @keyframes ambientSnowFull {
-
-            0% { opacity: 0; transform: translate3d(0,-4vh,0) rotate(0deg); }
-
-            8% { opacity: .9; }
-
-            40% { opacity: .82; transform: translate3d(var(--drift),115vh,0) rotate(300deg); }
-
-            41%, 100% { opacity: 0; transform: translate3d(var(--drift),115vh,0) rotate(300deg); }
-
-        }
-
         @keyframes ambientLightRay {
 
             0%, 100% { opacity: .1; }
 
             50% { opacity: .28; }
-
-        }
-
-        @keyframes nyraRedDrip {
-
-            0% { opacity: 0; transform: translateY(-12vh) scaleY(.55); }
-
-            14% { opacity: .95; transform: translateY(0) scaleY(1); }
-
-            78% { opacity: .9; transform: translateY(96vh) scaleY(1.35); }
-
-            100% { opacity: 0; transform: translateY(112vh) scaleY(1.5); }
 
         }
 
@@ -1803,28 +1945,6 @@
             opacity: 1;
 
             background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--member-accent, #fff) 12%, transparent), transparent 58%);
-
-        }
-
-        .profile-modal-card .profile-modal-box {
-
-            position: relative;
-
-            overflow: hidden;
-
-            backdrop-filter: blur(8px);
-
-            transition: border-color .35s ease, background .35s ease, transform .35s ease;
-
-        }
-
-        .profile-modal-card .profile-modal-box:hover { transform: translateY(-2px); }
-
-        .profile-modal-card .profile-modal-label {
-
-            color: color-mix(in srgb, var(--member-accent, #fff) 78%, #fff);
-
-            text-shadow: 0 0 12px color-mix(in srgb, var(--member-accent, #fff) 35%, transparent);
 
         }
 
@@ -1955,8 +2075,6 @@
         }
 
 
-
-        .profile-modal-fx { z-index: 4; mix-blend-mode: screen; overflow: hidden; pointer-events: none; }
 
         .profile-modal-body { z-index: 3; }
 
@@ -3114,7 +3232,23 @@
 
             } else if (visualTheme === 'nyra-blood') {
 
-                for (let i = 0; i < 28; i++) add('fx-red-drop', '', { '--x': `${(i * 31) % 98}%`, '--delay': `${(i % 6) * 110}ms`, '--size': `${5 + (i % 4) * 2}px` });
+                for (let i = 0; i < 48; i++) {
+
+                    add('fx-red-drop', '', {
+
+                        '--x': `${(i * 23 + ((i % 5) * 7)) % 98}%`,
+
+                        '--delay': `-${(i * 290) % 3400}ms`,
+
+                        '--duration': `${2.4 + (i % 6) * 0.35}s`,
+
+                        '--size': `${2.5 + (i % 3) * 1.4}px`,
+
+                        '--drift': `${((i % 5) - 2) * 5}px`
+
+                    });
+
+                }
 
             } else if (visualTheme === 'yuna-light') {
 
@@ -3124,11 +3258,43 @@
 
             } else if (visualTheme === 'jpedro-blocks') {
 
-                for (let i = 0; i < 18; i++) add('fx-minecraft-block', '', { '--x': `${(i * 17) % 96}%`, '--y': `${(i * 31) % 92}%` });
+                for (let i = 0; i < 26; i++) {
+
+                    add('fx-minecraft-block', '', {
+
+                        '--x': `${(i * 19 + ((i % 3) * 6)) % 95}%`,
+
+                        '--delay': `-${(i * 520) % 6800}ms`,
+
+                        '--duration': `${4.8 + (i % 5) * 0.9}s`,
+
+                        '--size': `${9 + (i % 4) * 4}px`,
+
+                        '--drift': `${((i % 7) - 3) * 14}px`
+
+                    });
+
+                }
 
             } else if (visualTheme === 'yuko-ice') {
 
-                for (let i = 0; i < 84; i++) add('fx-snowflake', i % 3 === 0 ? '❄' : '✧', { '--x': `${(i * 37) % 98}%`, '--delay': `${(i % 14) * 115}ms`, '--size': `${7 + (i % 5) * 4}px`, '--drift': `${((i % 7) - 3) * 34}px` });
+                for (let i = 0; i < 72; i++) {
+
+                    add('fx-snowflake', i % 3 === 0 ? '❄' : '✧', {
+
+                        '--x': `${(i * 37) % 98}%`,
+
+                        '--delay': `-${(i * 310) % 6600}ms`,
+
+                        '--duration': `${4.6 + (i % 6) * 0.75}s`,
+
+                        '--size': `${7 + (i % 5) * 4}px`,
+
+                        '--drift': `${((i % 7) - 3) * 28}px`
+
+                    });
+
+                }
 
             } else if (visualTheme === 'vanilla-magic') {
 
