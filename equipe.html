@@ -2410,7 +2410,13 @@
             display:inline-block;
         }
 
-    </style>
+    
+        .theme-misa #profileModalName {
+            filter: none !important;
+            display: inline-block !important;
+            animation: pcLedVibrant 4.2s linear infinite !important;
+        }
+</style>
 </head>
 <body>
 
@@ -2669,10 +2675,46 @@
             return MEMBER_THEME[memberId]?.visualTheme || 'default';
         }
 
+        function syncModalNameWithCard(memberId, profile) {
+            const theme = MEMBER_THEME[memberId] || MEMBER_THEME.yuki;
+            const nameEl = document.getElementById('profileModalName');
+            const cardNameEl = document.querySelector(`.team-card[data-member-id="${memberId}"] .base-font`);
+            if (!nameEl) return;
+
+            const syncedName = (profile?.name && profile.name.trim()) || (cardNameEl && cardNameEl.textContent.trim()) || '';
+            if (syncedName) {
+                nameEl.textContent = syncedName;
+                if (cardNameEl) cardNameEl.textContent = syncedName;
+            }
+
+            const targetClass = cardNameEl ? cardNameEl.className : `base-font ${theme.nameClass}`;
+            nameEl.className = targetClass;
+
+            if (cardNameEl) {
+                const cs = window.getComputedStyle(cardNameEl);
+                const inlineColor = cardNameEl.style.color;
+                const inlineShadow = cardNameEl.style.textShadow;
+                const inlineAnim = cardNameEl.style.animation;
+
+                const finalColor = inlineColor || cs.color;
+                const finalShadow = inlineShadow || cs.textShadow;
+                const finalAnim = inlineAnim || (cs.animationName && cs.animationName !== 'none'
+                    ? `${cs.animationName} ${cs.animationDuration} ${cs.animationTimingFunction} ${cs.animationDelay} ${cs.animationIterationCount} ${cs.animationDirection} ${cs.animationFillMode}`
+                    : '');
+
+                nameEl.style.setProperty('color', finalColor, 'important');
+                nameEl.style.setProperty('text-shadow', finalShadow, 'important');
+                if (finalAnim) {
+                    nameEl.style.setProperty('animation', finalAnim, 'important');
+                } else {
+                    nameEl.style.removeProperty('animation');
+                }
+            }
+        }
+
         function applyMemberThemeToModal(memberId, profile) {
             const theme = MEMBER_THEME[memberId] || MEMBER_THEME.yuki;
             const modalCard = document.getElementById('profileModalCard');
-            const nameEl = document.getElementById('profileModalName');
             const iconEl = document.getElementById('profileModalIcon');
             const visualTheme = resolveVisualTheme(memberId, profile);
 
@@ -2701,15 +2743,7 @@
                 modalCard.style.boxShadow = `0 0 22px ${visualAccent}38, 0 26px 65px rgba(0, 0, 0, 0.85)`;
             }
 
-            const cardNameEl = document.querySelector(`.team-card[data-member-id="${memberId}"] .base-font`);
-            const syncedName = (profile?.name && profile.name.trim()) || (cardNameEl && cardNameEl.textContent.trim()) || '';
-            if (syncedName) {
-                nameEl.textContent = syncedName;
-                if (cardNameEl) cardNameEl.textContent = syncedName;
-            }
-            nameEl.className = cardNameEl ? cardNameEl.className : `base-font ${theme.nameClass}`;
-            nameEl.style.color = cardNameEl?.style.color || '';
-            nameEl.style.textShadow = cardNameEl?.style.textShadow || '';
+            syncModalNameWithCard(memberId, profile);
             iconEl.className = theme.iconClass;
             iconEl.innerHTML = theme.iconHtml;
             return visualTheme;
@@ -2828,6 +2862,7 @@
 
             document.getElementById('profileModalBio').textContent = '';
             document.getElementById('profileModalName').textContent = profile.name;
+            syncModalNameWithCard(memberId, profile);
             document.getElementById('profileModalRoles').textContent = profile.roles;
             document.getElementById('profileModalAvatarImg').src = sanitizeMediaUrl(profile.avatar, 'https://cdn.discordapp.com/embed/avatars/0.png');
             renderProfileSpotifyPlayer(profile.spotifyUrl || '');
