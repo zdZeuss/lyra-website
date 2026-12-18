@@ -242,7 +242,6 @@
 
         .team-card i, .team-card span {
             font-size: 1.2rem;
-            line-height: 1;
         }
 
         .base-font { font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 700; }
@@ -382,14 +381,20 @@
             50%      { border-color: rgba(0, 123, 255, 0.35); background: rgba(0, 123, 255, 0.05); }
         }
 
-        /* A sincronização RGB fica nos elementos internos para não disputar
-           a propriedade animation com a entrada e a saída do cartão. */
+        .profile-modal-card.is-misa-sync {
+            animation: misaModalSync 4.2s linear infinite;
+        }
+
         .profile-modal-card.is-misa-sync .profile-modal-avatar {
             animation: misaAvatarSync 4.2s linear infinite;
         }
 
         .profile-modal-card.is-misa-sync .profile-modal-box {
             animation: misaBoxSync 4.2s linear infinite;
+        }
+
+        .profile-modal-card.is-yuko-sync {
+            animation: yukoModalSync 6s ease-in-out infinite;
         }
 
         .profile-modal-card.is-yuko-sync .profile-modal-avatar {
@@ -399,99 +404,6 @@
         .profile-modal-card.is-yuko-sync .profile-modal-box {
             animation: yukoBoxSync 6s ease-in-out infinite;
         }
-
-        /* Lyra Profile 2.0 — efeitos individuais por membro */
-        .profile-modal-card { position:relative; isolation:isolate; overflow-y:auto; overflow-x:hidden; }
-        .profile-modal-card::before,.profile-modal-card::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:0; opacity:0; }
-        .profile-modal-card .profile-modal-banner { position:relative; z-index:1; }
-        .profile-modal-card .profile-modal-body { position:relative; z-index:3; }
-        .profile-modal-body { background:transparent; }
-        .profile-modal-fx { position:absolute; inset:0; z-index:2; pointer-events:none; overflow:hidden; }
-        .profile-modal-fx::before,.profile-modal-fx::after { content:""; position:absolute; opacity:0; }
-        .profile-modal-card.theme-yuki { --member-accent:#a855f7; }
-        .profile-modal-card.theme-yuki .profile-modal-fx::before { content:"☪"; display:block; left:-22%; top:38%; font-size:clamp(4rem,16vw,8rem); color:#d8c4ff; text-shadow:0 0 18px #a855f7,0 0 42px #6d28d9; animation:yukiMoonIn 1.05s cubic-bezier(.2,.8,.2,1) forwards; }
-        .profile-modal-card.theme-yuki .profile-modal-fx::after { content:"✦"; display:block; right:-18%; top:18%; font-size:clamp(3rem,12vw,6rem); color:#fff; text-shadow:0 0 18px #c4b5fd,0 0 42px #7c3aed; animation:yukiStarIn 1.05s .08s cubic-bezier(.2,.8,.2,1) forwards; }
-        .profile-modal-card.theme-yuki.is-opening { animation:profileSpaceOpen .85s ease both; }
-        .profile-modal-card.theme-yuki.is-closing { animation:profileSpaceClose .72s ease-in both; }
-        @keyframes yukiMoonIn { to { left:8%; opacity:.22; transform:rotate(-18deg) scale(.8); } }
-        @keyframes yukiStarIn { to { right:8%; opacity:.22; transform:rotate(25deg) scale(.8); } }
-        @keyframes profileSpaceOpen { from { opacity:0; transform:scale(.78) rotate(-4deg); filter:blur(12px); } to { opacity:1; transform:scale(1) rotate(0); filter:blur(0); } }
-        @keyframes profileSpaceClose { to { opacity:0; transform:scale(1.35); filter:blur(18px); } }
-
-        .profile-modal-card.theme-misa { --member-accent:#ff2a85; }
-        .profile-modal-card.theme-misa::before { opacity:.18; background:radial-gradient(circle at 18% 22%,#ff2a85 0 2px,transparent 3px),radial-gradient(circle at 82% 30%,#22d3ee 0 2px,transparent 3px),radial-gradient(circle at 70% 78%,#c084fc 0 2px,transparent 3px),radial-gradient(circle at 25% 80%,#facc15 0 2px,transparent 3px); }
-        .profile-modal-card.theme-misa .profile-modal-fx::before { inset:15% 10%; border:2px solid rgba(255,255,255,.45); border-radius:50%; box-shadow:0 0 28px #ff2a85,inset 0 0 28px #22d3ee; animation:pulsarCollision .95s ease-out both; }
-        .profile-modal-card.theme-misa.is-opening { animation:profileRgbOpen .85s ease both; }
-        .profile-modal-card.theme-misa.is-closing { animation:profileDustClose .75s ease-in both; }
-        @keyframes pulsarCollision { from { transform:scale(1.8); opacity:0; } 55% { opacity:.9; } to { transform:scale(.4); opacity:0; } }
-        @keyframes profileRgbOpen { from { opacity:0; transform:scale(.7); filter:brightness(2) blur(10px); } to { opacity:1; transform:scale(1); filter:none; } }
-        @keyframes profileDustClose { to { opacity:0; transform:scale(.82) rotate(3deg); filter:blur(14px) brightness(2); } }
-
-        .profile-modal-card.theme-nyra { --member-accent:#b00020; border-color:#b00020; }
-        .profile-modal-card.theme-nyra::before { opacity:.18; background:repeating-linear-gradient(115deg,transparent 0 34px,rgba(176,0,32,.5) 35px 37px,transparent 38px 70px); }
-        .profile-modal-card.theme-nyra .profile-modal-fx::before { content:"╱"; display:block; top:-15%; left:-20%; font-size:18rem; color:rgba(255,255,255,.9); text-shadow:0 0 20px #b00020; transform:rotate(22deg); animation:scytheSlash .7s ease-out both; }
-        .profile-modal-card.theme-nyra.is-opening { animation:profileBloodOpen .75s ease both; }
-        .profile-modal-card.theme-nyra.is-closing { animation:profileBloodClose .8s ease-in both; }
-        .profile-modal-card.theme-nyra.is-closing::after { opacity:.55; background:linear-gradient(180deg,transparent 35%,rgba(176,0,32,.8) 100%); animation:bloodDrip .8s ease-in both; }
-        @keyframes bloodDrip { from { transform:translateY(-18%); } to { transform:translateY(35%); opacity:0; } }
-        @keyframes scytheSlash { from { left:-55%; opacity:0; } 35% { opacity:1; } to { left:110%; opacity:0; } }
-        @keyframes profileBloodOpen { from { clip-path:inset(0 50% 0 50%); opacity:.2; } to { clip-path:inset(0); opacity:1; } }
-        @keyframes profileBloodClose { to { transform:scale(.08) rotate(18deg); opacity:0; filter:blur(9px); border-radius:50%; } }
-
-        .profile-modal-card.theme-yuna { --member-accent:#fff8d6; border-color:#fff8d6; box-shadow:0 0 30px rgba(255,248,214,.35),0 26px 65px rgba(0,0,0,.85); }
-        .profile-modal-card.theme-yuna::before { opacity:.2; background:linear-gradient(115deg,transparent 15%,rgba(255,255,255,.8) 48%,transparent 55%); transform:translateX(-120%); }
-        .profile-modal-card.theme-yuna.is-opening::before { animation:lightSweep 1s ease-out both; }
-        .profile-modal-card.theme-yuna.is-opening { animation:lightOpen .9s ease both; }
-        .profile-modal-card.theme-yuna.is-closing { animation:lightAshClose .9s ease-in both; }
-        @keyframes lightSweep { to { transform:translateX(120%); } }
-        @keyframes lightOpen { from { opacity:0; filter:brightness(4) blur(12px); } to { opacity:1; filter:none; } }
-        @keyframes lightAshClose { to { opacity:0; filter:grayscale(1) brightness(2) blur(16px); transform:translateY(12px) scale(.96); } }
-
-        .profile-modal-card.theme-jpedro { --member-accent:#facc15; border-radius:3px; }
-        .profile-modal-card.theme-jpedro .profile-modal-banner,.profile-modal-card.theme-jpedro .profile-modal-box,.profile-modal-card.theme-jpedro .profile-modal-avatar-wrap { border-radius:3px; }
-        .profile-modal-card.theme-jpedro .profile-modal-fx::before { inset:0; opacity:.18; background-image:linear-gradient(#facc15 1px,transparent 1px),linear-gradient(90deg,#facc15 1px,transparent 1px); background-size:18px 18px; }
-        .profile-modal-card.theme-jpedro.is-opening { animation:blockBuild .75s steps(5,end) both; }
-        .profile-modal-card.theme-jpedro.is-closing { animation:blockClose .55s steps(4,end) both; }
-        @keyframes blockBuild { from { opacity:0; clip-path:inset(50%); transform:scale(.85); } to { opacity:1; clip-path:inset(0); transform:scale(1); } }
-        @keyframes blockClose { to { opacity:0; clip-path:inset(45% 0); transform:scale(.7); } }
-
-        .profile-modal-card.theme-yuko { --member-accent:#00e5ff; }
-        .profile-modal-card.theme-yuko::before { opacity:.22; background:radial-gradient(circle at 20% 10%,rgba(255,255,255,.9) 0 1px,transparent 3px),radial-gradient(circle at 80% 30%,rgba(170,240,255,.8) 0 2px,transparent 4px),radial-gradient(circle at 55% 75%,rgba(255,255,255,.7) 0 1px,transparent 3px); background-size:80px 90px; animation:snowDrift 7s linear infinite; }
-        .profile-modal-card.theme-yuko .profile-modal-fx::before { inset:-20%; background:linear-gradient(135deg,transparent 44%,rgba(180,245,255,.24) 49%,transparent 54%); animation:iceSweep .9s ease-out both; }
-        .profile-modal-card.theme-yuko.is-opening { animation:snowOpen .9s ease both; }
-        .profile-modal-card.theme-yuko.is-closing { animation:iceMelt .85s ease-in both; }
-        @keyframes snowDrift { to { background-position:80px 180px; } }
-        @keyframes iceSweep { from { transform:translateY(-30%) rotate(12deg); opacity:0; } 45% { opacity:1; } to { transform:translateY(30%) rotate(12deg); opacity:0; } }
-        @keyframes snowOpen { from { opacity:0; transform:translateY(-24px); filter:blur(8px); } to { opacity:1; transform:none; filter:none; } }
-        @keyframes iceMelt { to { opacity:0; transform:translateY(18px) scaleY(.88); filter:blur(12px) saturate(1.8); } }
-
-        .profile-modal-card.theme-vanilla { --member-accent:#ff3030; }
-        .profile-modal-card.theme-vanilla::before { opacity:.2; background:radial-gradient(circle at 50% 50%,rgba(255,55,20,.5),transparent 58%); }
-        .profile-modal-card.theme-vanilla .profile-modal-fx::before { content:"✦"; display:block; inset:35% 0 auto; text-align:center; font-size:8rem; color:#ff5a36; text-shadow:0 0 20px #ff1e00,0 0 60px #ff8a00; animation:magicBurst .85s ease-out both; }
-        .profile-modal-card.theme-vanilla.is-opening { animation:magicOpen .85s cubic-bezier(.15,.8,.2,1) both; }
-        .profile-modal-card.theme-vanilla.is-closing { animation:magicClose .7s ease-in both; }
-        @keyframes magicBurst { from { transform:scale(.05) rotate(-90deg); opacity:0; } 60% { opacity:1; } to { transform:scale(1.6) rotate(35deg); opacity:0; } }
-        @keyframes magicOpen { from { opacity:0; transform:scale(.25) rotate(-8deg); filter:brightness(2.8); } to { opacity:1; transform:scale(1) rotate(0); filter:none; } }
-        @keyframes magicClose { to { opacity:0; transform:scale(1.4) rotate(8deg); filter:brightness(3) blur(12px); } }
-
-        .profile-modal-card .profile-modal-bio-char { display:inline; opacity:0; animation:bioGlyphIn .28s ease-out forwards; animation-delay:var(--char-delay,0ms); }
-        .profile-modal-card .profile-modal-bio-char:nth-child(3n) { text-shadow:0 0 8px var(--member-accent); }
-        @keyframes bioGlyphIn { from { opacity:0; filter:blur(5px); transform:translateY(3px); } to { opacity:1; filter:blur(0); transform:none; } }
-        .profile-modal-card.theme-nyra .profile-modal-bio-char { animation-name:bloodGlyphIn; }
-        @keyframes bloodGlyphIn { 0% { opacity:0; color:#b00020; transform:translateY(-5px); text-shadow:0 0 8px #b00020; } 100% { opacity:1; color:inherit; transform:none; text-shadow:none; } }
-        .profile-modal-card.theme-yuko .profile-modal-bio-char { animation-name:iceGlyphIn; }
-        .profile-modal-card.theme-misa .profile-modal-bio-char { animation:rgbGlyphIn .55s ease-out forwards; animation-delay:var(--char-delay,0ms); }
-        @keyframes rgbGlyphIn { 0% { opacity:0; color:#ff2a85; text-shadow:0 0 12px #ff2a85; } 35% { color:#22d3ee; text-shadow:0 0 12px #22d3ee; } 70% { color:#c084fc; } 100% { opacity:1; color:inherit; text-shadow:none; } }
-        .profile-modal-card.theme-yuna .profile-modal-bio-char { animation:lightGlyphIn .5s ease-out forwards; animation-delay:var(--char-delay,0ms); }
-        @keyframes lightGlyphIn { from { opacity:0; color:#fff8d6; text-shadow:0 0 14px #fff; filter:brightness(2); } to { opacity:1; color:inherit; text-shadow:none; filter:none; } }
-        .profile-modal-card.theme-vanilla .profile-modal-bio-char { animation:magicGlyphIn .45s ease-out forwards; animation-delay:var(--char-delay,0ms); }
-        @keyframes magicGlyphIn { from { opacity:0; color:#ff3b1f; text-shadow:0 0 14px #ff3b1f; transform:translateY(4px) scale(.8); } to { opacity:1; color:inherit; text-shadow:none; transform:none; } }
-        @keyframes iceGlyphIn { from { opacity:0; color:#baf7ff; filter:blur(5px); } to { opacity:1; color:inherit; filter:none; } }
-        .profile-modal-card.theme-jpedro .profile-modal-bio-char { animation-name:blockGlyphIn; }
-        .profile-modal-card.theme-jpedro .profile-modal-bio-word { display:inline-block; opacity:0; animation:blockWordDrop .42s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:var(--char-delay,0ms); }
-        @keyframes blockWordDrop { from { opacity:0; transform:translateY(-22px) scale(.82); filter:blur(3px); } to { opacity:1; transform:none; filter:none; } }
-        @keyframes blockGlyphIn { from { opacity:0; transform:translateY(-12px); } to { opacity:1; transform:none; } }
-        @media (prefers-reduced-motion: reduce) { .profile-modal-card,.profile-modal-card *, .profile-modal-card::before,.profile-modal-card::after,.profile-modal-card .profile-modal-fx::before,.profile-modal-card .profile-modal-fx::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; } }
 
         .profile-modal-backdrop {
             position: fixed;
@@ -547,7 +459,7 @@
             padding: 0 22px 22px;
             position: relative;
             z-index: 3;
-            background: transparent;
+            background: #11131c;
         }
 
         .profile-modal-header-top {
@@ -568,37 +480,8 @@
             background: #11131c;
             padding: 4px;
             flex-shrink: 0;
-            position: relative;
-            isolation: isolate;
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85);
         }
-
-        /* Molduras individuais dos avatares */
-        .profile-modal-avatar-wrap::before,
-        .profile-modal-avatar-wrap::after {
-            content: "";
-            position: absolute;
-            pointer-events: none;
-            z-index: 2;
-        }
-        .theme-yuki .profile-modal-avatar-wrap { box-shadow: 0 0 0 2px #a855f7, 0 0 18px #7c3aed, 0 10px 24px #000d; }
-        .theme-yuki .profile-modal-avatar-wrap::before { inset: -7px; border: 1px solid #d8c4ff; border-radius: 50%; box-shadow: 0 0 12px #a855f7; }
-        .theme-yuki .profile-modal-avatar-wrap::after { content: "✦"; top: -12px; right: -8px; color: #fff; font-size: 18px; text-shadow: 0 0 10px #a855f7; }
-        .theme-misa .profile-modal-avatar-wrap { box-shadow: 0 0 0 2px #ff2a85, 0 0 9px #22d3ee, 0 0 18px #c084fc; }
-        .theme-misa .profile-modal-avatar-wrap::before { inset: -5px; border: 2px dotted #22d3ee; border-radius: 50%; animation: misaFramePulse 4.2s linear infinite; }
-        @keyframes misaFramePulse { 0%,100% { border-color:#ff2a85; filter:drop-shadow(0 0 4px #ff2a85); } 33% { border-color:#22d3ee; filter:drop-shadow(0 0 4px #22d3ee); } 66% { border-color:#c084fc; filter:drop-shadow(0 0 4px #c084fc); } }
-        .theme-nyra .profile-modal-avatar-wrap { border: 2px solid #b00020; box-shadow: 0 0 13px #b00020; }
-        .theme-nyra .profile-modal-avatar-wrap::before { inset: -5px; border: 1px solid rgba(176,0,32,.8); border-radius: 50% 50% 44% 44%; }
-        .theme-nyra .profile-modal-avatar-wrap::after { width: 8px; height: 14px; right: 8px; bottom: -8px; background: linear-gradient(#b00020,transparent); border-radius: 0 0 70% 70%; }
-        .theme-yuna .profile-modal-avatar-wrap { border: 2px solid #fff8d6; box-shadow: 0 0 10px #fff8d6, 0 0 24px rgba(255,248,214,.65); }
-        .theme-yuna .profile-modal-avatar-wrap::before { inset: -7px; border: 1px solid rgba(255,255,255,.85); border-radius: 50%; box-shadow: 0 0 16px #fff8d6; }
-        .theme-jpedro .profile-modal-avatar-wrap { border: 3px solid #facc15; border-radius: 3px; box-shadow: 0 0 0 3px #6b4e00, 0 0 14px rgba(250,204,21,.5); }
-        .theme-jpedro .profile-modal-avatar-wrap::before { inset: -7px; border: 2px dashed #facc15; border-radius: 2px; }
-        .theme-yuko .profile-modal-avatar-wrap { border: 2px solid #baf7ff; box-shadow: 0 0 12px #00e5ff, inset 0 0 8px #00e5ff; }
-        .theme-yuko .profile-modal-avatar-wrap::before { inset: -6px; border: 1px solid rgba(186,247,255,.9); border-radius: 50%; box-shadow: 0 0 12px #00e5ff; }
-        .theme-yuko .profile-modal-avatar-wrap::after { content: "❄"; top: -12px; right: -8px; color: #dffcff; font-size: 19px; text-shadow: 0 0 9px #00e5ff; }
-        .theme-vanilla .profile-modal-avatar-wrap { border: 2px solid #ff5a36; box-shadow: 0 0 12px #ff3030, 0 0 26px rgba(255,48,48,.55); }
-        .theme-vanilla .profile-modal-avatar-wrap::before { inset: -7px; border: 1px dashed #ff8a00; border-radius: 50%; box-shadow: 0 0 10px #ff3030; }
 
         .profile-modal-avatar {
             width: 100%;
@@ -616,12 +499,6 @@
             align-items: center;
             gap: 8px;
             margin-bottom: 6px;
-        }
-
-        .profile-modal-name-row span,
-        .profile-modal-name-row i {
-            font-size: 1.2rem;
-            line-height: 1;
         }
 
         .profile-modal-box {
@@ -642,37 +519,13 @@
             display: block;
         }
 
-        .profile-spotify-wrap {
+        .profile-modal-spotify-frame {
             width: 100%;
-            max-width: 360px;
-            margin: 16px 0 0 auto;
-        }
-
-        .profile-spotify-label {
-            display: block;
-            margin: 0 0 7px;
-            color: var(--text-muted);
-            font-size: 0.68rem;
-            font-weight: 700;
-            letter-spacing: 0.07em;
-            text-transform: uppercase;
-            text-align: right;
-        }
-
-        .profile-spotify-frame {
-            display: block;
-            width: 100%;
-            min-width: 280px;
-            height: 152px;
+            height: 80px;
             border: 0;
             border-radius: 12px;
+            display: block;
             background: transparent;
-        }
-
-        @media (max-width: 600px) {
-            .profile-modal-backdrop { padding: 10px; }
-            .profile-modal-body { padding: 0 12px 18px; }
-            .profile-spotify-wrap { width: calc(100% + 8px); max-width: none; margin-left: -4px; }
         }
 
         .profile-modal-close {
@@ -716,7 +569,7 @@
         </div>
         <div class="nav-links">
             <a href="index.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Início</a>
-            <a href="https://discord.com" target="_blank" rel="noopener" class="btn-primary"><i class="fa-brands fa-discord"></i> Adicionar ao Discord</a>
+            <a href="https://discord.com" target="_blank" class="btn-primary"><i class="fa-brands fa-discord"></i> Adicionar ao Discord</a>
         </div>
     </nav>
 
@@ -726,42 +579,42 @@
 
     <main class="team-container">
         <div id="teamGrid" class="team-grid">
-            <div class="team-card" data-member-id="yuki">
+            <div class="team-card" data-member-id="yuki" onclick="openMemberProfile('yuki')">
                 <div class="header-info"><span class="icon-yuki">☪</span><h3 class="base-font name-yuki">Yuki</h3></div>
                 <div class="bar-yuki"></div>
                 <p class="member-card-copy">Fundador & Dev Principal<br>Responsável pelo código, comandos e projeto da Lyra.</p>
             </div>
-            <div class="team-card" data-member-id="misa">
+            <div class="team-card" data-member-id="misa" onclick="openMemberProfile('misa')">
                 <div class="header-info"><i class="fa-solid fa-star icon-misa"></i><h3 class="base-font name-misa">Misa</h3></div>
                 <div class="bar-misa"></div>
                 <p class="member-card-copy">Scripter / Dubladora / Designer<br>Co Owner da Comunidade da Lyra.</p>
             </div>
-            <div class="team-card" data-member-id="yuko">
+            <div class="team-card" data-member-id="yuko" onclick="openMemberProfile('yuko')">
                 <div class="header-info"><i class="fa-solid fa-snowflake icon-yuko"></i><h3 class="base-font name-yuko">Yuko</h3></div>
                 <div class="bar-yuko"></div>
                 <p class="member-card-copy">Dubladora / Designer<br>Lead Manager da Comunidade da Lyra.</p>
             </div>
-            <div class="team-card" data-member-id="jpedro">
+            <div class="team-card" data-member-id="jpedro" onclick="openMemberProfile('jpedro')">
                 <div class="header-info"><i class="fa-solid fa-sun icon-jpedro"></i><h3 class="base-font name-jpedro">JPedro</h3></div>
                 <div class="bar-jpedro"></div>
                 <p class="member-card-copy">Modelador / Animador<br>Lead Manager da Comunidade da Lyra.</p>
             </div>
-            <div class="team-card" data-member-id="wdzintws">
+            <div class="team-card" data-member-id="wdzintws" onclick="openMemberProfile('wdzintws')">
                 <div class="header-info"><i class="fa-solid fa-bolt icon-wd"></i><h3 class="base-font name-wd">Wdzintws</h3></div>
                 <div class="bar-wd"></div>
                 <p class="member-card-copy">Lead Manager da comunidade da Lyra.<br>Faz Todas as Funções.</p>
             </div>
-            <div class="team-card" data-member-id="yuna">
+            <div class="team-card" data-member-id="yuna" onclick="openMemberProfile('yuna')">
                 <div class="header-info"><i class="fa-solid fa-crown icon-yuna"></i><h3 class="base-font name-yuna">Yuna</h3></div>
                 <div class="bar-yuna"></div>
                 <p class="member-card-copy">Lead Manager da comunidade da Lyra.<br>Master e Scripter.</p>
             </div>
-            <div class="team-card" data-member-id="nyra">
+            <div class="team-card" data-member-id="nyra" onclick="openMemberProfile('nyra')">
                 <div class="header-info"><i class="fa-solid fa-cloud icon-nyra"></i><h3 class="base-font name-nyra">Nyra</h3></div>
                 <div class="bar-nyra"></div>
                 <p class="member-card-copy">Lead Manager da comunidade da Lyra.<br>Scripter / Dubladora / Designer.</p>
             </div>
-            <div class="team-card" data-member-id="vanilla">
+            <div class="team-card" data-member-id="vanilla" onclick="openMemberProfile('vanilla')">
                 <div class="header-info"><span class="icon-vanilla">༒</span><h3 class="base-font name-vanilla">Vanilla</h3></div>
                 <div class="bar-vanilla"></div>
                 <p class="member-card-copy">Scripter<br>Nova integrante da equipe de devs da Lyra.</p>
@@ -776,9 +629,8 @@
         </div>
     </main>
 
-    <div id="memberProfileModal" class="profile-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileModalName">
+    <div id="memberProfileModal" class="profile-modal-backdrop" onclick="if(event.target===this) closeMemberProfile()">
         <div id="profileModalCard" class="profile-modal-card">
-            <div id="profileModalFx" class="profile-modal-fx" aria-hidden="true"></div>
             <div id="profileModalBannerWrap" class="profile-modal-banner is-empty">
                 <img id="profileModalBannerImg" src="" alt="Banner do membro">
             </div>
@@ -800,11 +652,18 @@
                     <span class="profile-modal-label">Sobre</span>
                     <p id="profileModalBio" style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.55; white-space: pre-wrap;"></p>
                 </div>
-                <div id="profileSpotifyWrap" class="profile-spotify-wrap" hidden>
-                    <span class="profile-spotify-label">Música do perfil</span>
-                    <iframe id="profileSpotifyFrame" class="profile-spotify-frame" title="Música do perfil no Spotify" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                <div id="profileModalSpotifyBox" class="profile-modal-box" style="display: none;">
+                    <span class="profile-modal-label"><i class="fa-brands fa-spotify"></i> Música no Perfil</span>
+                    <iframe
+                        id="profileModalSpotifyFrame"
+                        class="profile-modal-spotify-frame"
+                        src=""
+                        allow="encrypted-media"
+                        loading="lazy"
+                        title="Player do Spotify do membro">
+                    </iframe>
                 </div>
-                <button type="button" id="closeProfileModalBtn" class="profile-modal-close">Fechar</button>
+                <button type="button" class="profile-modal-close" onclick="closeMemberProfile()">Fechar</button>
             </div>
         </div>
     </div>
@@ -813,14 +672,14 @@
         const DEV_API_BASE = 'https://lyra-dev-zj96.onrender.com';
 
         const MEMBER_THEME = {
-            yuki: { nameClass: 'name-yuki', iconClass: 'icon-yuki', iconHtml: '☪', accent: '#a855f7', visualTheme: 'yuki-space' },
-            misa: { nameClass: 'name-misa', iconClass: 'icon-misa', iconHtml: '<i class="fa-solid fa-star"></i>', accent: '#ff2a85', visualTheme: 'misa-rgb' },
-            yuko: { nameClass: 'name-yuko', iconClass: 'icon-yuko', iconHtml: '<i class="fa-solid fa-snowflake"></i>', accent: '#00fffc', visualTheme: 'yuko-ice' },
-            jpedro: { nameClass: 'name-jpedro', iconClass: 'icon-jpedro', iconHtml: '<i class="fa-solid fa-sun"></i>', accent: '#facc15', visualTheme: 'jpedro-blocks' },
-            wdzintws: { nameClass: 'name-wd', iconClass: 'icon-wd', iconHtml: '<i class="fa-solid fa-bolt"></i>', accent: '#38bdf8', visualTheme: 'default' },
-            yuna: { nameClass: 'name-yuna', iconClass: 'icon-yuna', iconHtml: '<i class="fa-solid fa-crown"></i>', accent: '#fff8d6', visualTheme: 'yuna-light' },
-            nyra: { nameClass: 'name-nyra', iconClass: 'icon-nyra', iconHtml: '<i class="fa-solid fa-cloud"></i>', accent: '#b00020', visualTheme: 'nyra-blood' },
-            vanilla: { nameClass: 'name-vanilla', iconClass: 'icon-vanilla', iconHtml: '༒', accent: '#ff3030', visualTheme: 'vanilla-magic' }
+            yuki: { nameClass: 'name-yuki', iconClass: 'icon-yuki', iconHtml: '☪', accent: '#a855f7' },
+            misa: { nameClass: 'name-misa', iconClass: 'icon-misa', iconHtml: '<i class="fa-solid fa-star"></i>', accent: '#ff2a85' },
+            yuko: { nameClass: 'name-yuko', iconClass: 'icon-yuko', iconHtml: '<i class="fa-solid fa-snowflake"></i>', accent: '#00fffc' },
+            jpedro: { nameClass: 'name-jpedro', iconClass: 'icon-jpedro', iconHtml: '<i class="fa-solid fa-sun"></i>', accent: '#facc15' },
+            wdzintws: { nameClass: 'name-wd', iconClass: 'icon-wd', iconHtml: '<i class="fa-solid fa-bolt"></i>', accent: '#38bdf8' },
+            yuna: { nameClass: 'name-yuna', iconClass: 'icon-yuna', iconHtml: '<i class="fa-solid fa-crown"></i>', accent: '#ec4899' },
+            nyra: { nameClass: 'name-nyra', iconClass: 'icon-nyra', iconHtml: '<i class="fa-solid fa-cloud"></i>', accent: '#ffffff' },
+            vanilla: { nameClass: 'name-vanilla', iconClass: 'icon-vanilla', iconHtml: '༒', accent: '#ff0000' }
         };
 
         const TEAM_PROFILES = {
@@ -831,7 +690,7 @@
                 avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
                 banner: '',
                 bannerType: 'estatico',
-                visualTheme: 'yuki-space'
+                spotifyUrl: ''
             },
             misa: {
                 name: 'Misa',
@@ -840,7 +699,7 @@
                 avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
                 banner: '',
                 bannerType: 'animado',
-                visualTheme: 'misa-rgb'
+                spotifyUrl: ''
             },
             yuko: {
                 name: 'Yuko',
@@ -849,7 +708,7 @@
                 avatar: 'https://cdn.discordapp.com/embed/avatars/2.png',
                 banner: '',
                 bannerType: 'estatico',
-                visualTheme: 'yuko-ice'
+                spotifyUrl: ''
             },
             jpedro: {
                 name: 'JPedro',
@@ -858,7 +717,7 @@
                 avatar: 'https://cdn.discordapp.com/embed/avatars/3.png',
                 banner: '',
                 bannerType: 'estatico',
-                visualTheme: 'jpedro-blocks'
+                spotifyUrl: ''
             },
             wdzintws: {
                 name: 'Wdzintws',
@@ -867,7 +726,7 @@
                 avatar: 'https://cdn.discordapp.com/embed/avatars/4.png',
                 banner: '',
                 bannerType: 'estatico',
-                visualTheme: 'default'
+                spotifyUrl: ''
             },
             yuna: {
                 name: 'Yuna',
@@ -876,7 +735,7 @@
                 avatar: 'https://cdn.discordapp.com/embed/avatars/5.png',
                 banner: '',
                 bannerType: 'estatico',
-                visualTheme: 'yuna-light'
+                spotifyUrl: ''
             },
             nyra: {
                 name: 'Nyra',
@@ -885,7 +744,7 @@
                 avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
                 banner: '',
                 bannerType: 'estatico',
-                visualTheme: 'nyra-blood'
+                spotifyUrl: ''
             },
             vanilla: {
                 name: 'Vanilla',
@@ -894,9 +753,21 @@
                 avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
                 banner: '',
                 bannerType: 'estatico',
-                visualTheme: 'vanilla-magic'
+                spotifyUrl: ''
             }
         };
+
+        function getSpotifyEmbedUrl(rawValue) {
+            const input = String(rawValue || '').trim();
+            if (!input) return '';
+
+            const trackIdMatch = input.match(/spotify\.com\/(?:intl-[a-z]{2}\/)?track\/([A-Za-z0-9]+)/i)
+                || input.match(/^spotify:track:([A-Za-z0-9]+)$/i)
+                || input.match(/^([A-Za-z0-9]{22})$/);
+
+            if (!trackIdMatch || !trackIdMatch[1]) return '';
+            return `https://open.spotify.com/embed/track/${trackIdMatch[1]}?utm_source=generator&theme=0`;
+        }
 
         function syncCardsCopyFromProfiles() {
             document.querySelectorAll('.team-card[data-member-id]').forEach(card => {
@@ -916,185 +787,67 @@
             });
         }
 
-        const VALID_VISUAL_THEMES = new Set(['yuki-space','misa-rgb','nyra-blood','yuna-light','jpedro-blocks','yuko-ice','vanilla-magic','default']);
-        function resolveVisualTheme(memberId, profile) {
-            const configured = profile?.visualTheme;
-            if (VALID_VISUAL_THEMES.has(configured)) return configured;
-            return MEMBER_THEME[memberId]?.visualTheme || 'default';
-        }
-
-        function applyMemberThemeToModal(memberId, profile) {
+        function applyMemberThemeToModal(memberId) {
             const theme = MEMBER_THEME[memberId] || MEMBER_THEME.yuki;
             const modalCard = document.getElementById('profileModalCard');
             const nameEl = document.getElementById('profileModalName');
             const iconEl = document.getElementById('profileModalIcon');
-            const visualTheme = resolveVisualTheme(memberId, profile);
-            const classMap = {
-                'yuki-space':'theme-yuki','misa-rgb':'theme-misa','nyra-blood':'theme-nyra',
-                'yuna-light':'theme-yuna','jpedro-blocks':'theme-jpedro','yuko-ice':'theme-yuko',
-                'vanilla-magic':'theme-vanilla','default':'theme-default'
-            };
-            modalCard.classList.remove('is-misa-sync','is-yuko-sync','is-opening','is-closing','theme-yuki','theme-misa','theme-nyra','theme-yuna','theme-jpedro','theme-yuko','theme-vanilla','theme-default');
-            modalCard.classList.add(classMap[visualTheme] || 'theme-default');
-            const visualAccents = { 'yuki-space':'#a855f7', 'misa-rgb':'#ff2a85', 'nyra-blood':'#b00020', 'yuna-light':'#fff8d6', 'jpedro-blocks':'#facc15', 'yuko-ice':'#00e5ff', 'vanilla-magic':'#ff3030', 'default':theme.accent };
-            const visualAccent = visualAccents[visualTheme] || theme.accent;
-            modalCard.style.setProperty('--member-accent', visualAccent);
-            if (memberId === 'misa') modalCard.classList.add('is-misa-sync');
-            if (memberId === 'yuko') modalCard.classList.add('is-yuko-sync');
-            modalCard.style.boxShadow = memberId === 'misa' || memberId === 'yuko' ? '' : `0 0 22px ${visualAccent}38, 0 26px 65px rgba(0, 0, 0, 0.85)`;
+
+            modalCard.classList.toggle('is-misa-sync', memberId === 'misa');
+            modalCard.classList.toggle('is-yuko-sync', memberId === 'yuko');
+            modalCard.style.setProperty('--member-accent', theme.accent);
+            modalCard.style.boxShadow = memberId === 'misa' || memberId === 'yuko'
+                ? ''
+                : `0 0 22px ${theme.accent}38, 0 26px 65px rgba(0, 0, 0, 0.85)`;
+
             nameEl.className = `base-font ${theme.nameClass}`;
             iconEl.className = theme.iconClass;
             iconEl.innerHTML = theme.iconHtml;
-            return visualTheme;
-        }
-
-        function animateProfileBio(text, visualTheme) {
-            const bioEl = document.getElementById('profileModalBio');
-            bioEl.textContent = '';
-            const fragment = document.createDocumentFragment();
-            if (visualTheme === 'jpedro-blocks') {
-                const tokens = String(text || '').match(/\S+|\s+/g) || [];
-                let wordIndex = 0;
-                tokens.forEach(token => {
-                    if (/^\s+$/.test(token)) {
-                        fragment.appendChild(document.createTextNode(token));
-                        return;
-                    }
-                    const word = document.createElement('span');
-                    word.className = 'profile-modal-bio-word';
-                    word.style.setProperty('--char-delay', `${Math.min(wordIndex * 180, 2200)}ms`);
-                    word.textContent = token;
-                    fragment.appendChild(word);
-                    wordIndex += 1;
-                });
-            } else {
-                Array.from(String(text || '')).forEach((char, index) => {
-                    const span = document.createElement('span');
-                    span.className = 'profile-modal-bio-char';
-                    span.style.setProperty('--char-delay', `${Math.min(index * 17, 2600)}ms`);
-                    span.textContent = char;
-                    fragment.appendChild(span);
-                });
-            }
-            bioEl.appendChild(fragment);
-        }
-
-        function buildSpotifyEmbedUrl(value) {
-            const clean = String(value || '').trim();
-            const match = clean.match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(?:embed\/)?track\/([A-Za-z0-9]{22})(?:[/?#]|$)/i);
-            return match ? `https://open.spotify.com/embed/track/${match[1]}?utm_source=generator&theme=0` : '';
-        }
-
-        function renderProfileSpotifyPlayer(value) {
-            const wrap = document.getElementById('profileSpotifyWrap');
-            const frame = document.getElementById('profileSpotifyFrame');
-            const embedUrl = buildSpotifyEmbedUrl(value);
-            if (!wrap || !frame) return;
-            if (embedUrl) {
-                frame.src = embedUrl;
-                wrap.hidden = false;
-            } else {
-                frame.removeAttribute('src');
-                wrap.hidden = true;
-            }
-        }
-
-        let activeProfileMemberId = '';
-
-        let profileCloseTimer = null;
-        let profileOpenTimer = null;
-
-        function getProfileCardAnimationDuration(card) {
-            const style = window.getComputedStyle(card);
-            const durations = style.animationDuration.split(',').map(value => {
-                const raw = value.trim();
-                return raw.endsWith('ms') ? parseFloat(raw) : parseFloat(raw) * 1000;
-            });
-            const delays = style.animationDelay.split(',').map(value => {
-                const raw = value.trim();
-                return raw.endsWith('ms') ? parseFloat(raw) : parseFloat(raw) * 1000;
-            });
-            const count = Math.max(durations.length, delays.length);
-            let maxTime = 0;
-            for (let i = 0; i < count; i += 1) {
-                maxTime = Math.max(maxTime, (durations[i % durations.length] || 0) + (delays[i % delays.length] || 0));
-            }
-            return Number.isFinite(maxTime) ? maxTime : 0;
         }
 
         function openMemberProfile(memberId) {
             const p = TEAM_PROFILES[memberId];
             if (!p) return;
-            if (profileCloseTimer) { clearTimeout(profileCloseTimer); profileCloseTimer = null; }
-            if (profileOpenTimer) { clearTimeout(profileOpenTimer); profileOpenTimer = null; }
-            activeProfileMemberId = memberId;
-            const modal = document.getElementById('memberProfileModal');
-            const card = document.getElementById('profileModalCard');
-            const visualTheme = applyMemberThemeToModal(memberId, p);
-            document.getElementById('profileModalName').textContent = p.name;
-            document.getElementById('profileModalRoles').textContent = p.roles;
-            animateProfileBio(p.bio, visualTheme);
+
+            applyMemberThemeToModal(memberId);
+            document.getElementById('profileModalName').innerText = p.name;
+            document.getElementById('profileModalRoles').innerText = p.roles;
+            document.getElementById('profileModalBio').innerText = p.bio;
             document.getElementById('profileModalAvatarImg').src = p.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png';
-            renderProfileSpotifyPlayer(p.spotifyUrl || '');
+
             const bannerWrap = document.getElementById('profileModalBannerWrap');
             const bannerImg = document.getElementById('profileModalBannerImg');
             if (p.banner) {
-                bannerWrap.classList.remove('is-empty'); bannerImg.src = p.banner; bannerImg.style.display = 'block';
+                bannerWrap.classList.remove('is-empty');
+                bannerImg.src = p.banner;
+                bannerImg.style.display = 'block';
             } else {
-                bannerWrap.classList.add('is-empty'); bannerImg.removeAttribute('src'); bannerImg.style.display = 'none';
+                bannerWrap.classList.add('is-empty');
+                bannerImg.removeAttribute('src');
+                bannerImg.style.display = 'none';
             }
-            modal.classList.add('is-open');
-            card.classList.remove('is-closing','is-opening');
-            void card.offsetWidth;
-            card.classList.add('is-opening');
-            const openingDuration = getProfileCardAnimationDuration(card);
-            profileOpenTimer = window.setTimeout(() => {
-                card.classList.remove('is-opening');
-                profileOpenTimer = null;
-            }, openingDuration + 50);
+
+            const spotifyBox = document.getElementById('profileModalSpotifyBox');
+            const spotifyFrame = document.getElementById('profileModalSpotifyFrame');
+            const spotifyEmbedUrl = getSpotifyEmbedUrl(p.spotifyUrl || p.spotifyTrack || '');
+            if (spotifyBox && spotifyFrame) {
+                if (spotifyEmbedUrl) {
+                    spotifyFrame.src = spotifyEmbedUrl;
+                    spotifyBox.style.display = 'block';
+                } else {
+                    spotifyFrame.removeAttribute('src');
+                    spotifyBox.style.display = 'none';
+                }
+            }
+
+            document.getElementById('memberProfileModal').classList.add('is-open');
         }
 
         function closeMemberProfile() {
-            const modal = document.getElementById('memberProfileModal');
-            const card = document.getElementById('profileModalCard');
-            if (!modal.classList.contains('is-open') || card.classList.contains('is-closing')) return;
-            card.classList.remove('is-opening');
-            void card.offsetWidth;
-            if (profileOpenTimer) { clearTimeout(profileOpenTimer); profileOpenTimer = null; }
-            card.classList.add('is-closing');
-            const closingDuration = getProfileCardAnimationDuration(card);
-            const finishClose = () => {
-                if (profileCloseTimer) clearTimeout(profileCloseTimer);
-                modal.classList.remove('is-open');
-                card.classList.remove('is-closing', 'is-opening');
-                activeProfileMemberId = '';
-                const frame = document.getElementById('profileSpotifyFrame');
-                if (frame) frame.removeAttribute('src');
-                profileCloseTimer = null;
-            };
-            profileCloseTimer = window.setTimeout(finishClose, closingDuration + 60);
+            const spotifyFrame = document.getElementById('profileModalSpotifyFrame');
+            if (spotifyFrame) spotifyFrame.removeAttribute('src');
+            document.getElementById('memberProfileModal').classList.remove('is-open');
         }
-
-        document.querySelectorAll('.team-card[data-member-id]').forEach(card => {
-            card.addEventListener('click', () => {
-                const memberId = card.getAttribute('data-member-id');
-                if (memberId) openMemberProfile(memberId);
-            });
-        });
-
-        const modalBackdropEl = document.getElementById('memberProfileModal');
-        const closeModalBtnEl = document.getElementById('closeProfileModalBtn');
-        if (modalBackdropEl) {
-            modalBackdropEl.addEventListener('click', (event) => {
-                if (event.target === modalBackdropEl) closeMemberProfile();
-            });
-        }
-        if (closeModalBtnEl) {
-            closeModalBtnEl.addEventListener('click', closeMemberProfile);
-        }
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') closeMemberProfile();
-        });
 
         async function loadCustomTeamProfiles() {
             try {
@@ -1110,14 +863,12 @@
                             ...remote,
                             avatar: remote.discordAvatar || remote.avatar || TEAM_PROFILES[key].avatar,
                             banner: remote.banner || TEAM_PROFILES[key].banner,
-                            bannerType: remote.bannerType === 'animado' ? 'animado' : 'estatico'
+                            bannerType: remote.bannerType === 'animado' ? 'animado' : 'estatico',
+                            spotifyUrl: remote.spotifyUrl || remote.spotifyTrack || TEAM_PROFILES[key].spotifyUrl || ''
                         };
                     }
                 });
                 syncCardsCopyFromProfiles();
-                if (activeProfileMemberId && TEAM_PROFILES[activeProfileMemberId]) {
-                    renderProfileSpotifyPlayer(TEAM_PROFILES[activeProfileMemberId].spotifyUrl || '');
-                }
             } catch (_) {}
         }
 
