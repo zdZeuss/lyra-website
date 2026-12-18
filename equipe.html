@@ -406,6 +406,99 @@
             animation: yukoBoxSync 6s ease-in-out infinite;
         }
 
+        /* Lyra Profile 2.0 — efeitos individuais por membro */
+        .profile-modal-card { position:relative; isolation:isolate; overflow-y:auto; overflow-x:hidden; }
+        .profile-modal-card::before,.profile-modal-card::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:0; opacity:0; }
+        .profile-modal-card .profile-modal-banner { position:relative; z-index:1; }
+        .profile-modal-card .profile-modal-body { position:relative; z-index:3; }
+        .profile-modal-body { background:transparent; }
+        .profile-modal-fx { position:absolute; inset:0; z-index:2; pointer-events:none; overflow:hidden; }
+        .profile-modal-fx::before,.profile-modal-fx::after { content:""; position:absolute; opacity:0; }
+        .profile-modal-card.theme-yuki { --member-accent:#a855f7; }
+        .profile-modal-card.theme-yuki .profile-modal-fx::before { content:"☪"; display:block; left:-22%; top:38%; font-size:clamp(4rem,16vw,8rem); color:#d8c4ff; text-shadow:0 0 18px #a855f7,0 0 42px #6d28d9; animation:yukiMoonIn 1.05s cubic-bezier(.2,.8,.2,1) forwards; }
+        .profile-modal-card.theme-yuki .profile-modal-fx::after { content:"✦"; display:block; right:-18%; top:18%; font-size:clamp(3rem,12vw,6rem); color:#fff; text-shadow:0 0 18px #c4b5fd,0 0 42px #7c3aed; animation:yukiStarIn 1.05s .08s cubic-bezier(.2,.8,.2,1) forwards; }
+        .profile-modal-card.theme-yuki.is-opening { animation:profileSpaceOpen .85s ease both; }
+        .profile-modal-card.theme-yuki.is-closing { animation:profileSpaceClose .72s ease-in both; }
+        @keyframes yukiMoonIn { to { left:8%; opacity:.22; transform:rotate(-18deg) scale(.8); } }
+        @keyframes yukiStarIn { to { right:8%; opacity:.22; transform:rotate(25deg) scale(.8); } }
+        @keyframes profileSpaceOpen { from { opacity:0; transform:scale(.78) rotate(-4deg); filter:blur(12px); } to { opacity:1; transform:scale(1) rotate(0); filter:blur(0); } }
+        @keyframes profileSpaceClose { to { opacity:0; transform:scale(1.35); filter:blur(18px); } }
+
+        .profile-modal-card.theme-misa { --member-accent:#ff2a85; }
+        .profile-modal-card.theme-misa::before { opacity:.18; background:radial-gradient(circle at 18% 22%,#ff2a85 0 2px,transparent 3px),radial-gradient(circle at 82% 30%,#22d3ee 0 2px,transparent 3px),radial-gradient(circle at 70% 78%,#c084fc 0 2px,transparent 3px),radial-gradient(circle at 25% 80%,#facc15 0 2px,transparent 3px); }
+        .profile-modal-card.theme-misa .profile-modal-fx::before { inset:15% 10%; border:2px solid rgba(255,255,255,.45); border-radius:50%; box-shadow:0 0 28px #ff2a85,inset 0 0 28px #22d3ee; animation:pulsarCollision .95s ease-out both; }
+        .profile-modal-card.theme-misa.is-opening { animation:profileRgbOpen .85s ease both; }
+        .profile-modal-card.theme-misa.is-closing { animation:profileDustClose .75s ease-in both; }
+        @keyframes pulsarCollision { from { transform:scale(1.8); opacity:0; } 55% { opacity:.9; } to { transform:scale(.4); opacity:0; } }
+        @keyframes profileRgbOpen { from { opacity:0; transform:scale(.7); filter:brightness(2) blur(10px); } to { opacity:1; transform:scale(1); filter:none; } }
+        @keyframes profileDustClose { to { opacity:0; transform:scale(.82) rotate(3deg); filter:blur(14px) brightness(2); } }
+
+        .profile-modal-card.theme-nyra { --member-accent:#b00020; border-color:#b00020; }
+        .profile-modal-card.theme-nyra::before { opacity:.18; background:repeating-linear-gradient(115deg,transparent 0 34px,rgba(176,0,32,.5) 35px 37px,transparent 38px 70px); }
+        .profile-modal-card.theme-nyra .profile-modal-fx::before { content:"╱"; display:block; top:-15%; left:-20%; font-size:18rem; color:rgba(255,255,255,.9); text-shadow:0 0 20px #b00020; transform:rotate(22deg); animation:scytheSlash .7s ease-out both; }
+        .profile-modal-card.theme-nyra.is-opening { animation:profileBloodOpen .75s ease both; }
+        .profile-modal-card.theme-nyra.is-closing { animation:profileBloodClose .8s ease-in both; }
+        .profile-modal-card.theme-nyra.is-closing::after { opacity:.55; background:linear-gradient(180deg,transparent 35%,rgba(176,0,32,.8) 100%); animation:bloodDrip .8s ease-in both; }
+        @keyframes bloodDrip { from { transform:translateY(-18%); } to { transform:translateY(35%); opacity:0; } }
+        @keyframes scytheSlash { from { left:-55%; opacity:0; } 35% { opacity:1; } to { left:110%; opacity:0; } }
+        @keyframes profileBloodOpen { from { clip-path:inset(0 50% 0 50%); opacity:.2; } to { clip-path:inset(0); opacity:1; } }
+        @keyframes profileBloodClose { to { transform:scale(.08) rotate(18deg); opacity:0; filter:blur(9px); border-radius:50%; } }
+
+        .profile-modal-card.theme-yuna { --member-accent:#fff8d6; border-color:#fff8d6; box-shadow:0 0 30px rgba(255,248,214,.35),0 26px 65px rgba(0,0,0,.85); }
+        .profile-modal-card.theme-yuna::before { opacity:.2; background:linear-gradient(115deg,transparent 15%,rgba(255,255,255,.8) 48%,transparent 55%); transform:translateX(-120%); }
+        .profile-modal-card.theme-yuna.is-opening::before { animation:lightSweep 1s ease-out both; }
+        .profile-modal-card.theme-yuna.is-opening { animation:lightOpen .9s ease both; }
+        .profile-modal-card.theme-yuna.is-closing { animation:lightAshClose .9s ease-in both; }
+        @keyframes lightSweep { to { transform:translateX(120%); } }
+        @keyframes lightOpen { from { opacity:0; filter:brightness(4) blur(12px); } to { opacity:1; filter:none; } }
+        @keyframes lightAshClose { to { opacity:0; filter:grayscale(1) brightness(2) blur(16px); transform:translateY(12px) scale(.96); } }
+
+        .profile-modal-card.theme-jpedro { --member-accent:#facc15; border-radius:3px; }
+        .profile-modal-card.theme-jpedro .profile-modal-banner,.profile-modal-card.theme-jpedro .profile-modal-box,.profile-modal-card.theme-jpedro .profile-modal-avatar-wrap { border-radius:3px; }
+        .profile-modal-card.theme-jpedro .profile-modal-fx::before { inset:0; opacity:.18; background-image:linear-gradient(#facc15 1px,transparent 1px),linear-gradient(90deg,#facc15 1px,transparent 1px); background-size:18px 18px; }
+        .profile-modal-card.theme-jpedro.is-opening { animation:blockBuild .75s steps(5,end) both; }
+        .profile-modal-card.theme-jpedro.is-closing { animation:blockClose .55s steps(4,end) both; }
+        @keyframes blockBuild { from { opacity:0; clip-path:inset(50%); transform:scale(.85); } to { opacity:1; clip-path:inset(0); transform:scale(1); } }
+        @keyframes blockClose { to { opacity:0; clip-path:inset(45% 0); transform:scale(.7); } }
+
+        .profile-modal-card.theme-yuko { --member-accent:#00e5ff; }
+        .profile-modal-card.theme-yuko::before { opacity:.22; background:radial-gradient(circle at 20% 10%,rgba(255,255,255,.9) 0 1px,transparent 3px),radial-gradient(circle at 80% 30%,rgba(170,240,255,.8) 0 2px,transparent 4px),radial-gradient(circle at 55% 75%,rgba(255,255,255,.7) 0 1px,transparent 3px); background-size:80px 90px; animation:snowDrift 7s linear infinite; }
+        .profile-modal-card.theme-yuko .profile-modal-fx::before { inset:-20%; background:linear-gradient(135deg,transparent 44%,rgba(180,245,255,.24) 49%,transparent 54%); animation:iceSweep .9s ease-out both; }
+        .profile-modal-card.theme-yuko.is-opening { animation:snowOpen .9s ease both; }
+        .profile-modal-card.theme-yuko.is-closing { animation:iceMelt .85s ease-in both; }
+        @keyframes snowDrift { to { background-position:80px 180px; } }
+        @keyframes iceSweep { from { transform:translateY(-30%) rotate(12deg); opacity:0; } 45% { opacity:1; } to { transform:translateY(30%) rotate(12deg); opacity:0; } }
+        @keyframes snowOpen { from { opacity:0; transform:translateY(-24px); filter:blur(8px); } to { opacity:1; transform:none; filter:none; } }
+        @keyframes iceMelt { to { opacity:0; transform:translateY(18px) scaleY(.88); filter:blur(12px) saturate(1.8); } }
+
+        .profile-modal-card.theme-vanilla { --member-accent:#ff3030; }
+        .profile-modal-card.theme-vanilla::before { opacity:.2; background:radial-gradient(circle at 50% 50%,rgba(255,55,20,.5),transparent 58%); }
+        .profile-modal-card.theme-vanilla .profile-modal-fx::before { content:"✦"; display:block; inset:35% 0 auto; text-align:center; font-size:8rem; color:#ff5a36; text-shadow:0 0 20px #ff1e00,0 0 60px #ff8a00; animation:magicBurst .85s ease-out both; }
+        .profile-modal-card.theme-vanilla.is-opening { animation:magicOpen .85s cubic-bezier(.15,.8,.2,1) both; }
+        .profile-modal-card.theme-vanilla.is-closing { animation:magicClose .7s ease-in both; }
+        @keyframes magicBurst { from { transform:scale(.05) rotate(-90deg); opacity:0; } 60% { opacity:1; } to { transform:scale(1.6) rotate(35deg); opacity:0; } }
+        @keyframes magicOpen { from { opacity:0; transform:scale(.25) rotate(-8deg); filter:brightness(2.8); } to { opacity:1; transform:scale(1) rotate(0); filter:none; } }
+        @keyframes magicClose { to { opacity:0; transform:scale(1.4) rotate(8deg); filter:brightness(3) blur(12px); } }
+
+        .profile-modal-card .profile-modal-bio-char { display:inline; opacity:0; animation:bioGlyphIn .28s ease-out forwards; animation-delay:var(--char-delay,0ms); }
+        .profile-modal-card .profile-modal-bio-char:nth-child(3n) { text-shadow:0 0 8px var(--member-accent); }
+        @keyframes bioGlyphIn { from { opacity:0; filter:blur(5px); transform:translateY(3px); } to { opacity:1; filter:blur(0); transform:none; } }
+        .profile-modal-card.theme-nyra .profile-modal-bio-char { animation-name:bloodGlyphIn; }
+        @keyframes bloodGlyphIn { 0% { opacity:0; color:#b00020; transform:translateY(-5px); text-shadow:0 0 8px #b00020; } 100% { opacity:1; color:inherit; transform:none; text-shadow:none; } }
+        .profile-modal-card.theme-yuko .profile-modal-bio-char { animation-name:iceGlyphIn; }
+        .profile-modal-card.theme-misa .profile-modal-bio-char { animation:rgbGlyphIn .55s ease-out forwards; animation-delay:var(--char-delay,0ms); }
+        @keyframes rgbGlyphIn { 0% { opacity:0; color:#ff2a85; text-shadow:0 0 12px #ff2a85; } 35% { color:#22d3ee; text-shadow:0 0 12px #22d3ee; } 70% { color:#c084fc; } 100% { opacity:1; color:inherit; text-shadow:none; } }
+        .profile-modal-card.theme-yuna .profile-modal-bio-char { animation:lightGlyphIn .5s ease-out forwards; animation-delay:var(--char-delay,0ms); }
+        @keyframes lightGlyphIn { from { opacity:0; color:#fff8d6; text-shadow:0 0 14px #fff; filter:brightness(2); } to { opacity:1; color:inherit; text-shadow:none; filter:none; } }
+        .profile-modal-card.theme-vanilla .profile-modal-bio-char { animation:magicGlyphIn .45s ease-out forwards; animation-delay:var(--char-delay,0ms); }
+        @keyframes magicGlyphIn { from { opacity:0; color:#ff3b1f; text-shadow:0 0 14px #ff3b1f; transform:translateY(4px) scale(.8); } to { opacity:1; color:inherit; text-shadow:none; transform:none; } }
+        @keyframes iceGlyphIn { from { opacity:0; color:#baf7ff; filter:blur(5px); } to { opacity:1; color:inherit; filter:none; } }
+        .profile-modal-card.theme-jpedro .profile-modal-bio-char { animation-name:blockGlyphIn; }
+        .profile-modal-card.theme-jpedro .profile-modal-bio-word { display:inline-block; opacity:0; animation:blockWordDrop .42s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:var(--char-delay,0ms); }
+        @keyframes blockWordDrop { from { opacity:0; transform:translateY(-22px) scale(.82); filter:blur(3px); } to { opacity:1; transform:none; filter:none; } }
+        @keyframes blockGlyphIn { from { opacity:0; transform:translateY(-12px); } to { opacity:1; transform:none; } }
+        @media (prefers-reduced-motion: reduce) { .profile-modal-card,.profile-modal-card *, .profile-modal-card::before,.profile-modal-card::after,.profile-modal-card .profile-modal-fx::before,.profile-modal-card .profile-modal-fx::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; } }
+
         .profile-modal-backdrop {
             position: fixed;
             inset: 0;
@@ -662,6 +755,7 @@
 
     <div id="memberProfileModal" class="profile-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileModalName">
         <div id="profileModalCard" class="profile-modal-card">
+            <div id="profileModalFx" class="profile-modal-fx" aria-hidden="true"></div>
             <div id="profileModalBannerWrap" class="profile-modal-banner is-empty">
                 <img id="profileModalBannerImg" src="" alt="Banner do membro">
             </div>
@@ -696,14 +790,14 @@
         const DEV_API_BASE = 'https://lyra-dev-zj96.onrender.com';
 
         const MEMBER_THEME = {
-            yuki: { nameClass: 'name-yuki', iconClass: 'icon-yuki', iconHtml: '☪', accent: '#a855f7' },
-            misa: { nameClass: 'name-misa', iconClass: 'icon-misa', iconHtml: '<i class="fa-solid fa-star"></i>', accent: '#ff2a85' },
-            yuko: { nameClass: 'name-yuko', iconClass: 'icon-yuko', iconHtml: '<i class="fa-solid fa-snowflake"></i>', accent: '#00fffc' },
-            jpedro: { nameClass: 'name-jpedro', iconClass: 'icon-jpedro', iconHtml: '<i class="fa-solid fa-sun"></i>', accent: '#facc15' },
-            wdzintws: { nameClass: 'name-wd', iconClass: 'icon-wd', iconHtml: '<i class="fa-solid fa-bolt"></i>', accent: '#38bdf8' },
-            yuna: { nameClass: 'name-yuna', iconClass: 'icon-yuna', iconHtml: '<i class="fa-solid fa-crown"></i>', accent: '#ec4899' },
-            nyra: { nameClass: 'name-nyra', iconClass: 'icon-nyra', iconHtml: '<i class="fa-solid fa-cloud"></i>', accent: '#ffffff' },
-            vanilla: { nameClass: 'name-vanilla', iconClass: 'icon-vanilla', iconHtml: '༒', accent: '#ff0000' }
+            yuki: { nameClass: 'name-yuki', iconClass: 'icon-yuki', iconHtml: '☪', accent: '#a855f7', visualTheme: 'yuki-space' },
+            misa: { nameClass: 'name-misa', iconClass: 'icon-misa', iconHtml: '<i class="fa-solid fa-star"></i>', accent: '#ff2a85', visualTheme: 'misa-rgb' },
+            yuko: { nameClass: 'name-yuko', iconClass: 'icon-yuko', iconHtml: '<i class="fa-solid fa-snowflake"></i>', accent: '#00fffc', visualTheme: 'yuko-ice' },
+            jpedro: { nameClass: 'name-jpedro', iconClass: 'icon-jpedro', iconHtml: '<i class="fa-solid fa-sun"></i>', accent: '#facc15', visualTheme: 'jpedro-blocks' },
+            wdzintws: { nameClass: 'name-wd', iconClass: 'icon-wd', iconHtml: '<i class="fa-solid fa-bolt"></i>', accent: '#38bdf8', visualTheme: 'default' },
+            yuna: { nameClass: 'name-yuna', iconClass: 'icon-yuna', iconHtml: '<i class="fa-solid fa-crown"></i>', accent: '#fff8d6', visualTheme: 'yuna-light' },
+            nyra: { nameClass: 'name-nyra', iconClass: 'icon-nyra', iconHtml: '<i class="fa-solid fa-cloud"></i>', accent: '#b00020', visualTheme: 'nyra-blood' },
+            vanilla: { nameClass: 'name-vanilla', iconClass: 'icon-vanilla', iconHtml: '༒', accent: '#ff3030', visualTheme: 'vanilla-magic' }
         };
 
         const TEAM_PROFILES = {
@@ -713,7 +807,8 @@
                 bio: 'Criador e desenvolvedor principal da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
                 banner: '',
-                bannerType: 'estatico'
+                bannerType: 'estatico',
+                visualTheme: 'yuki-space'
             },
             misa: {
                 name: 'Misa',
@@ -721,7 +816,8 @@
                 bio: 'Co-owner da comunidade da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
                 banner: '',
-                bannerType: 'animado'
+                bannerType: 'animado',
+                visualTheme: 'misa-rgb'
             },
             yuko: {
                 name: 'Yuko',
@@ -729,7 +825,8 @@
                 bio: 'Lead Manager da comunidade da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/2.png',
                 banner: '',
-                bannerType: 'estatico'
+                bannerType: 'estatico',
+                visualTheme: 'yuko-ice'
             },
             jpedro: {
                 name: 'JPedro',
@@ -737,7 +834,8 @@
                 bio: 'Modelador, animador e Lead Manager da comunidade da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/3.png',
                 banner: '',
-                bannerType: 'estatico'
+                bannerType: 'estatico',
+                visualTheme: 'jpedro-blocks'
             },
             wdzintws: {
                 name: 'Wdzintws',
@@ -745,7 +843,8 @@
                 bio: 'Lead Manager da comunidade da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/4.png',
                 banner: '',
-                bannerType: 'estatico'
+                bannerType: 'estatico',
+                visualTheme: 'default'
             },
             yuna: {
                 name: 'Yuna',
@@ -753,7 +852,8 @@
                 bio: 'Lead Manager, Master e Scripter da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/5.png',
                 banner: '',
-                bannerType: 'estatico'
+                bannerType: 'estatico',
+                visualTheme: 'yuna-light'
             },
             nyra: {
                 name: 'Nyra',
@@ -761,7 +861,8 @@
                 bio: 'Lead Manager da comunidade da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
                 banner: '',
-                bannerType: 'estatico'
+                bannerType: 'estatico',
+                visualTheme: 'nyra-blood'
             },
             vanilla: {
                 name: 'Vanilla',
@@ -769,7 +870,8 @@
                 bio: 'Scripter e nova integrante da equipe de devs da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
                 banner: '',
-                bannerType: 'estatico'
+                bannerType: 'estatico',
+                visualTheme: 'vanilla-magic'
             }
         };
 
@@ -791,22 +893,67 @@
             });
         }
 
-        function applyMemberThemeToModal(memberId) {
+        const VALID_VISUAL_THEMES = new Set(['yuki-space','misa-rgb','nyra-blood','yuna-light','jpedro-blocks','yuko-ice','vanilla-magic','default']);
+        function resolveVisualTheme(memberId, profile) {
+            const configured = profile?.visualTheme;
+            if (VALID_VISUAL_THEMES.has(configured)) return configured;
+            return MEMBER_THEME[memberId]?.visualTheme || 'default';
+        }
+
+        function applyMemberThemeToModal(memberId, profile) {
             const theme = MEMBER_THEME[memberId] || MEMBER_THEME.yuki;
             const modalCard = document.getElementById('profileModalCard');
             const nameEl = document.getElementById('profileModalName');
             const iconEl = document.getElementById('profileModalIcon');
-
-            modalCard.classList.toggle('is-misa-sync', memberId === 'misa');
-            modalCard.classList.toggle('is-yuko-sync', memberId === 'yuko');
-            modalCard.style.setProperty('--member-accent', theme.accent);
-            modalCard.style.boxShadow = memberId === 'misa' || memberId === 'yuko'
-                ? ''
-                : `0 0 22px ${theme.accent}38, 0 26px 65px rgba(0, 0, 0, 0.85)`;
-
+            const visualTheme = resolveVisualTheme(memberId, profile);
+            const classMap = {
+                'yuki-space':'theme-yuki','misa-rgb':'theme-misa','nyra-blood':'theme-nyra',
+                'yuna-light':'theme-yuna','jpedro-blocks':'theme-jpedro','yuko-ice':'theme-yuko',
+                'vanilla-magic':'theme-vanilla','default':'theme-default'
+            };
+            modalCard.classList.remove('is-misa-sync','is-yuko-sync','is-opening','is-closing','theme-yuki','theme-misa','theme-nyra','theme-yuna','theme-jpedro','theme-yuko','theme-vanilla','theme-default');
+            modalCard.classList.add(classMap[visualTheme] || 'theme-default');
+            const visualAccents = { 'yuki-space':'#a855f7', 'misa-rgb':'#ff2a85', 'nyra-blood':'#b00020', 'yuna-light':'#fff8d6', 'jpedro-blocks':'#facc15', 'yuko-ice':'#00e5ff', 'vanilla-magic':'#ff3030', 'default':theme.accent };
+            const visualAccent = visualAccents[visualTheme] || theme.accent;
+            modalCard.style.setProperty('--member-accent', visualAccent);
+            if (memberId === 'misa') modalCard.classList.add('is-misa-sync');
+            if (memberId === 'yuko') modalCard.classList.add('is-yuko-sync');
+            modalCard.style.boxShadow = memberId === 'misa' || memberId === 'yuko' ? '' : `0 0 22px ${visualAccent}38, 0 26px 65px rgba(0, 0, 0, 0.85)`;
             nameEl.className = `base-font ${theme.nameClass}`;
             iconEl.className = theme.iconClass;
             iconEl.innerHTML = theme.iconHtml;
+            return visualTheme;
+        }
+
+        function animateProfileBio(text, visualTheme) {
+            const bioEl = document.getElementById('profileModalBio');
+            bioEl.textContent = '';
+            const fragment = document.createDocumentFragment();
+            if (visualTheme === 'jpedro-blocks') {
+                const tokens = String(text || '').match(/\S+|\s+/g) || [];
+                let wordIndex = 0;
+                tokens.forEach(token => {
+                    if (/^\s+$/.test(token)) {
+                        fragment.appendChild(document.createTextNode(token));
+                        return;
+                    }
+                    const word = document.createElement('span');
+                    word.className = 'profile-modal-bio-word';
+                    word.style.setProperty('--char-delay', `${Math.min(wordIndex * 180, 2200)}ms`);
+                    word.textContent = token;
+                    fragment.appendChild(word);
+                    wordIndex += 1;
+                });
+            } else {
+                Array.from(String(text || '')).forEach((char, index) => {
+                    const span = document.createElement('span');
+                    span.className = 'profile-modal-bio-char';
+                    span.style.setProperty('--char-delay', `${Math.min(index * 17, 2600)}ms`);
+                    span.textContent = char;
+                    fragment.appendChild(span);
+                });
+            }
+            bioEl.appendChild(fragment);
         }
 
         function buildSpotifyEmbedUrl(value) {
@@ -831,38 +978,49 @@
 
         let activeProfileMemberId = '';
 
+        let profileCloseTimer = null;
         function openMemberProfile(memberId) {
             const p = TEAM_PROFILES[memberId];
             if (!p) return;
-
+            if (profileCloseTimer) { clearTimeout(profileCloseTimer); profileCloseTimer = null; }
             activeProfileMemberId = memberId;
-            applyMemberThemeToModal(memberId);
+            const modal = document.getElementById('memberProfileModal');
+            const card = document.getElementById('profileModalCard');
+            const visualTheme = applyMemberThemeToModal(memberId, p);
             document.getElementById('profileModalName').textContent = p.name;
             document.getElementById('profileModalRoles').textContent = p.roles;
-            document.getElementById('profileModalBio').textContent = p.bio;
+            animateProfileBio(p.bio, visualTheme);
             document.getElementById('profileModalAvatarImg').src = p.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png';
             renderProfileSpotifyPlayer(p.spotifyUrl || '');
-
             const bannerWrap = document.getElementById('profileModalBannerWrap');
             const bannerImg = document.getElementById('profileModalBannerImg');
             if (p.banner) {
-                bannerWrap.classList.remove('is-empty');
-                bannerImg.src = p.banner;
-                bannerImg.style.display = 'block';
+                bannerWrap.classList.remove('is-empty'); bannerImg.src = p.banner; bannerImg.style.display = 'block';
             } else {
-                bannerWrap.classList.add('is-empty');
-                bannerImg.removeAttribute('src');
-                bannerImg.style.display = 'none';
+                bannerWrap.classList.add('is-empty'); bannerImg.removeAttribute('src'); bannerImg.style.display = 'none';
             }
-
-            document.getElementById('memberProfileModal').classList.add('is-open');
+            modal.classList.add('is-open');
+            card.classList.remove('is-closing','is-opening');
+            void card.offsetWidth;
+            card.classList.add('is-opening');
+            window.setTimeout(() => card.classList.remove('is-opening'), 1100);
         }
 
         function closeMemberProfile() {
-            activeProfileMemberId = '';
-            document.getElementById('memberProfileModal').classList.remove('is-open');
-            const frame = document.getElementById('profileSpotifyFrame');
-            if (frame) frame.removeAttribute('src');
+            const modal = document.getElementById('memberProfileModal');
+            const card = document.getElementById('profileModalCard');
+            if (!modal.classList.contains('is-open') || card.classList.contains('is-closing')) return;
+            card.classList.remove('is-opening');
+            void card.offsetWidth;
+            card.classList.add('is-closing');
+            profileCloseTimer = window.setTimeout(() => {
+                modal.classList.remove('is-open');
+                card.classList.remove('is-closing');
+                activeProfileMemberId = '';
+                const frame = document.getElementById('profileSpotifyFrame');
+                if (frame) frame.removeAttribute('src');
+                profileCloseTimer = null;
+            }, 920);
         }
 
         document.querySelectorAll('.team-card[data-member-id]').forEach(card => {
