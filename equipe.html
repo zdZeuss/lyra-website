@@ -382,20 +382,14 @@
             50%      { border-color: rgba(0, 123, 255, 0.35); background: rgba(0, 123, 255, 0.05); }
         }
 
-        .profile-modal-card.is-misa-sync {
-            animation: misaModalSync 4.2s linear infinite;
-        }
-
+        /* A sincronização RGB fica nos elementos internos para não disputar
+           a propriedade animation com a entrada e a saída do cartão. */
         .profile-modal-card.is-misa-sync .profile-modal-avatar {
             animation: misaAvatarSync 4.2s linear infinite;
         }
 
         .profile-modal-card.is-misa-sync .profile-modal-box {
             animation: misaBoxSync 4.2s linear infinite;
-        }
-
-        .profile-modal-card.is-yuko-sync {
-            animation: yukoModalSync 6s ease-in-out infinite;
         }
 
         .profile-modal-card.is-yuko-sync .profile-modal-avatar {
@@ -553,7 +547,7 @@
             padding: 0 22px 22px;
             position: relative;
             z-index: 3;
-            background: #11131c;
+            background: transparent;
         }
 
         .profile-modal-header-top {
@@ -574,8 +568,37 @@
             background: #11131c;
             padding: 4px;
             flex-shrink: 0;
+            position: relative;
+            isolation: isolate;
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85);
         }
+
+        /* Molduras individuais dos avatares */
+        .profile-modal-avatar-wrap::before,
+        .profile-modal-avatar-wrap::after {
+            content: "";
+            position: absolute;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .theme-yuki .profile-modal-avatar-wrap { box-shadow: 0 0 0 2px #a855f7, 0 0 18px #7c3aed, 0 10px 24px #000d; }
+        .theme-yuki .profile-modal-avatar-wrap::before { inset: -7px; border: 1px solid #d8c4ff; border-radius: 50%; box-shadow: 0 0 12px #a855f7; }
+        .theme-yuki .profile-modal-avatar-wrap::after { content: "✦"; top: -12px; right: -8px; color: #fff; font-size: 18px; text-shadow: 0 0 10px #a855f7; }
+        .theme-misa .profile-modal-avatar-wrap { box-shadow: 0 0 0 2px #ff2a85, 0 0 9px #22d3ee, 0 0 18px #c084fc; }
+        .theme-misa .profile-modal-avatar-wrap::before { inset: -5px; border: 2px dotted #22d3ee; border-radius: 50%; animation: misaFramePulse 4.2s linear infinite; }
+        @keyframes misaFramePulse { 0%,100% { border-color:#ff2a85; filter:drop-shadow(0 0 4px #ff2a85); } 33% { border-color:#22d3ee; filter:drop-shadow(0 0 4px #22d3ee); } 66% { border-color:#c084fc; filter:drop-shadow(0 0 4px #c084fc); } }
+        .theme-nyra .profile-modal-avatar-wrap { border: 2px solid #b00020; box-shadow: 0 0 13px #b00020; }
+        .theme-nyra .profile-modal-avatar-wrap::before { inset: -5px; border: 1px solid rgba(176,0,32,.8); border-radius: 50% 50% 44% 44%; }
+        .theme-nyra .profile-modal-avatar-wrap::after { width: 8px; height: 14px; right: 8px; bottom: -8px; background: linear-gradient(#b00020,transparent); border-radius: 0 0 70% 70%; }
+        .theme-yuna .profile-modal-avatar-wrap { border: 2px solid #fff8d6; box-shadow: 0 0 10px #fff8d6, 0 0 24px rgba(255,248,214,.65); }
+        .theme-yuna .profile-modal-avatar-wrap::before { inset: -7px; border: 1px solid rgba(255,255,255,.85); border-radius: 50%; box-shadow: 0 0 16px #fff8d6; }
+        .theme-jpedro .profile-modal-avatar-wrap { border: 3px solid #facc15; border-radius: 3px; box-shadow: 0 0 0 3px #6b4e00, 0 0 14px rgba(250,204,21,.5); }
+        .theme-jpedro .profile-modal-avatar-wrap::before { inset: -7px; border: 2px dashed #facc15; border-radius: 2px; }
+        .theme-yuko .profile-modal-avatar-wrap { border: 2px solid #baf7ff; box-shadow: 0 0 12px #00e5ff, inset 0 0 8px #00e5ff; }
+        .theme-yuko .profile-modal-avatar-wrap::before { inset: -6px; border: 1px solid rgba(186,247,255,.9); border-radius: 50%; box-shadow: 0 0 12px #00e5ff; }
+        .theme-yuko .profile-modal-avatar-wrap::after { content: "❄"; top: -12px; right: -8px; color: #dffcff; font-size: 19px; text-shadow: 0 0 9px #00e5ff; }
+        .theme-vanilla .profile-modal-avatar-wrap { border: 2px solid #ff5a36; box-shadow: 0 0 12px #ff3030, 0 0 26px rgba(255,48,48,.55); }
+        .theme-vanilla .profile-modal-avatar-wrap::before { inset: -7px; border: 1px dashed #ff8a00; border-radius: 50%; box-shadow: 0 0 10px #ff3030; }
 
         .profile-modal-avatar {
             width: 100%;
@@ -979,10 +1002,31 @@
         let activeProfileMemberId = '';
 
         let profileCloseTimer = null;
+        let profileOpenTimer = null;
+
+        function getProfileCardAnimationDuration(card) {
+            const style = window.getComputedStyle(card);
+            const durations = style.animationDuration.split(',').map(value => {
+                const raw = value.trim();
+                return raw.endsWith('ms') ? parseFloat(raw) : parseFloat(raw) * 1000;
+            });
+            const delays = style.animationDelay.split(',').map(value => {
+                const raw = value.trim();
+                return raw.endsWith('ms') ? parseFloat(raw) : parseFloat(raw) * 1000;
+            });
+            const count = Math.max(durations.length, delays.length);
+            let maxTime = 0;
+            for (let i = 0; i < count; i += 1) {
+                maxTime = Math.max(maxTime, (durations[i % durations.length] || 0) + (delays[i % delays.length] || 0));
+            }
+            return Number.isFinite(maxTime) ? maxTime : 0;
+        }
+
         function openMemberProfile(memberId) {
             const p = TEAM_PROFILES[memberId];
             if (!p) return;
             if (profileCloseTimer) { clearTimeout(profileCloseTimer); profileCloseTimer = null; }
+            if (profileOpenTimer) { clearTimeout(profileOpenTimer); profileOpenTimer = null; }
             activeProfileMemberId = memberId;
             const modal = document.getElementById('memberProfileModal');
             const card = document.getElementById('profileModalCard');
@@ -1003,7 +1047,11 @@
             card.classList.remove('is-closing','is-opening');
             void card.offsetWidth;
             card.classList.add('is-opening');
-            window.setTimeout(() => card.classList.remove('is-opening'), 1100);
+            const openingDuration = getProfileCardAnimationDuration(card);
+            profileOpenTimer = window.setTimeout(() => {
+                card.classList.remove('is-opening');
+                profileOpenTimer = null;
+            }, openingDuration + 50);
         }
 
         function closeMemberProfile() {
@@ -1012,15 +1060,19 @@
             if (!modal.classList.contains('is-open') || card.classList.contains('is-closing')) return;
             card.classList.remove('is-opening');
             void card.offsetWidth;
+            if (profileOpenTimer) { clearTimeout(profileOpenTimer); profileOpenTimer = null; }
             card.classList.add('is-closing');
-            profileCloseTimer = window.setTimeout(() => {
+            const closingDuration = getProfileCardAnimationDuration(card);
+            const finishClose = () => {
+                if (profileCloseTimer) clearTimeout(profileCloseTimer);
                 modal.classList.remove('is-open');
-                card.classList.remove('is-closing');
+                card.classList.remove('is-closing', 'is-opening');
                 activeProfileMemberId = '';
                 const frame = document.getElementById('profileSpotifyFrame');
                 if (frame) frame.removeAttribute('src');
                 profileCloseTimer = null;
-            }, 920);
+            };
+            profileCloseTimer = window.setTimeout(finishClose, closingDuration + 60);
         }
 
         document.querySelectorAll('.team-card[data-member-id]').forEach(card => {
