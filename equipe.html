@@ -1789,7 +1789,9 @@
         .lyra-cutscene-overlay.theme-vanilla .cs-dust { color:#ff5261 !important; text-shadow:0 0 18px #ff001e,0 0 28px #9e0015; }
 
         /* CORREÇÃO DE ANIMAÇÕES — transições completas e efeitos persistentes. */
-        .lyra-cutscene-overlay { z-index: 9998; }
+        /* O overlay fica abaixo do modal (z-index 200): a cutscene continua visível ao redor,
+           enquanto a animação real do card aparece por cima durante o fechamento. */
+        .lyra-cutscene-overlay { z-index: 190; }
         .lyra-cutscene-overlay.is-active { opacity:1; visibility:visible; }
         .lyra-cutscene-overlay .lyra-cutscene-bg { will-change:opacity,transform; }
         .lyra-cutscene-overlay .lyra-cutscene-stage > span { will-change:transform,opacity,filter; }
@@ -1820,14 +1822,15 @@
         /* Yuko: flocos atravessam o perfil inteiro em neve contínua. */
         .theme-yuko .profile-modal-fx { z-index:4; overflow:hidden; pointer-events:none; }
         .theme-yuko .fx-snowflake {
-            top:-14%; opacity:.82; animation:ambientSnowFull 7.2s var(--delay) linear infinite!important;
+            top:-14%; opacity:0; animation:ambientSnowFull 9.5s var(--delay) linear infinite!important;
             text-shadow:0 0 8px #fff,0 0 18px #baf7ff,0 0 28px #32cfff;
         }
+        /* Cada leva de flocos cai e depois faz uma pausa curta antes de recomeçar. */
         @keyframes ambientSnowFull {
             0% { opacity:0; transform:translate3d(0,-4vh,0) rotate(0deg); }
-            12% { opacity:.9; }
-            88% { opacity:.82; }
-            100% { opacity:0; transform:translate3d(var(--drift),115vh,0) rotate(300deg); }
+            8% { opacity:.9; }
+            40% { opacity:.82; transform:translate3d(var(--drift),115vh,0) rotate(300deg); }
+            41%, 100% { opacity:0; transform:translate3d(var(--drift),115vh,0) rotate(300deg); }
         }
 
         /* Nyra: preto e branco no perfil; vermelho vivo apenas nas gotas estilizadas. */
