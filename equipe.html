@@ -927,35 +927,27 @@
             }
         }
 
-        @keyframes yukiFrameInnerCounterOrbit {
-            0% {
-                transform: rotate(360deg);
-                border-color: #09090d #c084fc #09090d #c084fc;
-            }
-            50% {
-                transform: rotate(180deg);
-                border-color: #c084fc #09090d #c084fc #09090d;
-            }
-            100% {
-                transform: rotate(0deg);
-                border-color: #09090d #c084fc #09090d #c084fc;
-            }
-        }
-
-        @keyframes yukiAngerPulseSwap {
+        /* Emoji 💢 real animado + troca forçada entre roxo e preto sincronizada */
+        @keyframes yukiAngerEmojiSync {
             0%, 100% {
+                color: #a855f7;
                 transform: translate(0, 0) scale(1) rotate(0deg);
-                filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.95)) drop-shadow(0 0 16px rgba(126, 34, 206, 0.75));
+                filter: hue-rotate(-85deg) saturate(2.4) brightness(0.95) drop-shadow(0 0 10px rgba(168, 85, 247, 0.95)) drop-shadow(0 0 18px rgba(126, 34, 206, 0.8));
             }
             25% {
-                transform: translate(1px, -1px) scale(1.1) rotate(4deg);
+                color: #c084fc;
+                transform: translate(1px, -1px) scale(1.12) rotate(5deg);
+                filter: hue-rotate(-75deg) saturate(2.6) brightness(1.05) drop-shadow(0 0 12px rgba(192, 132, 252, 0.95));
             }
             50% {
+                color: #09090d;
                 transform: translate(0, 0) scale(1.04) rotate(0deg);
-                filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 4px rgba(168, 85, 247, 0.55));
+                filter: grayscale(1) brightness(0.18) contrast(2.2) drop-shadow(0 0 8px rgba(0, 0, 0, 0.98)) drop-shadow(0 0 5px rgba(168, 85, 247, 0.55));
             }
             75% {
-                transform: translate(-1px, 1px) scale(1.09) rotate(-3deg);
+                color: #7e22ce;
+                transform: translate(-1px, 1px) scale(1.09) rotate(-4deg);
+                filter: hue-rotate(-95deg) saturate(2.5) brightness(0.85) drop-shadow(0 0 11px rgba(126, 34, 206, 0.95));
             }
         }
 
@@ -1007,21 +999,22 @@
         }
 
         .theme-yuki .profile-modal-avatar-wrap::after {
-            content: "";
-            top: -16px;
-            right: -14px;
-            width: 34px;
-            height: 34px;
-            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g fill='none' stroke='%23a855f7' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'><path d='M24 24 C17 18, 12 10, 14 7 C17 5, 23 11, 24 24 Z'/><path d='M40 24 C47 18, 52 10, 50 7 C47 5, 41 11, 40 24 Z'/><path d='M24 40 C17 46, 12 54, 14 57 C17 59, 23 53, 24 40 Z'/><path d='M40 40 C47 46, 52 54, 50 57 C47 59, 41 53, 40 40 Z'/></g></svg>");
-            background-repeat: no-repeat;
-            background-position: center;
-            background-size: contain;
-            animation: yukiAngerPulseSwap 4.4s ease-in-out infinite;
+            content: "💢";
+            top: -15px;
+            right: -13px;
+            font-size: 28px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: yukiAngerEmojiSync 4.4s ease-in-out infinite;
         }
 
+        /* Foto de perfil fixa (sem rodar) */
         .theme-yuki .profile-modal-avatar {
             border-width: 2px;
-            animation: yukiFrameInnerCounterOrbit 5.5s linear infinite;
+            transform: none !important;
+            animation: none !important;
         }
 
         .theme-misa .profile-modal-avatar-wrap {
