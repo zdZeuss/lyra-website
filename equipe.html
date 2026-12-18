@@ -486,63 +486,189 @@
             100% { right: 45vw; opacity: 0; transform: translateY(-50%) scale(4.2); filter: blur(18px); }
         }
 
-        /* --- CUTSCENE MISA: COLISÃO DE PULSARES (CORES REAIS DE PULSAR) --- */
+        /* --- CUTSCENE MISA: PULSAR ULTRA-REALISTA (GIRO, CONVERGÊNCIA E EXPLOSÃO) --- */
         .lyra-cutscene-overlay.theme-misa .lyra-cutscene-bg {
-            background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.28), rgba(4, 7, 18, 0.95) 74%);
-            animation: csBgFlash 2.2s ease both;
+            background:
+                radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.34), rgba(79, 70, 229, 0.16) 42%, rgba(3, 5, 14, 0.97) 78%);
+            animation: csBgFlash 2.6s ease both;
+        }
+        .lyra-cutscene-overlay.theme-misa .cs-pulsar-nebula {
+            left: 50%;
+            top: 50%;
+            width: min(92vw, 760px);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0.55);
+            background:
+                radial-gradient(circle, rgba(224, 242, 254, 0.26) 0%, rgba(56, 189, 248, 0.14) 32%, rgba(129, 140, 248, 0.08) 56%, transparent 74%);
+            filter: blur(10px);
+            animation: misaNebulaSurge 2.5s cubic-bezier(.16,.84,.2,1) both;
+        }
+        .lyra-cutscene-overlay.theme-misa .cs-pulsar-mag {
+            left: 50%;
+            top: 50%;
+            width: min(62vw, 480px);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            border: 1px dashed rgba(125, 211, 252, 0.45);
+            box-shadow:
+                0 0 35px rgba(56, 189, 248, 0.25),
+                inset 0 0 35px rgba(129, 140, 248, 0.25);
+            transform: translate(-50%, -50%) rotate(0deg) scale(0.7);
+            animation: misaMagFieldSpin 2.45s linear both;
         }
         .lyra-cutscene-overlay.theme-misa .cs-pulsar {
             top: 50%;
-            width: min(44vw, 360px);
+            width: min(30vw, 240px);
             aspect-ratio: 1;
             border-radius: 50%;
-            background:
-                radial-gradient(circle, #ffffff 0 9%, rgba(125, 211, 252, 0.92) 26%, rgba(56, 189, 248, 0.48) 50%, transparent 72%);
-            box-shadow: 0 0 75px rgba(56, 189, 248, 0.9), 0 0 120px rgba(129, 140, 248, 0.55), inset 0 0 42px rgba(224, 242, 254, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             transform: translateY(-50%);
         }
-        .lyra-cutscene-overlay.theme-misa .cs-pulsar-l { left: -35vw; animation: csPulsarL 1.95s cubic-bezier(.16,.8,.2,1) both; }
-        .lyra-cutscene-overlay.theme-misa .cs-pulsar-r {
-            right: -35vw;
-            background:
-                radial-gradient(circle, #ffffff 0 9%, rgba(167, 139, 250, 0.92) 26%, rgba(99, 102, 241, 0.5) 50%, transparent 72%);
-            box-shadow: 0 0 75px rgba(129, 140, 248, 0.9), 0 0 120px rgba(56, 189, 248, 0.5), inset 0 0 42px rgba(237, 233, 254, 0.85);
-            animation: csPulsarR 1.95s cubic-bezier(.16,.8,.2,1) both;
-        }
-        .lyra-cutscene-overlay.theme-misa .cs-ring {
-            left: 50%; top: 50%;
-            width: 120px; height: 120px;
+        .lyra-cutscene-overlay.theme-misa .cs-pulsar-core {
+            position: absolute;
+            inset: 22%;
             border-radius: 50%;
-            border: 4px solid #e0f2fe;
+            background: radial-gradient(circle, #ffffff 0 18%, #bae6fd 52%, #38bdf8 82%, transparent 100%);
+            box-shadow: 0 0 35px #ffffff, 0 0 75px #38bdf8, 0 0 120px #818cf8;
+        }
+        .lyra-cutscene-overlay.theme-misa .cs-pulsar-jets {
+            position: absolute;
+            width: 340%;
+            height: 20%;
+            border-radius: 999px;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(129, 140, 248, 0.15) 14%,
+                rgba(56, 189, 248, 0.72) 34%,
+                #ffffff 50%,
+                rgba(56, 189, 248, 0.72) 66%,
+                rgba(129, 140, 248, 0.15) 86%,
+                transparent 100%
+            );
+            box-shadow: 0 0 28px rgba(125, 211, 252, 0.9), 0 0 65px rgba(99, 102, 241, 0.65);
+            filter: blur(0.6px);
+        }
+        .lyra-cutscene-overlay.theme-misa .cs-pulsar-l {
+            left: -28vw;
+            animation: misaPulsarLeftCycle 2.55s cubic-bezier(.18,.82,.22,1) both;
+        }
+        .lyra-cutscene-overlay.theme-misa .cs-pulsar-l .cs-pulsar-jets {
+            transform: rotate(-28deg);
+            animation: misaJetSpinFast 0.42s linear infinite;
+        }
+        .lyra-cutscene-overlay.theme-misa .cs-pulsar-r {
+            right: -28vw;
+            animation: misaPulsarRightCycle 2.55s cubic-bezier(.18,.82,.22,1) both;
+        }
+        .lyra-cutscene-overlay.theme-misa .cs-pulsar-r .cs-pulsar-jets {
+            transform: rotate(28deg);
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(56, 189, 248, 0.15) 14%,
+                rgba(167, 139, 250, 0.78) 34%,
+                #ffffff 50%,
+                rgba(167, 139, 250, 0.78) 66%,
+                rgba(56, 189, 248, 0.15) 86%,
+                transparent 100%
+            );
+            animation: misaJetSpinReverse 0.38s linear infinite;
+        }
+        .lyra-cutscene-overlay.theme-misa .cs-flash-core {
+            left: 50%;
+            top: 50%;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffffff 0%, #e0f2fe 45%, #38bdf8 75%, transparent 100%);
+            box-shadow: 0 0 90px #ffffff, 0 0 170px #38bdf8, 0 0 240px #818cf8;
             transform: translate(-50%, -50%) scale(0.1);
             opacity: 0;
-            animation: csRingBlast 1.7s 0.55s ease-out both;
+            animation: misaCoreDetonation 1.35s 0.92s cubic-bezier(.12,.88,.2,1) both;
+        }
+        .lyra-cutscene-overlay.theme-misa .cs-ring {
+            left: 50%;
+            top: 50%;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 3px solid #e0f2fe;
+            transform: translate(-50%, -50%) scale(0.1);
+            opacity: 0;
+            animation: misaShockRing 1.45s 0.96s cubic-bezier(.14,.85,.25,1) both;
+        }
+        .lyra-cutscene-overlay.theme-misa .cs-ring-secondary {
+            border-color: #c4b5fd;
+            border-style: dashed;
+            animation: misaShockRingAlt 1.5s 1.06s cubic-bezier(.14,.85,.25,1) both;
         }
         .lyra-cutscene-overlay.theme-misa .cs-dust {
-            left: var(--x);
-            top: var(--y);
-            color: var(--pulsar-color, #7dd3fc);
-            font-size: var(--size);
-            text-shadow: 0 0 16px currentColor;
+            left: var(--x, 50%);
+            top: var(--y, 50%);
+            color: var(--pulsar-color, #e0f2fe);
+            font-size: var(--size, 14px);
+            text-shadow: 0 0 14px currentColor, 0 0 28px #38bdf8;
             opacity: 0;
-            animation: csDustExplode 1.8s var(--delay) ease-out both;
+            animation: misaExplodeParticle 1.45s var(--delay, 980ms) cubic-bezier(.15,.85,.25,1) both;
         }
-        @keyframes csPulsarL {
-            0% { left: -35vw; opacity: 0; transform: translateY(-50%) scale(0.4); }
-            40% { opacity: 1; }
-            68% { left: 32vw; opacity: 1; transform: translateY(-50%) scale(1.25); }
-            100% { left: 36vw; opacity: 0; transform: translateY(-50%) scale(2.8); filter: blur(18px); }
+        @keyframes misaNebulaSurge {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+            45% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.08); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.75); }
         }
-        @keyframes csPulsarR {
-            0% { right: -35vw; opacity: 0; transform: translateY(-50%) scale(0.4); }
-            40% { opacity: 1; }
-            68% { right: 32vw; opacity: 1; transform: translateY(-50%) scale(1.25); }
-            100% { right: 36vw; opacity: 0; transform: translateY(-50%) scale(2.8); filter: blur(18px); }
+        @keyframes misaMagFieldSpin {
+            0% { opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(1.35); }
+            40% { opacity: 0.85; transform: translate(-50%, -50%) rotate(190deg) scale(0.82); }
+            55% { opacity: 1; transform: translate(-50%, -50%) rotate(280deg) scale(0.42); }
+            100% { opacity: 0; transform: translate(-50%, -50%) rotate(540deg) scale(2.4); }
         }
-        @keyframes csRingBlast {
-            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.1); box-shadow: 0 0 0 #38bdf8; }
-            30% { opacity: 1; box-shadow: 0 0 90px #38bdf8, inset 0 0 60px #a78bfa; }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(16); }
+        @keyframes misaPulsarLeftCycle {
+            0%   { left: -28vw; opacity: 0; transform: translateY(-50%) scale(0.55) rotate(-25deg); }
+            22%  { opacity: 1; transform: translateY(-50%) scale(0.95) rotate(65deg); }
+            50%  { left: 33vw; opacity: 1; transform: translateY(-50%) scale(1.18) rotate(240deg); }
+            58%  { left: 39vw; opacity: 1; transform: translateY(-50%) scale(1.35) rotate(320deg); }
+            100% { left: 42vw; opacity: 0; transform: translateY(-50%) scale(2.9) rotate(460deg); filter: blur(14px); }
+        }
+        @keyframes misaPulsarRightCycle {
+            0%   { right: -28vw; opacity: 0; transform: translateY(-50%) scale(0.55) rotate(25deg); }
+            22%  { opacity: 1; transform: translateY(-50%) scale(0.95) rotate(-65deg); }
+            50%  { right: 33vw; opacity: 1; transform: translateY(-50%) scale(1.18) rotate(-240deg); }
+            58%  { right: 39vw; opacity: 1; transform: translateY(-50%) scale(1.35) rotate(-320deg); }
+            100% { right: 42vw; opacity: 0; transform: translateY(-50%) scale(2.9) rotate(-460deg); filter: blur(14px); }
+        }
+        @keyframes misaJetSpinFast {
+            0%   { transform: rotate(0deg) scaleX(1); }
+            50%  { transform: rotate(180deg) scaleX(1.18); }
+            100% { transform: rotate(360deg) scaleX(1); }
+        }
+        @keyframes misaJetSpinReverse {
+            0%   { transform: rotate(360deg) scaleX(1); }
+            50%  { transform: rotate(180deg) scaleX(1.18); }
+            100% { transform: rotate(0deg) scaleX(1); }
+        }
+        @keyframes misaCoreDetonation {
+            0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.15); }
+            35%  { opacity: 1; transform: translate(-50%, -50%) scale(2.8); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(9.5); filter: blur(16px); }
+        }
+        @keyframes misaShockRing {
+            0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.15); box-shadow: 0 0 0 #38bdf8, inset 0 0 0 #ffffff; }
+            28%  { opacity: 1; box-shadow: 0 0 95px #38bdf8, inset 0 0 55px #ffffff; }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(15.5); }
+        }
+        @keyframes misaShockRingAlt {
+            0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.1) rotate(0deg); box-shadow: 0 0 0 #a78bfa; }
+            32%  { opacity: 0.95; box-shadow: 0 0 75px #a78bfa, 0 0 120px #38bdf8; }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(13) rotate(140deg); }
+        }
+        @keyframes misaExplodeParticle {
+            0%   { opacity: 0; transform: translate(-50%, -50%) translate(0, 0) scale(0.25) rotate(0deg); }
+            22%  { opacity: 1; transform: translate(-50%, -50%) translate(calc(var(--dx, 0px) * 0.25), calc(var(--dy, 0px) * 0.25)) scale(1.45) rotate(90deg); }
+            100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, 0px)) scale(0.5) rotate(300deg); filter: blur(3px); }
         }
 
         /* --- CUTSCENE NYRA: FOICE CORTANDO E SANGUE ESCORRENDO TELA INTEIRA --- */
@@ -1709,17 +1835,44 @@
                     });
                 }
             } else if (visualTheme === 'misa-rgb') {
-                add('cs-pulsar cs-pulsar-l');
-                add('cs-pulsar cs-pulsar-r');
+                add('cs-pulsar-nebula');
+                add('cs-pulsar-mag');
+
+                const pulsarLeft = add('cs-pulsar cs-pulsar-l');
+                const coreL = document.createElement('span');
+                coreL.className = 'cs-pulsar-core';
+                const jetsL = document.createElement('span');
+                jetsL.className = 'cs-pulsar-jets';
+                pulsarLeft.appendChild(jetsL);
+                pulsarLeft.appendChild(coreL);
+
+                const pulsarRight = add('cs-pulsar cs-pulsar-r');
+                const coreR = document.createElement('span');
+                coreR.className = 'cs-pulsar-core';
+                const jetsR = document.createElement('span');
+                jetsR.className = 'cs-pulsar-jets';
+                pulsarRight.appendChild(jetsR);
+                pulsarRight.appendChild(coreR);
+
+                add('cs-flash-core');
                 add('cs-ring');
-                const pulsarPalette = ['#e0f2fe', '#7dd3fc', '#38bdf8', '#c4b5fd', '#a78bfa'];
-                for (let i = 0; i < 36; i++) {
-                    add('cs-dust', i % 2 === 0 ? '✦' : '✧', {
-                        '--x': `${(i * 29) % 98}%`,
-                        '--y': `${(i * 41) % 96}%`,
-                        '--size': `${10 + (i % 4) * 5}px`,
+                add('cs-ring cs-ring-secondary');
+
+                const pulsarPalette = ['#ffffff', '#e0f2fe', '#7dd3fc', '#38bdf8', '#c4b5fd', '#a78bfa'];
+                const glyphs = ['✦', '✧', '⋆', '•'];
+                for (let i = 0; i < 54; i++) {
+                    const angle = (i / 54) * Math.PI * 2 + ((i % 7) * 0.09);
+                    const radius = 140 + (i % 6) * 68;
+                    const dx = `${Math.round(Math.cos(angle) * radius)}px`;
+                    const dy = `${Math.round(Math.sin(angle) * radius)}px`;
+                    add('cs-dust', glyphs[i % glyphs.length], {
+                        '--x': '50%',
+                        '--y': '50%',
+                        '--dx': dx,
+                        '--dy': dy,
+                        '--size': `${11 + (i % 4) * 5}px`,
                         '--pulsar-color': pulsarPalette[i % pulsarPalette.length],
-                        '--delay': `${350 + (i % 9) * 65}ms`
+                        '--delay': `${940 + (i % 10) * 48}ms`
                     });
                 }
             } else if (visualTheme === 'nyra-blood') {
@@ -1863,7 +2016,7 @@
 
         function playFullScreenCutscene(visualTheme, mode, onMidpoint, onComplete) {
             const overlay = document.getElementById('lyraCutsceneOverlay');
-            const duration = visualTheme === 'default' ? 950 : 1950;
+            const duration = visualTheme === 'default' ? 950 : (visualTheme === 'misa-rgb' ? 2550 : 1950);
             const midpoint = Math.round(duration * 0.56);
 
             overlay.classList.remove(
