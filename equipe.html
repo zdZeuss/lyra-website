@@ -2240,6 +2240,69 @@
         .theme-yuna #profileModalName { color:#fffdf2; text-shadow:0 0 10px #fff,0 0 24px rgba(255,248,214,.9); }
         .theme-vanilla #profileModalName { color:#ff0000; text-shadow:0 0 10px #ff0000,0 0 22px rgba(255,0,0,.85); }
 
+    
+        /* REFINO 2 — intensidade do glitch, entrada RGB completa e sincronia da neve. */
+
+        /* Yuki: glitch agressivo e contínuo durante todo o playback, não apenas no fim. */
+        .profile-modal-card.theme-yuki #profileModalBio .profile-modal-bio-char {
+            opacity:1!important;
+            animation:yukiFullTimeGlitch 1.15s steps(1,end) var(--char-delay,0ms) infinite!important;
+            display:inline-block;
+            transform-origin:center;
+            will-change:opacity,transform,filter,clip-path,text-shadow;
+        }
+        @keyframes yukiFullTimeGlitch {
+            0% { opacity:1; transform:translate(0,0) skewX(0); clip-path:inset(0); filter:none; text-shadow:0 0 6px #a855f7; }
+            7% { opacity:.22; transform:translate(-4px,-3px) skewX(-22deg); clip-path:inset(18% 0 48% 0); filter:contrast(3); text-shadow:5px 0 #a855f7,-5px 0 #22d3ee; }
+            13% { opacity:1; transform:translate(5px,2px) skewX(18deg) scaleY(1.18); clip-path:inset(0 0 58% 0); filter:brightness(2.8); text-shadow:-5px 0 #a855f7,5px 0 #22d3ee; }
+            19% { opacity:.08; transform:translate(-3px,4px) scaleY(.58); clip-path:inset(55% 0 8% 0); filter:blur(1.2px); text-shadow:4px 0 #a855f7,-4px 0 #22d3ee; }
+            25% { opacity:1; transform:translate(3px,-2px) skewX(-12deg); clip-path:inset(0); filter:brightness(2.4); text-shadow:0 0 15px #a855f7,3px 0 #22d3ee; }
+            32% { opacity:.35; transform:translate(-6px,1px) scaleX(1.22); clip-path:inset(32% 0 25% 0); filter:contrast(3.2); text-shadow:-6px 0 #a855f7,6px 0 #22d3ee; }
+            39% { opacity:1; transform:translate(4px,-3px) scaleY(1.25); clip-path:inset(0 0 12% 0); filter:brightness(2); }
+            47% { opacity:.12; transform:translate(2px,3px) skewX(24deg); clip-path:inset(8% 0 65% 0); filter:blur(.8px); }
+            54% { opacity:1; transform:translate(-4px,0) skewX(-16deg); clip-path:inset(0); filter:brightness(2.5); text-shadow:5px 0 #22d3ee,-5px 0 #a855f7; }
+            62% { opacity:.28; transform:translate(6px,2px) scaleX(.82); clip-path:inset(42% 0 20% 0); filter:contrast(3); }
+            69% { opacity:1; transform:translate(-2px,-3px) scaleY(1.16); clip-path:inset(0); filter:brightness(2.2); text-shadow:0 0 18px #a855f7,3px 0 #22d3ee; }
+            77% { opacity:.16; transform:translate(3px,4px) skewX(20deg); clip-path:inset(15% 0 52% 0); filter:blur(1px); }
+            85% { opacity:1; transform:translate(-5px,1px) skewX(-18deg); clip-path:inset(0 0 35% 0); filter:brightness(2.8); text-shadow:-5px 0 #a855f7,5px 0 #22d3ee; }
+            92% { opacity:.42; transform:translate(4px,-2px) scaleY(.8); clip-path:inset(60% 0 0 0); filter:contrast(3); }
+            100% { opacity:1; transform:translate(0,0); clip-path:inset(0); filter:none; text-shadow:0 0 6px #a855f7; }
+        }
+
+        /* Misa: a entrada RGB acompanha todas as letras até a última, sem cortar o fim. */
+        .profile-modal-card.theme-misa #profileModalBio .profile-modal-bio-char {
+            opacity:0;
+            animation-name:misaFullRgbGlyphIn!important;
+            animation-duration:1.05s!important;
+            animation-timing-function:cubic-bezier(.18,.72,.2,1)!important;
+            animation-delay:var(--char-delay,0ms)!important;
+            animation-iteration-count:1!important;
+            animation-fill-mode:forwards!important;
+            display:inline-block;
+        }
+        @keyframes misaFullRgbGlyphIn {
+            0% { opacity:0; transform:translateY(7px) scale(.72); color:#ff2a85; filter:blur(5px); text-shadow:0 0 16px #ff2a85; }
+            24% { opacity:1; transform:translateY(-2px) scale(1.12); color:#22d3ee; filter:blur(0); text-shadow:0 0 16px #22d3ee; }
+            48% { opacity:1; transform:translateY(1px) scale(.96); color:#c084fc; text-shadow:0 0 16px #c084fc; }
+            72% { opacity:1; transform:translateY(-1px) scale(1.04); color:#4ade80; text-shadow:0 0 16px #4ade80; }
+            100% { opacity:1; transform:none; color:inherit; filter:none; text-shadow:0 0 7px var(--misa-rgb); }
+        }
+
+        /* Yuko: o texto e os flocos usam o mesmo relógio de 9,5s.
+           A revelação acontece no início da queda, sem atraso letra a letra. */
+        .profile-modal-card.theme-yuko #profileModalBio .profile-modal-bio-char {
+            opacity:1!important;
+            animation:yukoSnowSynchronized 9.5s cubic-bezier(.16,.8,.2,1) 0ms infinite!important;
+            display:inline-block;
+            will-change:opacity,transform,filter,text-shadow;
+        }
+        @keyframes yukoSnowSynchronized {
+            0%, 5% { opacity:0; transform:translateY(-13px) scale(.82); filter:blur(8px); color:#eaffff; text-shadow:0 0 22px #67e8f9,0 0 34px #38bdf8; }
+            11% { opacity:1; transform:translateY(2px) scale(1.1); filter:blur(0); color:#dffcff; text-shadow:0 0 15px #a5f3fc,0 0 25px #22d3ee; }
+            17% { opacity:1; transform:translateY(-1px) scale(1); color:#bff7ff; text-shadow:0 0 12px #67e8f9; }
+            24%, 100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 7px rgba(103,232,249,.4); }
+        }
+
     </style>
 </head>
 <body>
