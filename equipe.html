@@ -248,7 +248,24 @@
         }
 
         .base-font { font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 700; }
-        .name-yuki { color: #a855f7; text-shadow: 0 0 8px rgba(168, 85, 247, 0.6); }
+        @keyframes yukiGridCardLed {
+            0%, 100% {
+                border-color: rgba(168, 85, 247, 0.85);
+                box-shadow: 0 0 20px rgba(168, 85, 247, 0.28);
+            }
+            50% {
+                border-color: rgba(14, 14, 20, 0.96);
+                box-shadow: 0 0 18px rgba(0, 0, 0, 0.9);
+            }
+        }
+        .team-card[data-member-id="yuki"] {
+            animation: yukiGridCardLed 4.4s ease-in-out infinite;
+        }
+        .name-yuki {
+            color: #a855f7;
+            text-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
+            animation: yukiNameSmoothLed 4.4s ease-in-out infinite;
+        }
 
         @keyframes pcLedVibrant {
             0%   { color: #ff2a85; text-shadow: 0 0 10px #ff2a85, 0 0 20px rgba(255, 42, 133, 0.7); }
@@ -283,7 +300,11 @@
             text-shadow: 0 0 10px #ff0000, 0 0 22px rgba(255, 0, 0, 0.85);
         }
 
-        .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; }
+        @keyframes yukiBarSmoothLed {
+            0%, 100% { background-color: #a855f7; box-shadow: 0 0 10px #a855f7; }
+            50% { background-color: #09090d; box-shadow: 0 0 8px rgba(0, 0, 0, 0.95); }
+        }
+        .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; animation: yukiBarSmoothLed 4.4s ease-in-out infinite; }
 
         @keyframes pcLedBarSync {
             0%   { background-color: #ff2a85; box-shadow: 0 0 10px #ff2a85, 0 0 18px rgba(255, 42, 133, 0.75); }
@@ -318,7 +339,7 @@
         }
 
         .team-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
-        .icon-yuki { color: #a855f7; }
+        .icon-yuki { color: #a855f7; animation: yukiNameSmoothLed 4.4s ease-in-out infinite; }
         .icon-jpedro { color: #facc15; }
         .icon-wd { color: #38bdf8; }
         .icon-yuna { color: #fff8d6; text-shadow: 0 0 10px #fff; }
@@ -888,84 +909,119 @@
         }
 
         /* --- MOLDURAS DOS AVATARES --- */
-        @keyframes yukiSmoothLedCycle {
-            0%, 100% {
-                border-color: #a855f7;
-                box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.85), 0 0 18px rgba(147, 51, 234, 0.85), 0 10px 24px rgba(0, 0, 0, 0.85);
+        @keyframes yukiFrameOuterOrbit {
+            0% {
+                transform: rotate(0deg) scale(1);
+                border-color: #a855f7 #09090d #a855f7 #09090d;
+                box-shadow: 0 0 16px rgba(168, 85, 247, 0.8), inset 0 0 8px rgba(168, 85, 247, 0.35);
             }
             50% {
-                border-color: #16161d;
-                box-shadow: 0 0 0 2px rgba(10, 10, 14, 0.95), 0 0 16px rgba(0, 0, 0, 0.95), 0 10px 24px rgba(0, 0, 0, 0.85);
+                transform: rotate(180deg) scale(1.03);
+                border-color: #09090d #a855f7 #09090d #a855f7;
+                box-shadow: 0 0 16px rgba(9, 9, 13, 0.95), inset 0 0 8px rgba(168, 85, 247, 0.25);
+            }
+            100% {
+                transform: rotate(360deg) scale(1);
+                border-color: #a855f7 #09090d #a855f7 #09090d;
+                box-shadow: 0 0 16px rgba(168, 85, 247, 0.8), inset 0 0 8px rgba(168, 85, 247, 0.35);
             }
         }
 
-        @keyframes yukiSmoothRingCycle {
-            0%, 100% {
-                border-color: rgba(192, 132, 252, 0.9);
-                box-shadow: 0 0 14px rgba(168, 85, 247, 0.75);
+        @keyframes yukiFrameInnerCounterOrbit {
+            0% {
+                transform: rotate(360deg);
+                border-color: #09090d #c084fc #09090d #c084fc;
             }
             50% {
-                border-color: rgba(24, 24, 32, 0.9);
-                box-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
+                transform: rotate(180deg);
+                border-color: #c084fc #09090d #c084fc #09090d;
+            }
+            100% {
+                transform: rotate(0deg);
+                border-color: #09090d #c084fc #09090d #c084fc;
             }
         }
 
-        @keyframes yukiSmoothMarkCycle {
+        @keyframes yukiAngerPulseSwap {
             0%, 100% {
-                color: #a855f7;
-                text-shadow: 0 0 12px rgba(168, 85, 247, 0.9), 0 0 22px rgba(126, 34, 206, 0.7);
+                transform: translate(0, 0) scale(1) rotate(0deg);
+                filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.95)) drop-shadow(0 0 16px rgba(126, 34, 206, 0.75));
+            }
+            25% {
+                transform: translate(1px, -1px) scale(1.1) rotate(4deg);
             }
             50% {
-                color: #09090d;
-                text-shadow: 0 0 10px rgba(0, 0, 0, 0.95), 0 0 2px rgba(168, 85, 247, 0.35);
+                transform: translate(0, 0) scale(1.04) rotate(0deg);
+                filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 4px rgba(168, 85, 247, 0.55));
+            }
+            75% {
+                transform: translate(-1px, 1px) scale(1.09) rotate(-3deg);
             }
         }
 
         @keyframes yukiCardSmoothLed {
             0%, 100% {
-                border-color: rgba(168, 85, 247, 0.88);
-                box-shadow: 0 0 24px rgba(168, 85, 247, 0.35), 0 26px 65px rgba(0, 0, 0, 0.85);
+                border-color: rgba(168, 85, 247, 0.92);
+                box-shadow: 0 0 26px rgba(168, 85, 247, 0.42), 0 26px 65px rgba(0, 0, 0, 0.88);
             }
             50% {
-                border-color: rgba(18, 18, 24, 0.96);
-                box-shadow: 0 0 22px rgba(0, 0, 0, 0.92), 0 26px 65px rgba(0, 0, 0, 0.85);
+                border-color: rgba(14, 14, 20, 0.98);
+                box-shadow: 0 0 24px rgba(0, 0, 0, 0.95), 0 26px 65px rgba(0, 0, 0, 0.88);
             }
         }
 
         @keyframes yukiNameSmoothLed {
             0%, 100% {
                 color: #a855f7;
-                text-shadow: 0 0 10px rgba(168, 85, 247, 0.75), 0 0 20px rgba(126, 34, 206, 0.55);
+                text-shadow: 0 0 10px rgba(168, 85, 247, 0.8), 0 0 22px rgba(126, 34, 206, 0.6);
             }
             50% {
-                color: #0a0a0e;
-                text-shadow: 0 0 8px rgba(0, 0, 0, 0.9), 0 0 2px rgba(168, 85, 247, 0.4);
+                color: #09090d;
+                text-shadow: 0 0 8px rgba(0, 0, 0, 0.95), 0 0 3px rgba(168, 85, 247, 0.45);
             }
         }
 
         .theme-yuki .profile-modal-avatar-wrap {
-            width: 98px;
-            height: 98px;
-            padding: 3px;
-            border: 3px solid #a855f7;
-            box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.85), 0 0 18px rgba(147, 51, 234, 0.85), 0 10px 24px rgba(0, 0, 0, 0.85);
-            animation: yukiSmoothLedCycle 4.2s ease-in-out infinite;
-        }
-        .theme-yuki .profile-modal-avatar-wrap::before {
-            inset: -7px;
-            border: 2.5px solid rgba(192, 132, 252, 0.9);
+            width: 100px;
+            height: 100px;
+            padding: 6px;
             border-radius: 50%;
-            box-shadow: 0 0 14px rgba(168, 85, 247, 0.75);
-            animation: yukiSmoothRingCycle 4.2s ease-in-out infinite;
+            background: #09090d;
+            border: 3px solid #a855f7;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.65), 0 10px 24px rgba(0, 0, 0, 0.9);
+            animation: yukiCardSmoothLed 4.4s ease-in-out infinite;
         }
+
+        .theme-yuki .profile-modal-avatar-wrap::before {
+            content: "";
+            inset: -8px;
+            border-radius: 50%;
+            border: 4px solid #a855f7;
+            border-color: #a855f7 #09090d #a855f7 #09090d;
+            background: transparent;
+            box-shadow:
+                inset 0 0 0 3px #09090d,
+                inset 0 0 0 5px rgba(192, 132, 252, 0.85),
+                0 0 18px rgba(168, 85, 247, 0.75);
+            animation: yukiFrameOuterOrbit 5.5s linear infinite;
+        }
+
         .theme-yuki .profile-modal-avatar-wrap::after {
-            content: "💢";
-            top: -12px;
-            right: -12px;
-            font-size: 26px;
-            line-height: 1;
-            filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.85));
-            animation: yukiSmoothMarkCycle 4.2s ease-in-out infinite;
+            content: "";
+            top: -16px;
+            right: -14px;
+            width: 34px;
+            height: 34px;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g fill='none' stroke='%23a855f7' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'><path d='M24 24 C17 18, 12 10, 14 7 C17 5, 23 11, 24 24 Z'/><path d='M40 24 C47 18, 52 10, 50 7 C47 5, 41 11, 40 24 Z'/><path d='M24 40 C17 46, 12 54, 14 57 C17 59, 23 53, 24 40 Z'/><path d='M40 40 C47 46, 52 54, 50 57 C47 59, 41 53, 40 40 Z'/></g></svg>");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+            animation: yukiAngerPulseSwap 4.4s ease-in-out infinite;
+        }
+
+        .theme-yuki .profile-modal-avatar {
+            border-width: 2px;
+            animation: yukiFrameInnerCounterOrbit 5.5s linear infinite;
         }
 
         .theme-misa .profile-modal-avatar-wrap {
