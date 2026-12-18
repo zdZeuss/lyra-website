@@ -1,3089 +1,3613 @@
 <!DOCTYPE html>
+
 <html lang="pt-BR">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Lyra — Central & Equipe</title>
+
     <link rel="icon" type="image/png" href="logo.png">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
     <style>
+
         :root {
+
             --bg-dark: #05060b;
+
             --card-bg: rgba(15, 17, 26, 0.9);
+
             --primary: #a855f7;
+
             --secondary: #00f2fe;
+
             --accent: #ec4899;
+
             --text-main: #ffffff;
+
             --text-muted: #94a3b8;
+
         }
+
+
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
 
+
+
         body {
+
             background-color: var(--bg-dark);
+
             color: var(--text-main);
+
             overflow-x: hidden;
+
             min-height: 100vh;
+
             position: relative;
+
         }
+
+
+
 
 
         .lyra-exit-screen {
+
             position: fixed;
+
             inset: 0;
+
             background: #000000;
+
             z-index: 9999;
+
             display: flex;
+
             flex-direction: column;
+
             align-items: center;
+
             justify-content: center;
+
             gap: 14px;
+
             opacity: 0;
+
             visibility: hidden;
+
             pointer-events: none;
+
             transition: opacity 0.45s ease, visibility 0.45s ease;
+
         }
+
+
 
         .lyra-exit-screen.is-active {
+
             opacity: 1;
+
             visibility: visible;
+
             pointer-events: all;
+
         }
+
+
 
         .lyra-exit-logo {
+
             width: 96px;
+
             height: 96px;
+
             object-fit: contain;
+
             filter: grayscale(100%) brightness(1.4) contrast(1.25) drop-shadow(0 0 24px rgba(255, 255, 255, 0.75));
+
         }
+
+
 
         .lyra-exit-label {
+
             font-family: 'Outfit', sans-serif;
+
             font-size: 0.9rem;
+
             letter-spacing: 3px;
+
             text-transform: uppercase;
+
             color: #ffffff;
+
             text-shadow: 0 0 14px rgba(255, 255, 255, 0.5);
+
         }
+
+
 
         .bg-overlay {
+
             position: fixed;
+
             top: 0;
+
             left: 0;
+
             width: 100vw;
+
             height: 100vh;
+
             background: radial-gradient(circle at 50% 30%, rgba(168, 85, 247, 0.12) 0%, rgba(5, 6, 11, 0.95) 70%);
+
             z-index: -2;
+
         }
+
+
 
         #particles-canvas {
+
             position: fixed;
+
             top: 0;
+
             left: 0;
+
             width: 100vw;
+
             height: 100vh;
+
             z-index: -1;
+
             pointer-events: none;
+
         }
+
+
 
         nav {
+
             display: flex;
+
             justify-content: space-between;
+
             align-items: center;
+
             padding: 18px 8%;
+
             backdrop-filter: blur(12px);
+
             background: rgba(5, 6, 11, 0.8);
+
             position: sticky;
+
             top: 0;
+
             z-index: 100;
+
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
             flex-wrap: wrap;
+
             gap: 14px;
+
         }
+
+
 
         .logo {
+
             display: inline-flex;
+
             align-items: center;
+
             gap: 12px;
+
             font-family: 'Outfit', sans-serif;
+
             font-weight: 800;
+
             font-size: 1.75rem;
+
             line-height: 1;
+
         }
+
+
 
         .logo-img {
+
             height: 44px;
+
             width: auto;
+
             max-width: 68px;
+
             object-fit: contain;
+
             display: block;
+
             filter: drop-shadow(0 0 14px rgba(0, 242, 254, 0.45));
+
         }
+
+
 
         .logo-text {
+
             font-size: 1.75rem;
+
             line-height: 1;
+
             background: linear-gradient(135deg, var(--secondary), var(--primary));
+
             -webkit-background-clip: text;
+
             -webkit-text-fill-color: transparent;
+
         }
+
+
 
         .nav-links {
+
             display: flex;
+
             gap: 20px;
+
             align-items: center;
+
             flex-wrap: wrap;
+
         }
 
+
+
         .btn-back {
+
             text-decoration: none;
+
             color: var(--text-muted);
+
             font-weight: 500;
+
             transition: color 0.3s;
+
         }
+
+
 
         .btn-back:hover { color: var(--text-main); }
 
+
+
         .btn-primary {
+
             background: linear-gradient(135deg, var(--primary), var(--accent));
+
             color: white;
+
             padding: 10px 22px;
+
             border-radius: 50px;
+
             text-decoration: none;
+
             font-weight: 600;
+
             transition: transform 0.2s, box-shadow 0.2s;
+
             box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+
         }
+
+
 
         .btn-primary:hover {
+
             transform: translateY(-2px);
+
             box-shadow: 0 6px 20px rgba(168, 85, 247, 0.6);
+
         }
+
+
 
         .hero {
+
             text-align: center;
+
             padding: 70px 20px 30px 20px;
+
         }
+
+
 
         .hero h1 {
+
             font-family: 'Outfit', sans-serif;
+
             font-size: 2.8rem;
+
             margin-bottom: 15px;
+
             background: linear-gradient(to right, #fff, var(--text-muted));
+
             -webkit-background-clip: text;
+
             -webkit-text-fill-color: transparent;
+
         }
+
+
 
         .team-container {
+
             max-width: 1100px;
+
             margin: 20px auto 80px auto;
+
             padding: 0 20px;
+
         }
+
+
 
         .team-grid {
+
             display: grid;
+
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+
             gap: 25px;
+
         }
+
+
 
         .tribute-cta-wrap {
+
             margin-top: 38px;
+
             display: flex;
+
             justify-content: center;
+
         }
+
+
 
         .btn-mary-bottom {
+
             display: inline-flex;
+
             align-items: center;
+
             gap: 10px;
+
             padding: 13px 26px;
+
             border-radius: 999px;
+
             border: 1px solid rgba(255, 255, 255, 0.24);
+
             background: rgba(15, 17, 26, 0.92);
+
             color: #ffffff;
+
             text-decoration: none;
+
             font-weight: 600;
+
             font-size: 0.95rem;
+
             cursor: pointer;
+
             transition: transform 0.2s, border-color 0.2s, background 0.2s;
+
         }
+
+
 
         .btn-mary-bottom:hover {
+
             transform: translateY(-2px);
+
             border-color: rgba(255, 255, 255, 0.45);
+
             background: rgba(255, 255, 255, 0.08);
+
         }
+
+
 
         .team-card {
+
             background: var(--card-bg);
+
             border: 1px solid rgba(255, 255, 255, 0.08);
+
             border-radius: 16px;
+
             padding: 24px;
+
             position: relative;
+
             transition: transform 0.3s, border-color 0.3s;
+
             backdrop-filter: blur(5px);
+
             cursor: pointer;
+
             user-select: none;
+
         }
+
+
 
         .team-card:hover {
+
             transform: translateY(-5px);
+
             border-color: rgba(168, 85, 247, 0.4);
+
         }
+
+
 
         .team-card .header-info {
+
             display: flex;
+
             align-items: center;
+
             gap: 12px;
+
             margin-bottom: 12px;
+
         }
+
+
 
         .team-card i, .team-card span {
+
             font-size: 1.2rem;
+
             line-height: 1;
+
         }
+
+
 
         .base-font { font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 700; }
+
         @keyframes yukiGridCardLed {
+
             0%, 100% {
+
                 border-color: #a855f7;
+
                 box-shadow: 0 0 20px rgba(168, 85, 247, 0.34);
+
             }
+
             50% {
+
                 border-color: #000000;
+
                 box-shadow: 0 0 18px rgba(0, 0, 0, 0.95);
+
             }
+
         }
+
         .team-card[data-member-id="yuki"] {
-            animation: yukiGridCardLed 4.4s ease-in-out 0s infinite;
+
+            animation: yukiGridCardLed 3.8s ease-in-out 0s infinite;
+
         }
+
         .name-yuki {
+
             color: #a855f7;
+
             text-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
-            animation: yukiNameSmoothLed 4.4s ease-in-out 0s infinite;
+
+            animation: yukiNameSmoothLed 3.8s ease-in-out 0s infinite;
+
         }
+
+
 
         @keyframes pcLedVibrant {
+
             0%   { color: #ff2a85; text-shadow: 0 0 10px #ff2a85, 0 0 20px rgba(255, 42, 133, 0.7); }
+
             25%  { color: #c084fc; text-shadow: 0 0 10px #c084fc, 0 0 20px rgba(192, 132, 252, 0.7); }
+
             50%  { color: #22d3ee; text-shadow: 0 0 10px #22d3ee, 0 0 20px rgba(34, 211, 238, 0.7); }
+
             75%  { color: #fbbf24; text-shadow: 0 0 10px #fbbf24, 0 0 20px rgba(251, 191, 36, 0.7); }
+
             100% { color: #ff2a85; text-shadow: 0 0 10px #ff2a85, 0 0 20px rgba(255, 42, 133, 0.7); }
+
         }
+
         .name-misa, .icon-misa {
+
             display: inline-block;
+
             animation: pcLedVibrant 4.2s linear infinite;
+
         }
+
+
 
         @keyframes ledYukoAnim {
+
             0%, 100% { color: #00fffc; text-shadow: 0 0 10px #00fffc, 0 0 20px rgba(0, 255, 252, 0.8); }
+
             50% { color: #007bff; text-shadow: 0 0 10px #007bff, 0 0 20px rgba(0, 123, 255, 0.8); }
+
         }
+
         .name-yuko, .icon-yuko { animation: ledYukoAnim 6s ease-in-out infinite; }
 
+
+
         .name-jpedro { color: #facc15; text-shadow: 0 0 8px rgba(250, 204, 21, 0.6); }
+
         .name-wd { color: #38bdf8; text-shadow: 0 0 8px rgba(56, 189, 248, 0.6); }
+
         .name-yuna { color: #fffdf2; text-shadow: 0 0 10px #fff, 0 0 24px rgba(255, 248, 214, 0.9); }
 
+
+
         @keyframes ledNyra {
+
             0%, 25%, 100% { color: #ffffff; text-shadow: 0 0 10px rgba(255, 255, 255, 0.75); }
+
             50%, 75% { color: #000000; text-shadow: 0 0 1px rgba(255, 255, 255, 0.35); }
+
         }
+
         .name-nyra, .icon-nyra { animation: ledNyra 4.2s linear infinite; }
 
+
+
         .name-vanilla {
+
             color: #ff0000;
+
             text-shadow: 0 0 10px #ff0000, 0 0 22px rgba(255, 0, 0, 0.85);
+
         }
+
+
 
         @keyframes yukiBarSmoothLed {
+
             0%, 100% { background-color: #a855f7; box-shadow: 0 0 10px #a855f7; }
+
             50% { background-color: #000000; box-shadow: 0 0 8px rgba(0, 0, 0, 0.95); }
+
         }
-        .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; animation: yukiBarSmoothLed 4.4s ease-in-out 0s infinite; }
+
+        .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; animation: yukiBarSmoothLed 3.8s ease-in-out 0s infinite; }
+
+
 
         @keyframes pcLedBarSync {
+
             0%   { background-color: #ff2a85; box-shadow: 0 0 10px #ff2a85, 0 0 18px rgba(255, 42, 133, 0.75); }
+
             25%  { background-color: #c084fc; box-shadow: 0 0 10px #c084fc, 0 0 18px rgba(192, 132, 252, 0.75); }
+
             50%  { background-color: #22d3ee; box-shadow: 0 0 10px #22d3ee, 0 0 18px rgba(34, 211, 238, 0.75); }
+
             75%  { background-color: #fbbf24; box-shadow: 0 0 10px #fbbf24, 0 0 18px rgba(251, 191, 36, 0.75); }
+
             100% { background-color: #ff2a85; box-shadow: 0 0 10px #ff2a85, 0 0 18px rgba(255, 42, 133, 0.75); }
+
         }
+
         .bar-misa {
+
             height: 2.5px;
+
             animation: pcLedBarSync 4.2s linear infinite;
+
             margin: 12px 0 14px 0;
+
             border-radius: 2px;
+
         }
+
+
 
         @keyframes barYukoAnim {
+
             0%, 100% { background-color: #00fffc; box-shadow: 0 0 10px #00fffc, 0 0 18px rgba(0, 255, 252, 0.8); }
+
             50% { background-color: #007bff; box-shadow: 0 0 10px #007bff, 0 0 18px rgba(0, 123, 255, 0.8); }
+
         }
+
         .bar-yuko { height: 2px; animation: barYukoAnim 6s ease-in-out infinite; margin: 12px 0 14px 0; border-radius: 2px; }
 
+
+
         .bar-jpedro { height: 2px; background-color: #facc15; box-shadow: 0 0 8px #facc15; margin: 12px 0 14px 0; border-radius: 2px; }
+
         .bar-wd { height: 2px; background-color: #38bdf8; box-shadow: 0 0 8px #38bdf8; margin: 12px 0 14px 0; border-radius: 2px; }
+
         .bar-yuna { height: 2px; background-color: #fff8d6; box-shadow: 0 0 10px #fff8d6; margin: 12px 0 14px 0; border-radius: 2px; }
+
         .bar-nyra { height: 2px; background-color: #b00020; box-shadow: 0 0 8px #b00020; margin: 12px 0 14px 0; border-radius: 2px; }
+
         .bar-vanilla {
+
             height: 2px;
+
             background-color: #ff0000;
+
             box-shadow: 0 0 10px #ff0000, 0 0 18px rgba(255, 0, 0, 0.8);
+
             margin: 12px 0 14px 0;
+
             border-radius: 2px;
+
         }
+
+
 
         .team-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
-        .icon-yuki { color: #a855f7; animation: yukiNameSmoothLed 4.4s ease-in-out 0s infinite; }
+
+        .icon-yuki { color: #a855f7; animation: yukiNameSmoothLed 3.8s ease-in-out 0s infinite; }
+
         .icon-jpedro { color: #facc15; }
+
         .icon-wd { color: #38bdf8; }
+
         .icon-yuna { color: #fff8d6; text-shadow: 0 0 10px #fff; }
+
         .icon-vanilla {
+
             color: #ff0000;
+
             text-shadow: 0 0 10px #ff0000, 0 0 20px rgba(255, 0, 0, 0.85);
+
         }
+
+
 
         @keyframes misaAvatarSync {
+
             0%   { border-color: #ff2a85; box-shadow: 0 0 14px rgba(255, 42, 133, 0.75); }
+
             25%  { border-color: #c084fc; box-shadow: 0 0 14px rgba(192, 132, 252, 0.75); }
+
             50%  { border-color: #22d3ee; box-shadow: 0 0 14px rgba(34, 211, 238, 0.75); }
+
             75%  { border-color: #fbbf24; box-shadow: 0 0 14px rgba(251, 191, 36, 0.75); }
+
             100% { border-color: #ff2a85; box-shadow: 0 0 14px rgba(255, 42, 133, 0.75); }
+
         }
+
+
 
         @keyframes misaBoxSync {
+
             0%   { border-color: rgba(255, 42, 133, 0.35); background: rgba(255, 42, 133, 0.05); }
+
             25%  { border-color: rgba(192, 132, 252, 0.35); background: rgba(192, 132, 252, 0.05); }
+
             50%  { border-color: rgba(34, 211, 238, 0.35); background: rgba(34, 211, 238, 0.05); }
+
             75%  { border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.05); }
+
             100% { border-color: rgba(255, 42, 133, 0.35); background: rgba(255, 42, 133, 0.05); }
+
         }
+
+
 
         @keyframes yukoAvatarSync {
+
             0%, 100% { border-color: #00fffc; box-shadow: 0 0 14px rgba(0, 255, 252, 0.75); }
+
             50%      { border-color: #007bff; box-shadow: 0 0 14px rgba(0, 123, 255, 0.75); }
+
         }
+
+
 
         @keyframes yukoBoxSync {
+
             0%, 100% { border-color: rgba(0, 255, 252, 0.35); background: rgba(0, 255, 252, 0.05); }
+
             50%      { border-color: rgba(0, 123, 255, 0.35); background: rgba(0, 123, 255, 0.05); }
+
         }
+
+
 
         /* =====================================================================
-           CUTSCENE OVERLAY FULL-SCREEN (100vw x 100vh)
-           ===================================================================== */
-        .lyra-cutscene-overlay { display:none !important;
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 350;
-            pointer-events: none;
-            opacity: 0;
-            visibility: hidden;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: transparent;
-        }
 
-        .lyra-cutscene-overlay.is-active {
-            opacity: 1;
-            visibility: visible;
-            pointer-events: all;
-        }
-
-        .lyra-cutscene-bg {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-        }
-
-        .lyra-cutscene-stage {
-            position: relative;
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
-            pointer-events: none;
-        }
-
-        .lyra-cutscene-stage > span {
-            position: absolute;
-            display: block;
-            pointer-events: none;
-        }
-
-        /* --- CUTSCENE YUKI: LUA & ESTRELA (☪) TELA INTEIRA --- */
-        .lyra-cutscene-overlay.theme-yuki .lyra-cutscene-bg {
-            background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.38), rgba(5, 3, 14, 0.94) 72%);
-            animation: csBgFlash 2.2s ease both;
-        }
-        .lyra-cutscene-overlay.theme-yuki .cs-moon {
-            top: 50%;
-            left: -25vw;
-            font-size: clamp(7rem, 22vw, 15rem);
-            color: #f3e8ff;
-            text-shadow: 0 0 28px #fff, 0 0 70px #a855f7, 0 0 120px #7c3aed;
-            transform: translateY(-50%);
-        }
-        .lyra-cutscene-overlay.theme-yuki .cs-star {
-            top: 50%;
-            right: -25vw;
-            font-size: clamp(5rem, 16vw, 11rem);
-            color: #fff;
-            text-shadow: 0 0 28px #fff, 0 0 70px #c084fc, 0 0 120px #7c3aed;
-            transform: translateY(-50%);
-        }
-        .lyra-cutscene-overlay.theme-yuki.is-open-cs .cs-moon {
-            animation: csYukiMoonIn 1.9s cubic-bezier(.16,.84,.2,1) both;
-        }
-        .lyra-cutscene-overlay.theme-yuki.is-open-cs .cs-star {
-            animation: csYukiStarIn 1.9s cubic-bezier(.16,.84,.2,1) both;
-        }
-        .lyra-cutscene-overlay.theme-yuki.is-close-cs .cs-moon {
-            animation: csYukiMoonClose 2.2s cubic-bezier(.5,0,.2,1) both;
-        }
-        .lyra-cutscene-overlay.theme-yuki.is-close-cs .cs-star {
-            animation: csYukiStarClose 2.2s cubic-bezier(.5,0,.2,1) both;
-        }
-        .lyra-cutscene-overlay.theme-yuki .cs-dust {
-            left: var(--x);
-            top: var(--y);
-            color: #e9d5ff;
-            font-size: var(--size);
-            text-shadow: 0 0 14px #a855f7;
-            opacity: 0;
-            animation: csDustExplode 1.6s var(--delay) ease-out both;
-        }
-        @keyframes csYukiMoonIn {
-            0% { left: -25vw; opacity: 0; transform: translateY(-50%) rotate(-45deg) scale(0.4); }
-            35% { opacity: 1; }
-            72% { left: 40vw; opacity: 1; transform: translateY(-50%) rotate(-8deg) scale(1.08); }
-            100% { left: 43vw; opacity: 0; transform: translateY(-50%) rotate(0deg) scale(1.8); }
-        }
-        @keyframes csYukiStarIn {
-            0% { right: -25vw; opacity: 0; transform: translateY(-50%) rotate(90deg) scale(0.4); }
-            35% { opacity: 1; }
-            72% { right: 41vw; opacity: 1; transform: translateY(-50%) rotate(12deg) scale(1.08); }
-            100% { right: 44vw; opacity: 0; transform: translateY(-50%) rotate(0deg) scale(1.8); }
-        }
-        @keyframes csYukiMoonClose {
-            0% { left: 42vw; opacity: 0.2; transform: translateY(-50%) scale(0.6); }
-            35% { left: 10vw; opacity: 1; transform: translateY(-50%) scale(2.1) rotate(-25deg); }
-            70% { left: 43vw; opacity: 1; transform: translateY(-50%) scale(2.4) rotate(0deg); }
-            100% { left: 45vw; opacity: 0; transform: translateY(-50%) scale(4.2); filter: blur(18px); }
-        }
-        @keyframes csYukiStarClose {
-            0% { right: 42vw; opacity: 0.2; transform: translateY(-50%) scale(0.6); }
-            35% { right: 10vw; opacity: 1; transform: translateY(-50%) scale(2.1) rotate(35deg); }
-            70% { right: 43vw; opacity: 1; transform: translateY(-50%) scale(2.4) rotate(0deg); }
-            100% { right: 45vw; opacity: 0; transform: translateY(-50%) scale(4.2); filter: blur(18px); }
-        }
-
-        /* --- CUTSCENE MISA: INSPIRAÇÃO BINÁRIA PULSAR (ÓRBITA, APROXIMAÇÃO E EXPLOSÃO) --- */
-        .lyra-cutscene-overlay.theme-misa .lyra-cutscene-bg {
-            background:
-                radial-gradient(circle at 50% 50%, rgba(34, 88, 128, 0.28), rgba(6, 11, 18, 0.94) 58%, rgba(2, 3, 6, 0.99) 88%);
-            animation: misaRefBgFade 2.65s ease both;
-        }
-        .lyra-cutscene-overlay.theme-misa .cs-ref-starfield {
-            left: var(--x, 50%);
-            top: var(--y, 50%);
-            width: var(--size, 2px);
-            height: var(--size, 2px);
-            border-radius: 50%;
-            background: #e6f7ff;
-            box-shadow: 0 0 var(--glow, 4px) rgba(210, 245, 255, 0.85);
-            opacity: 0;
-            animation: misaRefStarTwinkle 2.55s var(--delay, 0ms) ease-in-out both;
-        }
-        .lyra-cutscene-overlay.theme-misa .cs-ref-halo {
-            left: 50%;
-            top: 50%;
-            width: min(72vw, 560px);
-            aspect-ratio: 1;
-            border-radius: 50%;
-            transform: translate(-50%, -50%) scale(0.75);
-            background: radial-gradient(
-                circle,
-                rgba(148, 224, 255, 0.14) 0%,
-                rgba(45, 118, 168, 0.08) 42%,
-                transparent 72%
-            );
-            filter: blur(12px);
-            animation: misaRefHaloPulse 2.55s cubic-bezier(.22,.8,.25,1) both;
-        }
-        .lyra-cutscene-overlay.theme-misa .cs-ref-orbit-rig {
-            left: 50%;
-            top: 50%;
-            width: min(68vw, 520px);
-            height: min(68vw, 520px);
-            transform: translate(-50%, -50%) rotate(-32deg) scale(1);
-            animation: misaRefInspiral 2.5s cubic-bezier(.38,.06,.35,1) both;
-        }
-        .lyra-cutscene-overlay.theme-misa .cs-ref-body {
-            position: absolute;
-            border-radius: 50%;
-            transform: translate(-50%, -50%);
-        }
-        /* Corpo inferior-esquerdo: maior e mais difuso na borda, igual à referência */
-        .lyra-cutscene-overlay.theme-misa .cs-ref-body-primary {
-            left: 38%;
-            top: 66%;
-            width: clamp(58px, 10.5vw, 96px);
-            height: clamp(58px, 10.5vw, 96px);
-            background: radial-gradient(
-                circle,
-                #ffffff 0%,
-                #eafaff 46%,
-                rgba(165, 232, 255, 0.72) 72%,
-                rgba(70, 165, 205, 0.22) 90%,
-                transparent 100%
-            );
-            box-shadow:
-                0 0 18px rgba(235, 252, 255, 0.95),
-                0 0 42px rgba(125, 215, 250, 0.65),
-                0 0 78px rgba(56, 155, 205, 0.35);
-        }
-        /* Corpo superior-direito: ligeiramente menor e mais definido, igual à referência */
-        .lyra-cutscene-overlay.theme-misa .cs-ref-body-secondary {
-            left: 61%;
-            top: 34%;
-            width: clamp(44px, 8vw, 72px);
-            height: clamp(44px, 8vw, 72px);
-            background: radial-gradient(
-                circle,
-                #ffffff 0%,
-                #eefbff 54%,
-                rgba(175, 236, 255, 0.78) 78%,
-                rgba(85, 175, 215, 0.18) 94%,
-                transparent 100%
-            );
-            box-shadow:
-                0 0 14px rgba(240, 253, 255, 0.95),
-                0 0 32px rgba(135, 220, 252, 0.58),
-                0 0 60px rgba(56, 155, 205, 0.28);
-        }
-        .lyra-cutscene-overlay.theme-misa .cs-flash-core {
-            left: 50%;
-            top: 50%;
-            width: 90px;
-            height: 90px;
-            border-radius: 50%;
-            background: radial-gradient(
-                circle,
-                #ffffff 0%,
-                #e8faff 42%,
-                rgba(125, 215, 250, 0.75) 72%,
-                transparent 100%
-            );
-            box-shadow:
-                0 0 70px #ffffff,
-                0 0 150px rgba(145, 225, 255, 0.9),
-                0 0 230px rgba(56, 155, 205, 0.65);
-            transform: translate(-50%, -50%) scale(0.1);
-            opacity: 0;
-            animation: misaRefMergerBlast 1.35s 1.05s cubic-bezier(.12,.88,.2,1) both;
-        }
-        .lyra-cutscene-overlay.theme-misa .cs-ring {
-            left: 50%;
-            top: 50%;
-            width: 110px;
-            height: 110px;
-            border-radius: 50%;
-            border: 2.5px solid rgba(235, 252, 255, 0.92);
-            transform: translate(-50%, -50%) scale(0.12);
-            opacity: 0;
-            animation: misaRefShockwave 1.45s 1.08s cubic-bezier(.14,.85,.25,1) both;
-        }
-        .lyra-cutscene-overlay.theme-misa .cs-ring-secondary {
-            border-color: rgba(125, 215, 250, 0.75);
-            animation: misaRefShockwaveSecondary 1.5s 1.18s cubic-bezier(.14,.85,.25,1) both;
-        }
-        .lyra-cutscene-overlay.theme-misa .cs-dust {
-            left: var(--x, 50%);
-            top: var(--y, 50%);
-            color: var(--pulsar-color, #eefbff);
-            font-size: var(--size, 13px);
-            text-shadow: 0 0 12px currentColor, 0 0 24px rgba(125, 215, 250, 0.8);
-            opacity: 0;
-            animation: misaRefExplosionBurst 1.45s var(--delay, 1080ms) cubic-bezier(.15,.85,.25,1) both;
-        }
-
-        @keyframes misaRefBgFade {
-            0% { opacity: 0; }
-            22% { opacity: 1; }
-            78% { opacity: 0.95; }
-            100% { opacity: 0; }
-        }
-        @keyframes misaRefStarTwinkle {
-            0% { opacity: 0; transform: scale(0.6); }
-            25% { opacity: var(--star-alpha, 0.75); transform: scale(1); }
-            75% { opacity: var(--star-alpha, 0.65); transform: scale(1); }
-            100% { opacity: 0; transform: scale(0.5); }
-        }
-        @keyframes misaRefHaloPulse {
-            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.65); }
-            45% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.04); }
-            62% { opacity: 1; transform: translate(-50%, -50%) scale(0.75); }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(2.1); }
-        }
-        /* Órbita girando e espiralando até colidir no centro */
-        @keyframes misaRefInspiral {
-            0% {
-                opacity: 0;
-                transform: translate(-50%, -50%) rotate(-32deg) scale(1.12);
-            }
-            18% {
-                opacity: 1;
-                transform: translate(-50%, -50%) rotate(28deg) scale(1.04);
-            }
-            42% {
-                opacity: 1;
-                transform: translate(-50%, -50%) rotate(155deg) scale(0.84);
-            }
-            60% {
-                opacity: 1;
-                transform: translate(-50%, -50%) rotate(320deg) scale(0.36);
-            }
-            100% {
-                opacity: 0;
-                transform: translate(-50%, -50%) rotate(450deg) scale(0.05);
-            }
-        }
-        @keyframes misaRefMergerBlast {
-            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
-            32% { opacity: 1; transform: translate(-50%, -50%) scale(2.7); }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(9.2); filter: blur(18px); }
-        }
-        @keyframes misaRefShockwave {
-            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.15); box-shadow: 0 0 0 rgba(145, 225, 255, 0.9); }
-            28% { opacity: 1; box-shadow: 0 0 80px rgba(145, 225, 255, 0.95), inset 0 0 40px rgba(255, 255, 255, 0.85); }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(14.5); }
-        }
-        @keyframes misaRefShockwaveSecondary {
-            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.1); box-shadow: 0 0 0 rgba(70, 165, 205, 0.7); }
-            35% { opacity: 0.85; box-shadow: 0 0 65px rgba(125, 215, 250, 0.75); }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(11.5); }
-        }
-        @keyframes misaRefExplosionBurst {
-            0% { opacity: 0; transform: translate(-50%, -50%) translate(0, 0) scale(0.25) rotate(0deg); }
-            20% { opacity: 1; transform: translate(-50%, -50%) translate(calc(var(--dx, 0px) * 0.25), calc(var(--dy, 0px) * 0.25)) scale(1.35) rotate(60deg); }
-            100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, 0px)) scale(0.45) rotate(220deg); filter: blur(3px); }
-        }
-
-        /* --- CUTSCENE NYRA: FOICE CORTANDO E SANGUE ESCORRENDO TELA INTEIRA --- */
-        .lyra-cutscene-overlay.theme-nyra .lyra-cutscene-bg {
-            background: radial-gradient(circle at 50% 50%, rgba(176, 0, 32, 0.35), rgba(10, 0, 4, 0.94) 72%);
-            animation: csBgFlash 2.2s ease both;
-        }
-        .lyra-cutscene-overlay.theme-nyra .cs-scythe {
-            left: -120vw;
-            top: 48vh;
-            width: 220vw;
-            height: 9px;
-            border-radius: 100%;
-            background: linear-gradient(90deg, transparent 4%, #4b0714 18%, #ff9aaa 42%, #fff 49%, #ff536b 54%, #6f0017 72%, transparent 96%);
-            box-shadow: 0 0 22px #ff1744, 0 0 65px #b00020;
-            transform: rotate(-24deg);
-            animation: csScytheCut 1.5s 0.1s cubic-bezier(.4,0,.2,1) both;
-        }
-        .lyra-cutscene-overlay.theme-nyra .cs-scythe::before {
-            content: ''; position: absolute; left: 43%; top: -7px; width: 19vw; height: 42px;
-            border-top: 5px solid #fff0f2; border-radius: 0 100% 0 0;
-            transform: rotate(-12deg); filter: drop-shadow(0 0 10px #ff1744);
-        }
-        .lyra-cutscene-overlay.theme-nyra .cs-scythe::after {
-            content: ''; position: absolute; left: 44%; top: -5px; width: 8px; height: 76px;
-            border-radius: 8px; background: linear-gradient(#f8d7dc, #8b001b);
-            box-shadow: 0 0 12px #ff1744; transform: rotate(24deg);
-        }
-        .lyra-cutscene-overlay.theme-nyra .cs-blood-drop {
-            top: -15vh;
-            left: var(--x);
-            width: var(--size);
-            height: calc(var(--size) * 2.2);
-            border-radius: 50% 50% 60% 60%;
-            background: linear-gradient(180deg, #ff4d6d, #8b001b 78%);
-            box-shadow: 0 0 18px rgba(255, 0, 48, 0.8);
-            animation: csBloodFall 1.9s var(--delay) ease-in both;
-        }
-        @keyframes csScytheCut {
-            0% { left: -120vw; opacity: 0; }
-            20% { opacity: 1; }
-            72% { opacity: 1; }
-            100% { left: 110vw; opacity: 0; }
-        }
-        @keyframes csBloodFall {
-            0% { opacity: 0; transform: translateY(0) scale(0.6); }
-            18% { opacity: 1; }
-            100% { opacity: 0; transform: translateY(130vh) scale(1.2); }
-        }
-
-        /* --- CUTSCENE YUNA: LUZ PURA TELA INTEIRA --- */
-        .lyra-cutscene-overlay.theme-yuna .lyra-cutscene-bg {
-            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.92), rgba(255, 248, 214, 0.45) 45%, rgba(10, 10, 14, 0.85) 85%);
-            animation: csBgFlash 2.0s ease both;
-        }
-        .lyra-cutscene-overlay.theme-yuna .cs-ray {
-            left: 50%;
-            top: 50%;
-            width: 3px;
-            height: 120vh;
-            transform-origin: 50% 0;
-            transform: rotate(var(--angle)) scaleY(0);
-            background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,0.95), rgba(255,248,214,0));
-            box-shadow: 0 0 24px #fff;
-            animation: csRayBloom 1.85s var(--delay) ease-out both;
-        }
-        @keyframes csRayBloom {
-            0% { opacity: 0; transform: rotate(var(--angle)) scaleY(0); }
-            35% { opacity: 1; }
-            100% { opacity: 0; transform: rotate(var(--angle)) scaleY(1.2); }
-        }
-
-        /* --- CUTSCENE JPEDRO: BLOCOS MINECRAFT TELA INTEIRA --- */
-        .lyra-cutscene-overlay.theme-jpedro .lyra-cutscene-bg {
-            background: radial-gradient(circle at 50% 50%, rgba(250, 204, 21, 0.28), rgba(14, 11, 4, 0.92) 72%);
-            animation: csBgFlash 2.0s ease both;
-        }
-        .lyra-cutscene-overlay.theme-jpedro .cs-block {
-            left: var(--x);
-            top: var(--y);
-            width: clamp(22px, 5vw, 54px);
-            aspect-ratio: 1;
-            background: linear-gradient(135deg, #fef08a, #ca8a04 68%, #713f12);
-            border: 3px solid rgba(255, 250, 190, 0.85);
-            box-shadow: inset -6px -6px 0 rgba(70, 42, 6, 0.3), 0 0 18px rgba(250, 204, 21, 0.55);
-            opacity: 0;
-            animation: csBlockSnap 1.85s var(--delay) cubic-bezier(.2,.8,.2,1) both;
-        }
-        @keyframes csBlockSnap {
-            0% { opacity: 0; transform: translate3d(var(--from-x), var(--from-y), 0) rotate(90deg) scale(0.2); }
-            45% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-            100% { opacity: 0; transform: translate3d(0, 0, 0) scale(1.25); }
-        }
-
-        /* --- CUTSCENE YUKO: NEVASCA CIANO TELA INTEIRA --- */
-        .lyra-cutscene-overlay.theme-yuko .lyra-cutscene-bg {
-            background: radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.35), rgba(2, 16, 26, 0.92) 72%);
-            animation: csBgFlash 2.1s ease both;
-        }
-        .lyra-cutscene-overlay.theme-yuko .cs-flake {
-            left: var(--x);
-            top: -12vh;
-            font-size: var(--size);
-            color: #e8fdff;
-            text-shadow: 0 0 16px #fff, 0 0 32px #00e5ff;
-            animation: csBlizzard 2.0s var(--delay) ease-out both;
-        }
-        @keyframes csBlizzard {
-            0% { opacity: 0; transform: translate3d(var(--drift), 0, 0) rotate(0) scale(0.4); }
-            30% { opacity: 1; }
-            100% { opacity: 0; transform: translate3d(0, 125vh, 0) rotate(260deg) scale(1.25); }
-        }
-
-        /* --- CUTSCENE VANILLA: MEGUMIN / EXPLOSÃO TELA INTEIRA --- */
-        .lyra-cutscene-overlay.theme-vanilla .lyra-cutscene-bg {
-            background: radial-gradient(circle at 50% 50%, rgba(255, 70, 20, 0.65), rgba(25, 2, 2, 0.94) 72%);
-            animation: csBgFlash 2.2s ease both;
-        }
-        .lyra-cutscene-overlay.theme-vanilla .cs-circle {
-            left: 50%; top: 50%;
-            width: min(84vw, 680px);
-            aspect-ratio: 1;
-            border: 4px solid rgba(255, 95, 65, 0.95);
-            border-radius: 50%;
-            box-shadow: 0 0 70px #ff2d18, inset 0 0 60px rgba(255, 60, 20, 0.7);
-            transform: translate(-50%, -50%) scale(0.1) rotate(-90deg);
-            animation: csMagicCircle 2.0s ease-out both;
-        }
-        .lyra-cutscene-overlay.theme-vanilla .cs-sigil {
-            left: 50%; top: 50%;
-            font-size: clamp(6rem, 20vw, 13rem);
-            color: #ff7a59;
-            text-shadow: 0 0 40px #ff1e00, 0 0 90px #ff8a00;
-            transform: translate(-50%, -50%) scale(0.1);
-            animation: csMagicSigil 1.95s ease-out both;
-        }
-        @keyframes csMagicCircle {
-            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.1) rotate(-120deg); }
-            45% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(20deg); }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(2.1) rotate(120deg); }
-        }
-        @keyframes csMagicSigil {
-            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.1); }
-            45% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(3.1); filter: blur(14px); }
-        }
-
-        /* --- CUTSCENE DEFAULT (Wdzintws) --- */
-        .lyra-cutscene-overlay.theme-default .lyra-cutscene-bg {
-            background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.35), rgba(5, 8, 18, 0.92) 72%);
-            animation: csBgFlash 1.2s ease both;
-        }
-
-        @keyframes csBgFlash {
-            0% { opacity: 0; }
-            25% { opacity: 1; }
-            75% { opacity: 0.92; }
-            100% { opacity: 0; }
-        }
-        @keyframes csDustExplode {
-            0% { opacity: 0; transform: scale(0.2); }
-            35% { opacity: 1; transform: scale(1.6); }
-            100% { opacity: 0; transform: translateY(-45px) scale(2.2); }
-        }
-
-        /* =====================================================================
            LYRA PROFILE MODAL 2.0
+
            ===================================================================== */
+
         .profile-modal-backdrop {
+
             position: fixed;
+
             inset: 0;
+
             background: rgba(2, 4, 10, 0.86);
+
             backdrop-filter: blur(8px);
+
             display: none;
+
             align-items: center;
+
             justify-content: center;
+
             padding: 20px;
+
             overflow-y: auto;
+
             z-index: 200;
+
         }
+
+
 
         .profile-modal-backdrop.is-open {
+
             display: flex;
+
         }
+
+
 
         .profile-modal-card {
+
             width: 100%;
+
             max-width: 460px;
+
             max-height: 92vh;
+
             overflow-y: auto;
+
             overflow-x: hidden;
+
             background: #11131c;
+
             border: 1px solid var(--member-accent, rgba(255, 255, 255, 0.14));
+
             border-radius: 20px;
+
             box-shadow: 0 26px 65px rgba(0, 0, 0, 0.85);
+
             position: relative;
+
             isolation: isolate;
+
         }
+
+
 
         /* BOTÃO X EXCLUSIVO PARA FECHAR */
+
         .profile-modal-x-btn {
+
             position: absolute;
+
             top: 12px;
+
             right: 12px;
+
             z-index: 10;
+
             width: 36px;
+
             height: 36px;
+
             border-radius: 50%;
+
             border: 1px solid rgba(255, 255, 255, 0.28);
+
             background: rgba(5, 6, 11, 0.78);
+
             color: #ffffff;
+
             font-size: 1.15rem;
+
             line-height: 1;
+
             display: inline-flex;
+
             align-items: center;
+
             justify-content: center;
+
             cursor: pointer;
+
             backdrop-filter: blur(6px);
+
             transition: transform 0.2s, background 0.2s, border-color 0.2s;
+
         }
+
+
 
         .profile-modal-x-btn:hover {
+
             transform: scale(1.08);
+
             background: rgba(255, 42, 133, 0.25);
+
             border-color: var(--member-accent, #ffffff);
+
         }
+
+
 
         .profile-modal-card::before,
+
         .profile-modal-card::after {
+
             content: "";
+
             position: absolute;
+
             inset: 0;
+
             pointer-events: none;
+
             z-index: 1;
+
             opacity: 0;
+
         }
+
+
 
         .profile-modal-fx {
+
             position: absolute;
+
             inset: 0;
+
             z-index: 2;
+
             pointer-events: none;
+
             overflow: hidden;
+
             contain: layout paint;
+
         }
+
+
 
         .profile-modal-fx > span {
+
             position: absolute;
+
             display: block;
+
             pointer-events: none;
+
         }
+
+
 
         .profile-modal-banner {
+
             width: 100%;
+
             height: auto;
+
             min-height: 96px;
+
             background: linear-gradient(135deg, rgba(168, 85, 247, 0.45), rgba(0, 242, 254, 0.25));
+
             position: relative;
+
             z-index: 1;
+
             overflow: hidden;
+
         }
+
+
 
         .profile-modal-banner.is-empty {
+
             height: 128px;
+
         }
+
+
 
         .profile-modal-banner img {
+
             width: 100%;
+
             height: auto;
+
             display: none;
+
             position: relative;
+
             z-index: 1;
+
         }
+
+
 
         .profile-modal-body {
+
             padding: 0 22px 22px;
+
             position: relative;
+
             z-index: 3;
+
             background: transparent;
+
         }
+
+
 
         .profile-modal-header-top {
+
             display: flex;
+
             align-items: flex-end;
+
             justify-content: flex-start;
+
             gap: 12px;
+
             margin-top: -46px;
+
             margin-bottom: 10px;
+
             position: relative;
+
             z-index: 4;
+
         }
+
+
 
         .profile-modal-avatar-wrap {
+
             width: 92px;
+
             height: 92px;
+
             border-radius: 50%;
+
             background: #11131c;
+
             padding: 4px;
+
             flex-shrink: 0;
+
             position: relative;
+
             isolation: isolate;
+
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85);
+
         }
+
+
 
         .profile-modal-avatar-wrap::before,
+
         .profile-modal-avatar-wrap::after {
+
             content: "";
+
             position: absolute;
+
             pointer-events: none;
+
             z-index: 2;
+
         }
+
+
 
         .profile-modal-avatar {
+
             width: 100%;
+
             height: 100%;
+
             border-radius: 50%;
+
             object-fit: cover;
+
             object-position: center;
+
             border: 3px solid var(--member-accent, var(--secondary));
+
             background: #0b0d14;
+
             display: block;
+
         }
+
+
 
         .profile-modal-name-row {
+
             display: inline-flex;
+
             align-items: center;
+
             gap: 8px;
+
             margin-bottom: 6px;
+
         }
+
+
 
         .profile-modal-name-row span,
+
         .profile-modal-name-row i {
+
             font-size: 1.2rem;
+
             line-height: 1;
+
         }
+
+
 
         .profile-modal-box {
+
             margin-top: 12px;
+
             padding: 12px 14px;
+
             border-radius: 12px;
+
             background: color-mix(in srgb, var(--member-accent, #ffffff) 5%, rgba(255, 255, 255, 0.04));
+
             border: 1px solid color-mix(in srgb, var(--member-accent, #ffffff) 28%, transparent);
+
         }
+
+
 
         .profile-modal-label {
+
             font-size: 0.7rem;
+
             font-weight: 700;
+
             text-transform: uppercase;
+
             letter-spacing: 0.06em;
+
             color: var(--text-muted);
+
             margin-bottom: 6px;
+
             display: block;
+
         }
+
+
 
         .profile-spotify-wrap {
+
             width: 100%;
+
             max-width: 360px;
+
             margin: 16px 0 0 auto;
+
         }
+
+
 
         .profile-spotify-label {
+
             display: block;
+
             margin: 0 0 7px;
+
             color: var(--text-muted);
+
             font-size: 0.68rem;
+
             font-weight: 700;
+
             letter-spacing: 0.07em;
+
             text-transform: uppercase;
+
             text-align: right;
+
         }
+
+
 
         .profile-spotify-frame {
+
             display: block;
+
             width: 100%;
+
             min-width: 280px;
+
             height: 152px;
+
             border: 0;
+
             border-radius: 12px;
+
             background: transparent;
+
         }
+
+
 
         /* --- MOLDURAS DOS AVATARES --- */
-        @keyframes yukiAvatarLedSync {
-            0%, 100% {
-                border-color: #a855f7;
-                box-shadow: 0 0 18px rgba(168, 85, 247, 0.88), 0 0 30px rgba(147, 51, 234, 0.45);
-            }
-            50% {
-                border-color: #000000;
-                box-shadow: 0 0 10px rgba(0, 0, 0, 0.95), 0 0 18px rgba(0, 0, 0, 0.85);
-            }
-        }
-
-        @keyframes yukiFrameOuterOrbit {
-            0%, 100% {
-                transform: rotate(0deg) scale(1);
-                border-color: #a855f7 #9333ea #a855f7 #9333ea;
-                box-shadow:
-                    inset 0 0 0 3px #050508,
-                    inset 0 0 0 5px rgba(168, 85, 247, 0.85),
-                    0 0 18px rgba(168, 85, 247, 0.85);
-            }
-            50% {
-                transform: rotate(180deg) scale(1.01);
-                border-color: #000000 #000000 #000000 #000000;
-                box-shadow:
-                    inset 0 0 0 3px #000000,
-                    inset 0 0 0 5px rgba(0, 0, 0, 0.95),
-                    0 0 10px rgba(0, 0, 0, 0.95);
-            }
-        }
-
-        /* Estilo LED PC suave e contínuo: vai até o preto completo e volta para o roxo sem piscar */
-        @keyframes yukiAngerEmojiSync {
-            0%, 100% {
-                opacity: 1;
-                transform: translate(0, 0) scale(1) rotate(0deg);
-                filter: hue-rotate(-38deg) saturate(2.1) brightness(1.08);
-                text-shadow: 0 0 12px rgba(168, 85, 247, 0.95), 0 0 24px rgba(147, 51, 234, 0.72);
-            }
-            50% {
-                opacity: 1;
-                transform: translate(0, 0) scale(1) rotate(0deg);
-                filter: hue-rotate(-52deg) saturate(1.6) brightness(0.55);
-                text-shadow: 0 0 10px rgba(88, 28, 135, 0.95), 0 0 18px rgba(59, 7, 100, 0.75);
-            }
-        }
-
-        @keyframes yukiCardSmoothLed {
-            0%, 100% {
-                border-color: #d71935;
-                box-shadow: 0 0 26px rgba(239, 35, 60, 0.48), 0 26px 65px rgba(0, 0, 0, 0.88);
-            }
-            50% {
-                border-color: #8b1acb;
-                box-shadow: 0 0 25px rgba(168, 85, 247, 0.62), 0 26px 65px rgba(0, 0, 0, 0.95);
-            }
-        }
 
         @keyframes yukiNameSmoothLed {
+
             0%, 100% {
-                color: #ef334e;
-                text-shadow: 0 0 11px rgba(239, 51, 78, 0.85), 0 0 22px rgba(168, 85, 247, 0.45);
-            }
-            50% {
+
                 color: #a855f7;
-                text-shadow: 0 0 12px rgba(168, 85, 247, 0.95), 0 0 22px rgba(147, 51, 234, 0.7);
+
+                text-shadow: 0 0 10px #a855f7, 0 0 20px rgba(168, 85, 247, 0.65);
+
             }
+
+            50% {
+
+                color: #050505;
+
+                text-shadow: 0 0 8px #000, 0 0 17px rgba(0, 0, 0, 0.9);
+
+            }
+
         }
+
+
 
         .theme-yuki .profile-modal-avatar-wrap {
+
             width: 100px;
+
             height: 100px;
+
             padding: 6px;
+
             border-radius: 50%;
+
             background: #050508;
-            border: 3px solid #b3132b;
-            box-shadow: 0 0 9px #f01435, 0 0 20px rgba(168,85,247,.75);
-            animation: yukiDiscordFramePulse 4.4s ease-in-out infinite;
+
+            border: 3px solid #a855f7;
+
+            box-shadow: 0 0 12px #a855f7, 0 0 24px rgba(168, 85, 247, 0.7);
+
+            animation: yukiDiscordFramePulse 3.8s ease-in-out infinite;
+
         }
+
+
 
         .theme-yuki .profile-modal-avatar-wrap::before {
+
             content: "";
+
             inset: -8px;
+
             border-radius: 50%;
-            border: 3px solid #e11d35;
+
+            border: 3px dotted #a855f7;
+
             border-left-color: #a855f7;
+
             border-right-color: #7e22ce;
+
             background: transparent;
-            box-shadow: 0 0 12px #ef233c, inset 0 0 8px rgba(168,85,247,.45);
-            animation: yukiDiscordRing 4.4s ease-in-out infinite;
+
+            filter: drop-shadow(0 0 8px #c084fc);
+
+            animation: yukiDiscordRing 3.8s ease-in-out infinite;
+
         }
+
+
 
         .theme-yuki .profile-modal-avatar-wrap::after {
+
             content: "💢";
+
             top: -15px;
+
             right: -13px;
+
             font-size: 28px;
+
             line-height: 1;
+
             display: flex;
+
             align-items: center;
+
             justify-content: center;
+
             transform-origin: 70% 80%;
+
             animation: yukiAngerPulse 1.15s ease-in-out infinite;
+
         }
+
         .yuki-alert-badge {
+
             position: absolute;
+
             z-index: 4;
+
             left: -10px;
+
             bottom: -5px;
+
             width: 25px;
+
             height: 25px;
+
             display: grid;
+
             place-items: center;
+
             border-radius: 50%;
+
             color: #171717;
+
             background: #fff;
+
             border: 2px solid #171717;
+
             font: 900 17px/1 Arial, sans-serif;
+
             box-shadow: 0 0 10px rgba(255,255,255,.65);
-            animation: yukiExclamationHop 1.05s ease-in-out infinite;
+
+            animation: yukiExclamationHop .78s cubic-bezier(.3,.7,.35,1) infinite;
+
         }
+
         @keyframes yukiDiscordFramePulse {
-            0%,100% { border-color:#d71935; box-shadow:0 0 10px #ed1c3b,0 0 22px rgba(168,85,247,.8); }
-            50% { border-color:#8b1acb; box-shadow:0 0 12px #a855f7,0 0 25px rgba(239,35,60,.85); }
+
+            0%,100% { border-color:#a855f7; box-shadow:0 0 12px #a855f7,0 0 24px rgba(168,85,247,.7); }
+
+            50% { border-color:#050505; box-shadow:0 0 12px #000,0 0 24px rgba(0,0,0,.95); }
+
         }
+
         @keyframes yukiDiscordRing {
-            0%,100% { transform:rotate(-5deg) scale(1); filter:hue-rotate(0deg); }
-            50% { transform:rotate(5deg) scale(1.035); filter:hue-rotate(24deg); }
+
+            0%,100% { transform:rotate(-5deg) scale(1); border-color:#a855f7 #050505 #a855f7 #050505; filter:none; }
+
+            50% { transform:rotate(5deg) scale(1.035); border-color:#050505; filter:brightness(.7); }
+
         }
+
         @keyframes yukiAngerPulse {
+
             0%,100% { transform:scale(1) rotate(-7deg); filter:drop-shadow(0 0 5px #ff203d); }
+
             50% { transform:scale(1.22) rotate(8deg); filter:drop-shadow(0 0 12px #ff203d); }
+
         }
+
         @keyframes yukiExclamationHop {
+
             0%,100% { transform:translateY(0) rotate(-8deg); }
+
             50% { transform:translateY(-6px) rotate(5deg); }
+
         }
 
-        /* Foto de perfil fixa (sem rodar) */
+
+
         .theme-yuki .profile-modal-avatar {
+
             border-width: 2px;
+
             transform: none !important;
+
             animation: none !important;
+
         }
 
-        /* Misa: mesma moldura circular em camadas do Yuki, mas com RGB LED. */
+
+
         .theme-misa .profile-modal-avatar-wrap {
-            border: 3px solid #ff315f;
-            border-radius: 50%;
-            background: #050508;
-            box-shadow: 0 0 10px #ff315f, 0 0 22px rgba(34,211,238,.72);
-            animation: misaAvatarFrameLed 4.2s linear infinite;
+
+            border: 2px solid transparent;
+
+            background: linear-gradient(#080911,#080911) padding-box,
+
+                conic-gradient(from 0deg,#ff315f,#ffb02e,#65f0ff,#8b5cf6,#ff315f) border-box;
+
+            box-shadow: 0 0 18px rgba(119,91,255,.55), 0 0 28px rgba(255,49,95,.28);
+
+            animation: misaFrameOrbit 4s linear infinite;
+
         }
+
         .theme-misa .profile-modal-avatar-wrap::before {
+
             inset: -8px;
-            border: 3px solid transparent;
+
+            border: 2px solid transparent;
+
             border-radius: 50%;
-            background: conic-gradient(from 0deg, #ff315f, #ffb02e, #a3ff3b, #22d3ee, #5865f2, #c084fc, #ff315f) border-box;
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+
+            background: conic-gradient(#ff315f,#ffb02e,#65f0ff,#8b5cf6,#ff315f) border-box;
+
+            -webkit-mask: linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);
+
             -webkit-mask-composite: xor;
+
             mask-composite: exclude;
-            box-shadow: 0 0 14px rgba(34,211,238,.45);
-            animation: misaAvatarRingSpin 5s linear infinite;
+
+            filter: drop-shadow(0 0 7px rgba(125,110,255,.8));
+
+            animation: misaFrameOrbit 5s linear infinite;
+
         }
+
         .theme-misa .profile-modal-avatar-wrap::after {
+
             content: "✦";
+
             top: -15px;
+
             right: -13px;
+
             left: auto;
+
             color: #fff;
+
             font-size: 20px;
+
             line-height: 1;
-            text-shadow: 0 0 7px #ff315f, 0 0 13px #22d3ee, 0 0 19px #c084fc;
-            animation: misaAvatarSparkLed 2.8s linear infinite;
+
+            text-shadow: 0 0 8px #ff4b9b, 0 0 12px #39dfff;
+
+            animation: ambientTwinkle 1.8s ease-in-out infinite;
+
         }
-        @keyframes misaAvatarFrameLed {
-            0%,100% { border-color:#ff315f; box-shadow:0 0 10px #ff315f,0 0 22px rgba(255,49,95,.55); }
-            25% { border-color:#ffb02e; box-shadow:0 0 10px #ffb02e,0 0 22px rgba(255,176,46,.55); }
-            50% { border-color:#22d3ee; box-shadow:0 0 10px #22d3ee,0 0 22px rgba(34,211,238,.55); }
-            75% { border-color:#a855f7; box-shadow:0 0 10px #a855f7,0 0 22px rgba(168,85,247,.55); }
-        }
-        @keyframes misaAvatarRingSpin { to { transform:rotate(360deg); filter:hue-rotate(360deg); } }
-        @keyframes misaAvatarSparkLed {
-            0%,100% { color:#ff315f; transform:scale(1) rotate(0); }
-            25% { color:#ffb02e; transform:scale(1.16) rotate(12deg); }
-            50% { color:#22d3ee; transform:scale(1) rotate(24deg); }
-            75% { color:#a855f7; transform:scale(1.16) rotate(12deg); }
-        }
+
+        @keyframes misaFrameOrbit { to { filter:hue-rotate(360deg); transform:rotate(360deg); } }
+
+
+
         .theme-misa .profile-modal-avatar {
+
             filter: saturate(1.25) contrast(1.08);
+
             border-color: #f3f4f6;
+
         }
-        .theme-misa .profile-modal-banner {
-            filter: saturate(1.25) contrast(1.08);
-        }
+
         .theme-misa .profile-modal-banner.is-empty {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(148, 163, 184, 0.1), rgba(10, 12, 18, 0.92));
+
+            background: radial-gradient(circle at 50% 0%, rgba(34,211,238,.25), transparent 55%),
+
+                        linear-gradient(125deg, #25102d, #101a31 48%, #2a1024);
+
         }
-        .theme-misa .profile-modal-box {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            filter: none;
-        }
+
         .theme-misa .profile-modal-x-btn {
+
             border-color: rgba(255, 255, 255, 0.45);
+
             background: rgba(10, 10, 14, 0.88);
+
             color: #ffffff;
-            filter: saturate(1.15) contrast(1.1);
+
         }
+
         .theme-misa .profile-modal-x-btn:hover {
+
             background: rgba(255, 255, 255, 0.2);
+
             border-color: #ffffff;
+
         }
-        @keyframes misaMonoOrbit {
-            0% { border-color: #ffffff; transform: rotate(0deg); }
-            50% { border-color: #9ca3af; transform: rotate(180deg); }
-            100% { border-color: #ffffff; transform: rotate(360deg); }
-        }
+
+
 
         .theme-nyra .profile-modal-avatar-wrap {
-            border: 2px solid #b00020;
-            box-shadow: 0 0 14px #b00020, 0 0 28px rgba(176, 0, 32, 0.45);
+
+            border: 2px solid #eee !important;
+
+            box-shadow: 0 0 15px #fff, 0 0 28px #000 !important;
+
         }
+
         .theme-nyra .profile-modal-avatar-wrap::before {
+
             inset: -6px;
-            border: 1px solid rgba(255, 59, 92, 0.85);
+
+            border: 2px solid #eee;
+
+            border-color: #eee #111 #eee #111 !important;
+
             border-radius: 50% 50% 42% 42%;
+
+            box-shadow: 0 0 12px #fff !important;
+
         }
+
         .theme-nyra .profile-modal-avatar-wrap::after {
-            width: 9px;
-            height: 18px;
-            right: 10px;
-            bottom: -12px;
-            background: linear-gradient(180deg, #ff2a4b, #8b001b 70%, transparent);
-            border-radius: 0 0 70% 70%;
-            box-shadow: 0 0 10px rgba(176, 0, 32, 0.8);
-            animation: nyraFrameDrip 2.8s ease-in-out infinite;
+
+            content: "滴";
+
+            top: -12px;
+
+            right: -8px;
+
+            color: #8f001b !important;
+
+            font-size: 23px;
+
+            font-weight: 900;
+
+            text-shadow: 0 0 8px #b00020, 0 0 16px #55000d !important;
+
+            animation: nyraBloodPulse 1.4s ease-in-out infinite;
+
         }
-        @keyframes nyraFrameDrip {
-            0%, 100% { transform: scaleY(0.85); opacity: 0.75; }
-            50% { transform: scaleY(1.25); opacity: 1; }
-        }
+
+        @keyframes nyraBloodPulse { 50% { transform: translateY(5px) scale(1.2); } }
+
+
 
         .theme-yuna .profile-modal-avatar-wrap {
+
             border: 2px solid #fff8d6;
+
             box-shadow: 0 0 16px #fff, 0 0 36px rgba(255, 248, 214, 0.72);
+
         }
+
         .theme-yuna .profile-modal-avatar-wrap::before {
+
             inset: -7px;
+
             border: 1px solid rgba(255, 255, 255, 0.88);
+
             border-radius: 50%;
+
             box-shadow: 0 0 18px #fff8d6;
+
+            animation: yunaHaloPulse 3.4s ease-in-out infinite;
+
         }
+
+        @keyframes yunaHaloPulse {
+
+            0%,100% { transform: scale(.98); opacity: .65; box-shadow: 0 0 12px #fff8d6; }
+
+            50% { transform: scale(1.08); opacity: 1; box-shadow: 0 0 28px #fff, 0 0 48px rgba(255,248,214,.8); }
+
+        }
+
+
 
         .theme-jpedro .profile-modal-avatar-wrap {
+
             border: 3px solid #facc15;
+
             border-radius: 3px;
-            box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.22), 0 0 18px rgba(250, 204, 21, 0.55);
+
+            box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.16), 5px 5px 0 rgba(0, 0, 0, 0.45), 0 0 22px rgba(250, 204, 21, 0.45);
+
         }
+
         .theme-jpedro .profile-modal-avatar-wrap::before {
+
             inset: -7px;
+
             border: 2px dashed #facc15;
+
             border-radius: 2px;
+
         }
+
         .theme-jpedro .profile-modal-avatar,
+
         .theme-jpedro .profile-modal-banner,
+
         .theme-jpedro .profile-modal-box,
+
         .theme-jpedro .profile-modal-x-btn {
+
             border-radius: 3px;
+
         }
+
+
 
         .theme-yuko .profile-modal-avatar-wrap {
+
             border: 2px solid #baf7ff;
+
             box-shadow: 0 0 16px #00e5ff, 0 0 34px rgba(0, 229, 255, 0.45), inset 0 0 8px #00e5ff;
+
             animation: yukoAvatarSync 6s ease-in-out infinite;
+
         }
+
         .theme-yuko .profile-modal-avatar-wrap::before {
+
             inset: -6px;
-            border: 1px solid rgba(186, 247, 255, 0.9);
+
+            border: 1px dashed rgba(186, 247, 255, 0.9);
+
             border-radius: 50%;
+
             box-shadow: 0 0 12px #00e5ff;
+
+            animation: yukoIceOrbit 12s linear infinite;
+
         }
+
+        @keyframes yukoIceOrbit { to { transform: rotate(360deg); } }
+
         .theme-yuko .profile-modal-avatar-wrap::after {
+
             content: "❄";
+
             top: -12px;
+
             right: -8px;
+
             color: #dffcff;
+
             font-size: 19px;
+
             text-shadow: 0 0 9px #00e5ff;
+
         }
+
         .theme-yuko .profile-modal-box {
+
             animation: yukoBoxSync 6s ease-in-out infinite;
+
         }
+
+
 
         .theme-vanilla .profile-modal-avatar-wrap {
-            border: 2px solid #ff6247;
-            box-shadow: 0 0 16px #ff3030, 0 0 36px rgba(255, 48, 48, 0.55);
+
+            border: 3px solid #ed1025;
+
+            background: #180004;
+
+            box-shadow: 0 0 18px #ff001e, 0 0 34px rgba(255, 0, 30, 0.65);
+
         }
+
         .theme-vanilla .profile-modal-avatar-wrap::before {
+
             inset: -7px;
-            border: 1px dashed #ff8a00;
+
+            border: 1px solid #ff142e;
+
             border-radius: 50%;
-            box-shadow: 0 0 10px #ff3030;
+
+            box-shadow: 0 0 20px #ff001e, inset 0 0 18px rgba(255, 0, 30, 0.45);
+
+            animation: vanillaRuneOrbit 14s linear infinite;
+
         }
+
+        @keyframes vanillaRuneOrbit { to { transform: rotate(360deg); } }
+
+
 
         /* --- ANIMAÇÕES AMBIENTAIS DENTRO DO CARD --- */
+
+        @keyframes yukiCardSmoothLed {
+
+            0%, 100% { border-color: #a855f7; box-shadow: 0 0 26px rgba(168,85,247,.5), 0 26px 65px rgba(0,0,0,.88); }
+
+            50% { border-color: #050505; box-shadow: 0 0 25px rgba(0,0,0,.95), 0 26px 65px rgba(0,0,0,.95); }
+
+        }
+
         .theme-yuki {
+
             --member-accent: #a855f7;
-            animation: yukiCardSmoothLed 4.4s ease-in-out 0s infinite;
+
+            animation: yukiCardSmoothLed 3.8s ease-in-out infinite;
+
         }
-        .theme-yuki .profile-modal-name-row .base-font,
-        .theme-yuki .profile-modal-name-row .icon-yuki {
-            animation: yukiNameSmoothLed 4.4s ease-in-out 0s infinite;
+
+        @keyframes yukiBoxTone {
+
+            0%,100% { border-color: rgba(168,85,247,.55); box-shadow: inset 0 0 20px rgba(168,85,247,.08); }
+
+            50% { border-color: rgba(0,0,0,.95); box-shadow: inset 0 0 20px rgba(0,0,0,.5); }
+
         }
+
+        .theme-yuki .profile-modal-box {
+
+            border-color: rgba(168,85,247,.42);
+
+            animation: yukiBoxTone 3.8s ease-in-out infinite;
+
+        }
+
+
+
         @keyframes misaCardRgbBorder {
+
             0%   { border-color: #ff2a85; box-shadow: 0 0 24px rgba(255, 42, 133, 0.42), 0 26px 65px rgba(0, 0, 0, 0.9); }
+
             25%  { border-color: #c084fc; box-shadow: 0 0 24px rgba(192, 132, 252, 0.42), 0 26px 65px rgba(0, 0, 0, 0.9); }
+
             50%  { border-color: #22d3ee; box-shadow: 0 0 24px rgba(34, 211, 238, 0.42), 0 26px 65px rgba(0, 0, 0, 0.9); }
+
             75%  { border-color: #fbbf24; box-shadow: 0 0 24px rgba(251, 191, 36, 0.42), 0 26px 65px rgba(0, 0, 0, 0.9); }
+
             100% { border-color: #ff2a85; box-shadow: 0 0 24px rgba(255, 42, 133, 0.42), 0 26px 65px rgba(0, 0, 0, 0.9); }
+
         }
+
         .theme-misa {
+
             --member-accent: #ff2a85;
+
             background: #0d0e13;
-            animation: misaCardRgbBorder 4.2s linear 0s infinite;
+
+            animation: misaCardRgbBorder 4.2s linear infinite;
+
         }
-        .theme-misa .profile-modal-name-row .base-font,
-        .theme-misa .profile-modal-name-row .icon-misa {
-            animation: pcLedVibrant 4.2s linear 0s infinite;
+
+        .theme-misa .profile-modal-box {
+
+            background: linear-gradient(115deg, rgba(255,42,133,.075), rgba(34,211,238,.07), rgba(192,132,252,.075));
+
+            border-color: rgba(192,132,252,.34);
+
+            animation: misaBoxSync 4.2s linear infinite;
+
         }
+
         .theme-misa .fx-misa-star {
+
             left: var(--x);
+
             top: var(--y);
+
             color: #f8fafc;
+
             font-size: var(--size);
+
             text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
-            filter: none;
+
             animation: ambientTwinkle 4.2s var(--delay) ease-in-out infinite;
+
         }
-        .fx-cosmic-burst {
-            left: var(--x);
-            top: var(--y);
-            color: var(--dust-color, #e9d5ff);
-            font-size: var(--size);
-            text-shadow: 0 0 16px currentColor;
-            opacity: 0;
-            animation: misaCosmicExplode 1.55s var(--delay) cubic-bezier(.16,.84,.2,1) forwards;
-        }
-        @keyframes misaCosmicExplode {
-            0% {
-                opacity: 0;
-                transform: translate(0, 0) scale(0.25) rotate(0deg);
-            }
-            28% {
-                opacity: 1;
-                transform: translate(calc(var(--dx) * 0.35), calc(var(--dy) * 0.35)) scale(1.25) rotate(60deg);
-            }
-            100% {
-                opacity: 0;
-                transform: translate(var(--dx), var(--dy)) scale(0.35) rotate(190deg);
-                filter: blur(4px);
-            }
-        }
-        .theme-nyra { --member-accent: #b00020; border-color: #b00020; }
+
+        .theme-misa .fx-misa-star:nth-child(3n) { color: #ff8ac4; text-shadow: 0 0 14px #ff2a85; }
+
+        .theme-misa .fx-misa-star:nth-child(3n + 1) { color: #8beaff; text-shadow: 0 0 14px #22d3ee; }
+
+        .theme-misa .fx-misa-star:nth-child(3n + 2) { color: #d9a7ff; text-shadow: 0 0 14px #a855f7; }
+
+
+
+        .theme-nyra { --member-accent: #171717 !important; background: #050505 !important; border-color: #f1f1f1 !important; }
+
         .theme-yuna { --member-accent: #fff8d6; border-color: #fff8d6; }
+
         .theme-jpedro { --member-accent: #facc15; border-radius: 3px; }
+
         .theme-yuko { --member-accent: #00e5ff; }
-        .theme-vanilla { --member-accent: #ff3030; }
+
+        .theme-vanilla { --member-accent: #ff101f; border-color: #ff101f; }
+
+
 
         .fx-cosmic-dust { left: var(--x); top: var(--y); color: #d9c4ff; font-size: var(--size); text-shadow: 0 0 12px #a855f7; animation: ambientTwinkle 4.5s var(--delay) ease-in-out infinite; }
-        .fx-rgb-particle { left: var(--x); top: var(--y); font-size: 12px; color: hsl(var(--hue), 100%, 75%); text-shadow: 0 0 12px currentColor; animation: ambientTwinkle 3.6s var(--delay) ease-in-out infinite; }
-        .fx-red-drop { top: -10%; left: var(--x); width: var(--size); height: calc(var(--size) * 1.45); border-radius: 55% 55% 60% 60%; background: linear-gradient(145deg, #ff536b, #8b001b 72%); box-shadow: 0 0 12px rgba(255, 0, 48, .65); animation: ambientBloodDrip 6.5s var(--delay) ease-in infinite; }
+
+        .fx-red-drop { top: -10%; left: var(--x); width: var(--size); height: calc(var(--size) * 1.45); border-radius: 55% 55% 65% 65%; background: linear-gradient(180deg, #f2f2f2 0%, #9b001d 48%, #260008 100%) !important; box-shadow: 0 0 15px rgba(150, 0, 25, .8) !important; animation: nyraRedDrip 5.4s var(--delay) ease-in infinite !important; }
+
         .fx-light-ray { left: 50%; top: 50%; width: 1px; height: 90%; transform-origin: 50% 0; transform: rotate(var(--angle)) scaleY(1); background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.7), rgba(255,248,214,0)); opacity: .14; animation: ambientLightRay 5s var(--delay) ease-in-out infinite; }
+
         .fx-light-ash { left: var(--x); top: var(--y); font-size: 14px; color: #fff; text-shadow: 0 0 14px #fff; animation: ambientTwinkle 4.2s var(--delay) ease-in-out infinite; }
+
         .fx-minecraft-block { left: var(--x); top: var(--y); width: clamp(12px, 2.6vw, 22px); aspect-ratio: 1; background: linear-gradient(135deg, #ffe879, #c28b21 70%, #79551b); border: 2px solid rgba(255, 245, 170, .6); opacity: .14; }
-        .fx-snowflake { left: var(--x); top: -12%; font-size: var(--size); color: #e8fdff; text-shadow: 0 0 10px #fff, 0 0 22px #00d9ff; animation: ambientSnow 8s var(--delay) linear infinite; }
-        .fx-magic-spark { left: var(--x); top: var(--y); color: #ff765e; font-size: 14px; text-shadow: 0 0 14px #ff2d18; animation: ambientTwinkle 4s var(--delay) ease-in-out infinite; }
+
+        .fx-snowflake { left: var(--x); top: -14%; font-size: var(--size); color: #e8fdff; text-shadow: 0 0 8px #fff, 0 0 18px #baf7ff, 0 0 28px #32cfff; animation: ambientSnowFull 9.5s var(--delay) linear infinite !important; }
+
+        .fx-magic-spark { left: var(--x); top: var(--y); color: #ff2638; font-size: 14px; text-shadow: 0 0 16px #ff001e, 0 0 28px #a00012; animation: ambientTwinkle 4s var(--delay) ease-in-out infinite; }
+
+
 
         @keyframes ambientTwinkle {
+
             0%, 100% { opacity: .12; }
+
             50% { opacity: .72; transform: scale(1.25); }
+
         }
-        @keyframes ambientSnow {
-            0% { opacity: .1; transform: translateY(-8vh) translateX(0) rotate(0); }
-            50% { opacity: .7; }
-            100% { opacity: .12; transform: translateY(22vh) translateX(var(--drift)) rotate(180deg); }
+
+        @keyframes ambientSnowFull {
+
+            0% { opacity: 0; transform: translate3d(0,-4vh,0) rotate(0deg); }
+
+            8% { opacity: .9; }
+
+            40% { opacity: .82; transform: translate3d(var(--drift),115vh,0) rotate(300deg); }
+
+            41%, 100% { opacity: 0; transform: translate3d(var(--drift),115vh,0) rotate(300deg); }
+
         }
+
         @keyframes ambientLightRay {
+
             0%, 100% { opacity: .1; }
+
             50% { opacity: .28; }
-        }
-        @keyframes ambientBloodDrip {
-            0% { opacity: 0; transform: translateY(-8vh) scale(.75); }
-            20% { opacity: .55; }
-            100% { opacity: 0; transform: translateY(105vh) scale(1.05); }
+
         }
 
-        /* --- FECHAMENTO DO CARD (SINCRONIZADO COM A CUTSCENE) --- */
-        .profile-modal-card.is-closing.theme-nyra { animation: nyraPaperCrush 1.6s ease-in forwards; }
-        .profile-modal-card.is-closing.theme-yuna { animation: yunaLightDissolve 1.6s ease-in forwards; }
-        .profile-modal-card.is-closing.theme-yuko { animation: yukoIceMelt 1.6s ease-in forwards; }
-        .profile-modal-card.is-closing.theme-vanilla { animation: vanillaExplosion 1.6s ease-in forwards; }
-        .profile-modal-card.is-closing.theme-jpedro { animation: minecraftUnbuild 1.4s steps(10, end) forwards; }
-        .profile-modal-card.is-closing.theme-misa { animation: misaCosmicFadeOut 1.55s cubic-bezier(.22,.75,.25,1) forwards; }
-        .profile-modal-card.is-closing.theme-yuki,
-        .profile-modal-card.is-closing.theme-default { animation: cardBurstOut 1.4s ease-in forwards; }
-        @keyframes misaCosmicFadeOut {
-            0% { opacity: 1; transform: scale(1); filter: none; }
-            45% { opacity: 0.72; transform: scale(1.04); filter: blur(2px) brightness(1.35); }
-            100% { opacity: 0; transform: scale(0.84); filter: blur(18px) brightness(1.8); }
+        @keyframes nyraRedDrip {
+
+            0% { opacity: 0; transform: translateY(-12vh) scaleY(.55); }
+
+            14% { opacity: .95; transform: translateY(0) scaleY(1); }
+
+            78% { opacity: .9; transform: translateY(96vh) scaleY(1.35); }
+
+            100% { opacity: 0; transform: translateY(112vh) scaleY(1.5); }
+
         }
 
-        @keyframes nyraPaperCrush {
-            0% { opacity: 1; transform: perspective(900px) rotate(0) scale(1); clip-path: polygon(0 0,100% 0,100% 100%,0 100%); }
-            28% { opacity: 1; transform: perspective(900px) rotateX(18deg) rotateY(-12deg) scale(.78) skew(2deg,-2deg); clip-path: polygon(8% 5%,92% 0,100% 88%,4% 100%); }
-            58% { opacity: .9; transform: perspective(900px) rotateX(38deg) rotateY(24deg) scale(.34) rotate(18deg); clip-path: polygon(35% 24%,68% 20%,78% 72%,28% 80%); }
-            100% { opacity: 0; transform: perspective(900px) rotateX(75deg) rotateY(40deg) scale(.06) rotate(90deg); filter: blur(14px); clip-path: polygon(48% 45%,52% 45%,54% 55%,46% 55%); }
+
+
+        .profile-modal-card::before {
+
+            opacity: 1;
+
+            background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--member-accent, #fff) 12%, transparent), transparent 58%);
+
         }
-        @keyframes yunaLightDissolve {
-            0% { opacity: 1; filter: none; }
-            45% { opacity: 1; filter: brightness(2.8); transform: scale(1.03); }
-            100% { opacity: 0; filter: grayscale(1) brightness(3.2) blur(22px); transform: translateY(-22px) scale(1.12); }
+
+        .profile-modal-card .profile-modal-box {
+
+            position: relative;
+
+            overflow: hidden;
+
+            backdrop-filter: blur(8px);
+
+            transition: border-color .35s ease, background .35s ease, transform .35s ease;
+
         }
-        @keyframes yukoIceMelt {
-            0% { opacity: 1; transform: scale(1); filter: saturate(1); }
-            30% { opacity: .96; transform: scale(1.015); filter: brightness(1.55) saturate(1.5); }
-            58% { opacity: .72; transform: translateY(10px) scaleY(1.08) skewX(-2deg); filter: blur(1px) brightness(1.8); }
-            100% { opacity: 0; transform: translateY(48px) scaleY(.62); filter: blur(18px) brightness(2); clip-path: polygon(0 0,100% 0,88% 100%,12% 100%); }
+
+        .profile-modal-card .profile-modal-box:hover { transform: translateY(-2px); }
+
+        .profile-modal-card .profile-modal-label {
+
+            color: color-mix(in srgb, var(--member-accent, #fff) 78%, #fff);
+
+            text-shadow: 0 0 12px color-mix(in srgb, var(--member-accent, #fff) 35%, transparent);
+
         }
-        @keyframes vanillaExplosion {
-            0% { opacity: 1; transform: scale(1); filter: saturate(1); }
-            28% { opacity: 1; filter: brightness(2.4) saturate(2.2); transform: scale(1.035); }
-            52% { opacity: .95; filter: brightness(3.2) saturate(2.8); transform: scale(1.16) rotate(-2deg); }
-            100% { opacity: 0; filter: brightness(3.8) blur(22px); transform: scale(1.62) rotate(7deg); clip-path: circle(0% at 50% 50%); }
+
+
+
+        .theme-yuki .profile-modal-banner.is-empty {
+
+            background: radial-gradient(ellipse at 50% 120%, rgba(168,85,247,.48), transparent 58%),
+
+                        linear-gradient(135deg, #090516, #21103d 52%, #080611);
+
         }
-        @keyframes minecraftUnbuild {
-            0% { opacity: 1; clip-path: inset(0); }
-            100% { opacity: 0; clip-path: inset(48% 40%); transform: scale(.65); }
+
+        .theme-yuki .profile-modal-box {
+
+            background: linear-gradient(115deg, rgba(168,85,247,.09), rgba(255,255,255,.025));
+
         }
-        @keyframes cardBurstOut {
-            0% { opacity: 1; transform: scale(1); }
-            40% { opacity: 1; filter: brightness(1.6); transform: scale(1.04); }
-            100% { opacity: 0; filter: blur(18px) brightness(2.4); transform: scale(.35); }
+
+
+
+        .theme-nyra .profile-modal-banner.is-empty {
+
+            background: radial-gradient(ellipse at 50% 120%, rgba(176,0,32,.5), transparent 60%),
+
+                        linear-gradient(135deg, #100207, #290611 55%, #070306);
+
         }
+
+        .theme-nyra .profile-modal-banner,
+
+        .theme-nyra .profile-modal-box,
+
+        .theme-nyra .profile-modal-label,
+
+        .theme-nyra .profile-modal-avatar { filter: grayscale(1) contrast(1.15); }
+
+        .theme-nyra .profile-modal-box {
+
+            background: linear-gradient(145deg,#101010,#020202) !important;
+
+            border-color: #777 !important;
+
+            box-shadow: inset 0 0 28px rgba(255,255,255,.045), 0 0 18px rgba(0,0,0,.9) !important;
+
+        }
+
+
+
+        .theme-yuna .profile-modal-banner.is-empty {
+
+            background: radial-gradient(ellipse at 50% 110%, rgba(255,255,255,.75), rgba(255,248,214,.2) 42%, transparent 72%),
+
+                        linear-gradient(135deg, #252536, #77778a 48%, #171722);
+
+        }
+
+        .theme-yuna .profile-modal-box {
+
+            background: linear-gradient(120deg, rgba(255,255,255,.11), rgba(255,248,214,.035));
+
+            box-shadow: inset 0 0 24px rgba(255,255,255,.035);
+
+        }
+
+
+
+        .theme-jpedro .profile-modal-banner.is-empty {
+
+            background-color: #30240b;
+
+            background-image: linear-gradient(45deg, rgba(250,204,21,.14) 25%, transparent 25%, transparent 75%, rgba(250,204,21,.14) 75%),
+
+                              linear-gradient(45deg, rgba(250,204,21,.14) 25%, transparent 25%, transparent 75%, rgba(250,204,21,.14) 75%);
+
+            background-position: 0 0, 12px 12px;
+
+            background-size: 24px 24px;
+
+        }
+
+        .theme-jpedro .profile-modal-box {
+
+            background: linear-gradient(135deg, rgba(250,204,21,.13), rgba(120,80,12,.12));
+
+            border: 2px solid rgba(250,204,21,.55);
+
+            box-shadow: inset -4px -4px 0 rgba(0,0,0,.14), inset 3px 3px 0 rgba(255,255,255,.07);
+
+        }
+
+
+
+        .theme-yuko .profile-modal-banner.is-empty {
+
+            background: radial-gradient(ellipse at 50% 115%, rgba(0,229,255,.35), transparent 60%),
+
+                        linear-gradient(135deg, #061a28, #123e55 50%, #07121f);
+
+        }
+
+        .theme-yuko .profile-modal-box {
+
+            background: linear-gradient(125deg, rgba(0,229,255,.1), rgba(255,255,255,.035));
+
+            box-shadow: inset 0 0 20px rgba(0,229,255,.035);
+
+        }
+
+
+
+        .theme-vanilla .profile-modal-banner.is-empty {
+
+            background: radial-gradient(circle at 50% 110%, rgba(255,75,35,.55), transparent 60%),
+
+                        linear-gradient(135deg, #210604, #4a1009 48%, #100302);
+
+        }
+
+        .theme-vanilla .profile-modal-box {
+
+            background: linear-gradient(145deg,rgba(48,0,5,.98),rgba(12,0,2,.99));
+
+            border-color: #c90018;
+
+            box-shadow: inset 0 0 40px rgba(255,0,25,.22), 0 0 28px rgba(255,0,25,.25);
+
+        }
+
+
+
+        .profile-modal-fx { z-index: 4; mix-blend-mode: screen; overflow: hidden; pointer-events: none; }
+
+        .profile-modal-body { z-index: 3; }
+
+        .profile-modal-x-btn { z-index: 5; }
+
+
 
         /* --- ANIMAÇÃO DO "SOBRE MIM" POR IDENTIDADE --- */
+
         .profile-modal-card .profile-modal-bio-char {
+
             display: inline-block;
-            opacity: 0;
-            animation-duration: .72s;
-            animation-timing-function: cubic-bezier(.18,.72,.2,1);
-            animation-fill-mode: forwards;
+
+            opacity: 1;
+
             animation-delay: var(--char-delay, 0ms);
-        }
-        .profile-modal-card.theme-yuki .profile-modal-bio-char { animation-name: cosmicGlyphReveal; }
-        .profile-modal-card.theme-misa .profile-modal-bio-char { animation-name: rgbGlyphIn; }
-        .profile-modal-card.theme-yuna .profile-modal-bio-char { animation-name: lightGlyphIn; }
-        .profile-modal-card.theme-yuko .profile-modal-bio-char { animation-name: iceGlyphIn; }
-        .profile-modal-card.theme-vanilla .profile-modal-bio-char { animation-name: magicGlyphIn; }
-        .profile-modal-card.theme-default .profile-modal-bio-char { animation-name: lightGlyphIn; }
 
-        @keyframes cosmicGlyphReveal {
-            0% { opacity: 0; color: #d9c4ff; text-shadow: 0 0 18px #a855f7; filter: blur(7px); transform: translateY(5px) scale(.8); }
-            48% { opacity: 1; color: #fff; text-shadow: 0 0 12px #c4a2ff; filter: blur(1px); }
-            100% { opacity: 1; color: inherit; text-shadow: none; filter: none; transform: none; }
-        }
-        @keyframes rgbGlyphIn {
-            0% { opacity: 0; color: #ff2a85; text-shadow: 0 0 12px #ff2a85; }
-            35% { color: #22d3ee; text-shadow: 0 0 12px #22d3ee; }
-            70% { color: #c084fc; }
-            100% { opacity: 1; color: inherit; text-shadow: none; }
-        }
-        @keyframes lightGlyphIn {
-            0% { opacity: 0; color: #fff8d6; text-shadow: 0 0 14px #fff; filter: brightness(2); }
-            100% { opacity: 1; color: inherit; text-shadow: none; filter: none; }
-        }
-        @keyframes iceGlyphIn {
-            0% { opacity: 0; color: #baf7ff; filter: blur(5px); }
-            100% { opacity: 1; color: inherit; filter: none; }
-        }
-        @keyframes magicGlyphIn {
-            0% { opacity: 0; color: #ff3b1f; text-shadow: 0 0 14px #ff3b1f; transform: translateY(4px) scale(.8); }
-            100% { opacity: 1; color: inherit; text-shadow: none; transform: none; }
+            will-change: transform, opacity, filter, clip-path, text-shadow;
+
         }
 
-        .profile-modal-card.theme-nyra .profile-modal-bio-char {
-            position: relative;
-            animation-name: bloodGlyphIn;
-            animation-duration: .72s;
+        .profile-modal-card.theme-yuki #profileModalBio .profile-modal-bio-char {
+
+            animation: yukiReadableGlitch 5s steps(1,end) var(--char-delay,0ms) infinite !important;
+
         }
-        .profile-modal-card.theme-nyra .profile-modal-bio-char::before {
-            content: "";
-            position: absolute;
-            left: 50%;
-            top: -.72em;
-            width: .34em;
-            height: .48em;
-            border-radius: 60% 60% 60% 0;
-            background: linear-gradient(145deg, #ff536b, #8b001b);
-            box-shadow: 0 0 8px #b00020;
+
+        @keyframes yukiReadableGlitch {
+
+            0%, 57%, 92%, 100% { opacity:1; transform:none; clip-path:inset(0); filter:none; text-shadow:0 0 5px rgba(168,85,247,.45); }
+
+            60% { opacity:.35; transform:translate(-2px,-1px) skewX(-8deg); clip-path:inset(25% 0 45% 0); filter:contrast(1.8); text-shadow:3px 0 #a855f7,-3px 0 #22d3ee; }
+
+            63% { opacity:1; transform:translate(3px,1px) skewX(10deg); clip-path:inset(0 0 60% 0); filter:brightness(1.8); text-shadow:-3px 0 #a855f7,3px 0 #22d3ee; }
+
+            66% { opacity:.12; transform:translate(-2px,2px) scaleY(.8); clip-path:inset(55% 0 8% 0); filter:blur(.6px); text-shadow:3px 0 #a855f7,-3px 0 #22d3ee; }
+
+            69% { opacity:1; transform:translate(2px,-1px) scaleY(1.08); clip-path:inset(0); filter:brightness(1.7); text-shadow:0 0 12px #a855f7,2px 0 #22d3ee; }
+
+            73% { opacity:.45; transform:translate(-3px,0) skewX(-6deg); clip-path:inset(18% 0 30% 0); filter:contrast(2); }
+
+            77% { opacity:1; transform:translate(1px,0); clip-path:inset(0); filter:brightness(1.25); text-shadow:0 0 9px #a855f7,1px 0 #22d3ee; }
+
+            82%, 89% { opacity:1; transform:none; clip-path:inset(0); filter:none; text-shadow:0 0 5px rgba(168,85,247,.45); }
+
+        }
+
+        .profile-modal-card.theme-misa #profileModalBio .profile-modal-bio-char {
+
             opacity: 0;
+
+            animation: misaFullRgbGlyphIn 1.05s cubic-bezier(.18,.72,.2,1) var(--char-delay,0ms) 1 forwards !important;
+
+        }
+
+        @keyframes misaFullRgbGlyphIn {
+
+            0% { opacity:0; transform:translateY(7px) scale(.72); color:#ff2a85; filter:blur(5px); text-shadow:0 0 16px #ff2a85; }
+
+            24% { opacity:1; transform:translateY(-2px) scale(1.12); color:#22d3ee; filter:blur(0); text-shadow:0 0 16px #22d3ee; }
+
+            48% { opacity:1; transform:translateY(1px) scale(.96); color:#c084fc; text-shadow:0 0 16px #c084fc; }
+
+            72% { opacity:1; transform:translateY(-1px) scale(1.04); color:#4ade80; text-shadow:0 0 16px #4ade80; }
+
+            100% { opacity:1; transform:none; color:inherit; filter:none; text-shadow:0 0 7px rgba(255,42,133,0.4); }
+
+        }
+
+        .profile-modal-card.theme-yuko #profileModalBio .profile-modal-bio-char {
+
+            animation: yukoEndlessFrost 5.8s ease-in-out var(--char-delay,0ms) infinite !important;
+
+        }
+
+        @keyframes yukoEndlessFrost {
+
+            0%,100% { opacity:1; transform:translateY(0) scale(1); filter:brightness(1); color:inherit; text-shadow:0 0 5px rgba(103,232,249,.28); }
+
+            24% { opacity:1; transform:translateY(-1px) scale(1.015); filter:brightness(1.12); color:#e7fcff; text-shadow:0 0 7px #cffafe,0 0 13px rgba(34,211,238,.65); }
+
+            42% { opacity:1; transform:translateY(0) scale(1); filter:brightness(1.22); color:#ffffff; text-shadow:0 0 10px #ecfeff,0 0 20px rgba(103,232,249,.9),0 0 28px rgba(34,211,238,.45); }
+
+            62% { opacity:1; transform:translateY(1px) scale(1.005); filter:brightness(1.06); color:#dffaff; text-shadow:0 0 8px #a5f3fc,0 0 15px rgba(34,211,238,.55); }
+
+            78% { opacity:1; transform:translateY(0) scale(1); filter:brightness(1); color:inherit; text-shadow:0 0 5px rgba(103,232,249,.35); }
+
+        }
+
+        .profile-modal-card.theme-yuna #profileModalBio .profile-modal-bio-char {
+
+            animation: yunaLightPlayback 5s ease-out var(--char-delay,0ms) infinite both !important;
+
+        }
+
+        @keyframes yunaLightPlayback {
+
+            0% { opacity:0; transform:translateY(5px) scale(.82); filter:brightness(3.5) blur(8px); color:#fff; text-shadow:0 0 30px #fff; }
+
+            9% { opacity:1; transform:translateY(-2px) scale(1.12); filter:brightness(2.6) blur(0); color:#fff; text-shadow:0 0 22px #fff,0 0 38px #fff1b8; }
+
+            17% { opacity:1; transform:scale(1); filter:brightness(1.5); text-shadow:0 0 15px #fff,0 0 25px #ffe9a3; }
+
+            25%, 100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 7px rgba(255,248,214,.55); }
+
+        }
+
+        .profile-modal-card.theme-vanilla #profileModalBio .profile-modal-bio-char {
+
+            animation: vanillaBioVisibleBlast 1.1s cubic-bezier(.15,.8,.2,1) var(--char-delay,0ms) both !important;
+
+        }
+
+        @keyframes vanillaBioVisibleBlast {
+
+            0% { opacity:0; transform:scale(.12) rotate(-32deg); filter:blur(8px) brightness(2.5); color:#ff263f; text-shadow:0 0 0 #ff001e; }
+
+            38% { opacity:1; transform:scale(1.38) rotate(13deg); filter:blur(0) brightness(2.8); color:#fff; text-shadow:0 0 12px #ff001e,0 0 25px #ff1b32,0 0 38px #b00016; }
+
+            64% { opacity:1; transform:scale(.94) rotate(-4deg); filter:brightness(1.7); color:#ff394b; text-shadow:0 0 15px #ff001e,0 0 25px #b00016; }
+
+            100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 7px rgba(255,20,45,.4); }
+
+        }
+
+        .profile-modal-card.theme-nyra #profileModalBio .profile-modal-bio-char {
+
+            position: relative;
+
+            animation: nyraBioReveal .82s ease-out var(--char-delay,0ms) both;
+
+        }
+
+        @keyframes nyraBioReveal {
+
+            0% { opacity:0; transform:translateY(-5px); color:#b00020; text-shadow:0 0 9px #b00020; }
+
+            42% { opacity:1; transform:translateY(2px); color:#e11d48; text-shadow:0 0 8px #8f001b; }
+
+            100% { opacity:1; transform:none; color:inherit; text-shadow:none; }
+
+        }
+
+        .profile-modal-card.theme-nyra .profile-modal-bio-char::before {
+
+            content: "";
+
+            position: absolute;
+
+            left: 50%;
+
+            top: -.72em;
+
+            width: .34em;
+
+            height: .48em;
+
+            border-radius: 60% 60% 60% 0;
+
+            background: linear-gradient(145deg,#eee,#8f001b 55%,#260008) !important;
+
+            box-shadow: 0 0 8px #850018 !important;
+
+            opacity: 0;
+
             transform: translate(-50%, -5px) rotate(-45deg);
+
             animation: nyraLetterDrop .72s var(--char-delay, 0ms) ease-out both;
+
         }
-        @keyframes bloodGlyphIn {
-            0% { opacity: 0; color: #b00020; transform: translateY(-5px); text-shadow: 0 0 8px #b00020; }
-            100% { opacity: 1; color: inherit; transform: none; text-shadow: none; }
-        }
+
         @keyframes nyraLetterDrop {
+
             0%, 18% { opacity: 0; transform: translate(-50%, -7px) rotate(-45deg) scale(.35); }
+
             42% { opacity: 1; transform: translate(-50%, 0) rotate(-45deg) scale(1); }
+
             70%, 100% { opacity: 0; transform: translate(-50%, 5px) rotate(-45deg) scale(.72); }
+
         }
 
         .profile-modal-card.theme-jpedro .profile-modal-bio-word {
+
             display: inline-block;
+
+            white-space: pre;
+
             opacity: 0;
-            animation: blockWordDrop .72s cubic-bezier(.2,.8,.2,1) var(--char-delay, 0ms) forwards;
-        }
-        @keyframes blockWordDrop {
-            0% { opacity: 0; transform: translateY(-22px) scale(.82); filter: blur(3px); }
-            100% { opacity: 1; transform: none; filter: none; }
+
+            transform-origin: 50% 100%;
+
+            animation: blockWordDrop .82s cubic-bezier(.18,.78,.22,1) var(--char-delay,0ms) both;
+
         }
 
-        @media (max-width: 600px) {
-            .profile-modal-backdrop { padding: 10px; }
-            .profile-modal-body { padding: 0 12px 18px; }
-            .profile-spotify-wrap { width: calc(100% + 8px); max-width: none; margin-left: -4px; }
+        @keyframes blockWordDrop {
+
+            0% { opacity:0; transform:translateY(-28px) rotate(-4deg) scale(.9); filter:blur(3px); }
+
+            68% { opacity:1; transform:translateY(3px) rotate(1deg) scale(1.03); filter:none; }
+
+            100% { opacity:1; transform:none; filter:none; }
+
         }
+
+        .profile-modal-card.theme-default .profile-modal-bio-char {
+
+            animation: defaultBioReveal .72s ease-out var(--char-delay,0ms) both;
+
+        }
+
+        @keyframes defaultBioReveal {
+
+            from { opacity:0; transform:translateY(5px); filter:blur(2px); }
+
+            to { opacity:1; transform:none; filter:none; }
+
+        }
+
 
 
         /* =====================================================================
-           POLIMENTO VISUAL 2026 — IDENTIDADE INDIVIDUAL DOS DEVELOPERS
+
+           SINCRONIZAÇÃO EXATA DE COR E ANIMAÇÃO ENTRE CARD E PERFIL (MODAL)
+
            ===================================================================== */
-        .profile-modal-card {
-            transform-origin: 50% 48%;
-            will-change: transform, opacity, filter;
-        }
-        .profile-modal-card::before {
-            opacity: 1;
-            background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--member-accent, #fff) 12%, transparent), transparent 58%);
-        }
-        .profile-modal-card .profile-modal-box {
-            position: relative;
-            overflow: hidden;
-            backdrop-filter: blur(8px);
-            transition: border-color .35s ease, background .35s ease, transform .35s ease;
-        }
-        .profile-modal-card .profile-modal-box:hover { transform: translateY(-2px); }
-        .profile-modal-card .profile-modal-label {
-            color: color-mix(in srgb, var(--member-accent, #fff) 78%, #fff);
-            text-shadow: 0 0 12px color-mix(in srgb, var(--member-accent, #fff) 35%, transparent);
+
+        .profile-modal-icon-wrap {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            line-height: 1;
+
         }
 
-        /* Yuki — halo orbital, constelações e fechamento em conjunção ☪ */
-        .theme-yuki .profile-modal-banner.is-empty {
-            background: radial-gradient(ellipse at 50% 120%, rgba(168,85,247,.48), transparent 58%),
-                        linear-gradient(135deg, #090516, #21103d 52%, #080611);
-        }
-        .theme-yuki .profile-modal-avatar-wrap::before {
-            border-style: dotted; filter: drop-shadow(0 0 8px #c084fc);
-        }
-        .theme-yuki .profile-modal-box {
-            background: linear-gradient(115deg, rgba(168,85,247,.09), rgba(255,255,255,.025));
+        .profile-modal-icon-wrap > * {
+
+            display: inline-block;
+
+            line-height: 1;
+
         }
 
-        /* Misa — RGB real (sem dessaturação), estrelas em cores alternadas. */
-        .theme-misa .profile-modal-banner.is-empty {
-            background: radial-gradient(circle at 50% 0%, rgba(34,211,238,.25), transparent 55%),
-                        linear-gradient(125deg, #25102d, #101a31 48%, #2a1024);
-        }
-        .theme-misa .profile-modal-avatar-wrap::before {
-            border: 2px dotted transparent;
-            border-image: conic-gradient(#ff2a85, #c084fc, #22d3ee, #fbbf24, #ff2a85) 1;
-            filter: drop-shadow(0 0 8px rgba(192,132,252,.7));
-        }
-        .theme-misa .profile-modal-box {
-            background: linear-gradient(115deg, rgba(255,42,133,.075), rgba(34,211,238,.07), rgba(192,132,252,.075));
-            border-color: rgba(192,132,252,.34);
-        }
-        .theme-misa .fx-misa-star:nth-child(3n) { color: #ff8ac4; text-shadow: 0 0 14px #ff2a85; }
-        .theme-misa .fx-misa-star:nth-child(3n + 1) { color: #8beaff; text-shadow: 0 0 14px #22d3ee; }
-        .theme-misa .fx-misa-star:nth-child(3n + 2) { color: #d9a7ff; text-shadow: 0 0 14px #a855f7; }
-        .theme-misa .profile-modal-card .profile-modal-bio-char { animation-name: rgbGlyphIn; }
 
-        /* Nyra — filetes rubros, gotas e brilho escarlate. */
-        .theme-nyra .profile-modal-banner.is-empty {
-            background: radial-gradient(ellipse at 50% 120%, rgba(176,0,32,.5), transparent 60%),
-                        linear-gradient(135deg, #100207, #290611 55%, #070306);
-        }
-        .theme-nyra .profile-modal-box {
-            background: linear-gradient(115deg, rgba(176,0,32,.12), rgba(0,0,0,.25));
-            border-color: rgba(255,55,88,.42);
-        }
-        .theme-nyra .profile-modal-avatar-wrap::before {
-            border-width: 2px; box-shadow: 0 0 18px rgba(255,0,48,.42);
-        }
-        .theme-nyra .profile-modal-card.is-closing .profile-modal-fx {
-            opacity: 1; filter: drop-shadow(0 0 10px #ff1744);
+
+        .theme-yuki #profileModalName,
+
+        .theme-yuki .profile-modal-icon-wrap > * {
+
+            color: #a855f7 !important;
+
+            text-shadow: 0 0 10px #a855f7, 0 0 20px rgba(168, 85, 247, 0.65);
+
+            animation: yukiNameSmoothLed 3.8s ease-in-out infinite !important;
+
+            filter: none !important;
+
         }
 
-        /* Yuna — bloom suave, raios volumétricos e partículas luminosas. */
-        .theme-yuna .profile-modal-banner.is-empty {
-            background: radial-gradient(ellipse at 50% 110%, rgba(255,255,255,.75), rgba(255,248,214,.2) 42%, transparent 72%),
-                        linear-gradient(135deg, #252536, #77778a 48%, #171722);
-        }
-        .theme-yuna .profile-modal-box {
-            background: linear-gradient(120deg, rgba(255,255,255,.11), rgba(255,248,214,.035));
-            box-shadow: inset 0 0 24px rgba(255,255,255,.035);
-        }
-        .theme-yuna .profile-modal-avatar-wrap::before {
-            animation: yunaHaloPulse 3.4s ease-in-out infinite;
-        }
-        @keyframes yunaHaloPulse {
-            0%,100% { transform: scale(.98); opacity: .65; box-shadow: 0 0 12px #fff8d6; }
-            50% { transform: scale(1.08); opacity: 1; box-shadow: 0 0 28px #fff, 0 0 48px rgba(255,248,214,.8); }
+
+
+        .theme-misa #profileModalName,
+
+        .theme-misa .profile-modal-icon-wrap > * {
+
+            display: inline-block !important;
+
+            animation: pcLedVibrant 4.2s linear infinite !important;
+
+            filter: none !important;
+
         }
 
-        /* JPedro — voxels com relevo e encaixe de blocos. */
-        .theme-jpedro .profile-modal-banner.is-empty {
-            background-color: #30240b;
-            background-image: linear-gradient(45deg, rgba(250,204,21,.14) 25%, transparent 25%, transparent 75%, rgba(250,204,21,.14) 75%),
-                              linear-gradient(45deg, rgba(250,204,21,.14) 25%, transparent 25%, transparent 75%, rgba(250,204,21,.14) 75%);
-            background-position: 0 0, 12px 12px; background-size: 24px 24px;
-        }
-        .theme-jpedro .profile-modal-box {
-            background: linear-gradient(135deg, rgba(250,204,21,.13), rgba(120,80,12,.12));
-            border: 2px solid rgba(250,204,21,.55); box-shadow: inset -4px -4px 0 rgba(0,0,0,.14), inset 3px 3px 0 rgba(255,255,255,.07);
-        }
-        .theme-jpedro .profile-modal-avatar-wrap {
-            box-shadow: 0 0 0 4px rgba(250,204,21,.16), 5px 5px 0 rgba(0,0,0,.45), 0 0 22px rgba(250,204,21,.45);
+
+
+        .theme-yuko #profileModalName,
+
+        .theme-yuko .profile-modal-icon-wrap > * {
+
+            display: inline-block !important;
+
+            animation: ledYukoAnim 6s ease-in-out infinite !important;
+
+            filter: none !important;
+
         }
 
-        /* Yuko — cristais facetados, geada e brilho congelado. */
-        .theme-yuko .profile-modal-banner.is-empty {
-            background: radial-gradient(ellipse at 50% 115%, rgba(0,229,255,.35), transparent 60%),
-                        linear-gradient(135deg, #061a28, #123e55 50%, #07121f);
-        }
-        .theme-yuko .profile-modal-box {
-            background: linear-gradient(125deg, rgba(0,229,255,.1), rgba(255,255,255,.035));
-            box-shadow: inset 0 0 20px rgba(0,229,255,.035);
-        }
-        .theme-yuko .profile-modal-avatar-wrap::before {
-            border-style: dashed; animation: yukoIceOrbit 12s linear infinite;
-        }
-        @keyframes yukoIceOrbit { to { transform: rotate(360deg); } }
 
-        /* Vanilla — círculo arcano, brasas e expansão explosiva. */
-        .theme-vanilla .profile-modal-banner.is-empty {
-            background: radial-gradient(circle at 50% 110%, rgba(255,75,35,.55), transparent 60%),
-                        linear-gradient(135deg, #210604, #4a1009 48%, #100302);
-        }
-        .theme-vanilla .profile-modal-box {
-            background: linear-gradient(120deg, rgba(255,48,48,.12), rgba(255,138,0,.055));
-            border-color: rgba(255,96,55,.42);
-        }
-        .theme-vanilla .profile-modal-avatar-wrap::before {
-            border-style: solid; border-color: rgba(255,105,65,.9) rgba(255,180,70,.5) rgba(255,45,25,.9) rgba(255,180,70,.5);
-            animation: vanillaRuneOrbit 14s linear infinite;
-        }
-        @keyframes vanillaRuneOrbit { to { transform: rotate(360deg); } }
 
-        /* Camadas de partículas ficam atrás do conteúdo e não bloqueiam cliques. */
-        .profile-modal-fx { z-index: 2; mix-blend-mode: screen; }
-        .profile-modal-body { z-index: 3; }
-        .profile-modal-x-btn { z-index: 5; }
-        .lyra-cutscene-overlay.theme-vanilla .cs-circle {
-            background: conic-gradient(from 0deg, transparent, rgba(255,105,65,.9), transparent, rgba(255,180,70,.9), transparent);
-            mask: radial-gradient(circle, transparent 59%, #000 60%, #000 62%, transparent 63%);
-            border: 0;
-        }
-        .lyra-cutscene-overlay.theme-vanilla .cs-sigil {
-            filter: drop-shadow(0 0 24px #ff2d18);
-            animation-timing-function: cubic-bezier(.12,.8,.18,1);
+        .theme-jpedro #profileModalName,
+
+        .theme-jpedro .profile-modal-icon-wrap > * {
+
+            color: #facc15 !important;
+
+            text-shadow: 0 0 8px rgba(250, 204, 21, 0.6) !important;
+
+            animation: none !important;
+
         }
 
-        /* AJUSTES PERSONALIZADOS — molduras e cutscenes da equipe */
-        .theme-misa .profile-modal-avatar-wrap {
-            border: 2px solid transparent;
-            background: linear-gradient(#080911,#080911) padding-box,
-                conic-gradient(from 0deg,#ff315f,#ffb02e,#65f0ff,#8b5cf6,#ff315f) border-box;
-            box-shadow: 0 0 18px rgba(119,91,255,.55), 0 0 28px rgba(255,49,95,.28);
-            animation: misaFrameOrbit 4s linear infinite;
-        }
-        .theme-misa .profile-modal-avatar-wrap::before {
-            inset: -8px; border: 2px solid transparent; border-radius: 50%;
-            background: conic-gradient(#ff315f,#ffb02e,#65f0ff,#8b5cf6,#ff315f) border-box;
-            -webkit-mask: linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);
-            -webkit-mask-composite: xor; mask-composite: exclude;
-            filter: drop-shadow(0 0 7px rgba(125,110,255,.8));
-            animation: misaFrameOrbit 5s linear infinite;
-        }
-        .theme-misa .profile-modal-avatar-wrap::after { color:#fff; text-shadow:0 0 8px #ff4b9b,0 0 12px #39dfff; animation:ambientTwinkle 1.8s ease-in-out infinite; }
-        @keyframes misaFrameOrbit { to { filter:hue-rotate(360deg); transform:rotate(360deg); } }
 
-        .profile-modal-card.is-closing.theme-misa { animation: misaBlackHoleSuction 2.25s cubic-bezier(.55,.02,.92,.45) forwards; transform-origin:50% 50%; }
-        @keyframes misaBlackHoleSuction {
-            0% { opacity:1; transform:scale(1) rotate(0); filter:brightness(1); clip-path:circle(72% at 50% 50%); }
-            42% { opacity:1; transform:scale(.88) rotate(-5deg); filter:brightness(.72) contrast(1.3); clip-path:circle(48% at 50% 50%); }
-            76% { opacity:.85; transform:scale(.42) rotate(18deg); filter:brightness(.45) blur(2px); clip-path:circle(22% at 50% 50%); }
-            100% { opacity:0; transform:scale(.015) rotate(190deg); filter:brightness(0) blur(9px); clip-path:circle(0 at 50% 50%); }
-        }
-        .lyra-cutscene-overlay.theme-misa.is-close-cs .lyra-cutscene-bg { background:radial-gradient(circle at 50% 50%,#000 0 4%,#17102c 8%,#050509 44%,#000 80%); opacity:1; animation:misaBlackHoleBg 2.25s ease both; }
-        .lyra-cutscene-overlay.theme-misa.is-close-cs .cs-ref-starfield { animation:misaBlackHoleStars 2.1s ease-in forwards; }
-        .lyra-cutscene-overlay.theme-misa.is-close-cs .cs-ref-halo { border-color:#090711; box-shadow:0 0 45px #000,inset 0 0 40px #000; animation:misaBlackHoleCore 2.1s ease-in forwards; }
-        .lyra-cutscene-overlay.theme-misa.is-close-cs .cs-ref-orbit-rig { animation:misaBlackHoleCore 2.1s ease-in forwards; }
-        .lyra-cutscene-overlay.theme-misa.is-close-cs .cs-ring { border-color:#9b7bff; animation:misaBlackHoleRing 2s ease-in forwards; }
-        @keyframes misaBlackHoleBg { 0%{opacity:0} 25%{opacity:1} 100%{opacity:1;background:radial-gradient(circle,#000 0 12%,#050509 40%,#000 85%)} }
-        @keyframes misaBlackHoleStars { to { opacity:0; transform:translate(0,0) scale(.02); filter:blur(5px); } }
-        @keyframes misaBlackHoleCore { to { opacity:1; transform:translate(-50%,-50%) scale(.03) rotate(540deg); filter:brightness(0); } }
-        @keyframes misaBlackHoleRing { to { opacity:0; transform:translate(-50%,-50%) scale(.05) rotate(360deg); } }
 
-        .profile-modal-card.is-closing.theme-yuna { animation:yunaLuminousAsh 2.05s ease-in forwards; }
-        @keyframes yunaLuminousAsh {
-            0% { opacity:1; transform:translateY(0) scale(1); filter:brightness(1); }
-            30% { opacity:1; transform:translateY(-5px) scale(1.015); filter:brightness(2.5); }
-            100% { opacity:0; transform:translateY(-42px) scale(1.08); filter:brightness(3.5) blur(16px); clip-path:inset(0 0 100% 0); }
-        }
-        .lyra-cutscene-overlay.theme-yuna.is-close-cs .lyra-cutscene-bg { opacity:1; background:radial-gradient(circle,#fff 0%,rgba(255,248,214,.75) 20%,rgba(255,255,255,.08) 68%,transparent 100%); animation:yunaAshFlash 2.05s ease both; }
-        .lyra-cutscene-overlay.theme-yuna .cs-ash { left:var(--x); top:var(--y); color:#fff; font-size:var(--size); text-shadow:0 0 10px #fff,0 0 22px #fff4c2; opacity:0; }
-        .lyra-cutscene-overlay.theme-yuna.is-close-cs .cs-ash { animation:yunaAshDrift 1.9s var(--delay) ease-out both; }
-        @keyframes yunaAshFlash { 0%{opacity:0} 22%{opacity:1} 100%{opacity:.35} }
-        @keyframes yunaAshDrift { 0%{opacity:0;transform:translate(0,25px) scale(.3) rotate(0)} 25%{opacity:1} 100%{opacity:0;transform:translate(var(--dx),-150px) scale(1.4) rotate(220deg);filter:blur(3px)} }
+        .theme-default #profileModalName,
 
-        /* Entrada do JPedro: os blocos caem e permanecem montados até o perfil aparecer. */
-        .lyra-cutscene-overlay.theme-jpedro.is-open-cs .cs-block { animation:csBlockBuild 1.85s var(--delay) cubic-bezier(.2,.8,.2,1) both; }
-        @keyframes csBlockBuild {
-            0% { opacity:0; transform:translate3d(var(--from-x),calc(var(--from-y) - 180px),0) rotate(90deg) scale(.25); }
-            65% { opacity:1; transform:translate3d(0,0,0) rotate(0) scale(1.08); }
-            82%,100% { opacity:1; transform:translate3d(0,0,0) rotate(0) scale(1); }
+        .theme-default .profile-modal-icon-wrap > * {
+
+            color: #38bdf8 !important;
+
+            text-shadow: 0 0 8px rgba(56, 189, 248, 0.6) !important;
+
+            animation: none !important;
+
         }
 
-        /* Nyra: atmosfera rubra mais densa e cinematográfica, sem imagens gráficas. */
-        .theme-nyra .profile-modal-avatar-wrap { border:2px solid #690014; box-shadow:0 0 14px #a00022,0 0 30px rgba(176,0,32,.65),inset 0 0 12px #240008; }
-        .theme-nyra .profile-modal-avatar-wrap::before { inset:-9px; border:3px solid #9f001f; border-left-color:#39000b; border-right-color:#f0143d; box-shadow:0 0 18px #c0002b, inset 0 0 12px #5a0015; animation:nyraFramePulse 2.2s ease-in-out infinite; }
-        .theme-nyra .profile-modal-avatar-wrap::after { content:"滴"; top:-12px; right:-8px; color:#d0002d; font-size:23px; font-weight:900; text-shadow:0 0 8px #ff1744,0 0 18px #7f001b; animation:nyraBloodPulse 1.4s ease-in-out infinite; }
-        @keyframes nyraFramePulse { 50%{transform:scale(1.045) rotate(8deg);filter:brightness(1.6)} }
-        @keyframes nyraBloodPulse { 50%{transform:translateY(5px) scale(1.2);filter:drop-shadow(0 0 10px #ff1744)} }
-        .theme-nyra .fx-red-drop { background:linear-gradient(180deg,#ff6b81 0%,#d0002d 35%,#4a0010 100%); box-shadow:0 0 18px rgba(255,0,48,.9),0 2px 5px #170006; }
-        .theme-nyra .profile-modal-box { background:linear-gradient(145deg,rgba(30,0,8,.98),rgba(8,5,10,.98)); border-color:#79001a; box-shadow:inset 0 0 35px rgba(120,0,25,.2),0 0 24px rgba(176,0,32,.22); }
-        .lyra-cutscene-overlay.theme-nyra .lyra-cutscene-bg { background:radial-gradient(ellipse at 50% 45%,rgba(125,0,24,.58),rgba(8,0,3,.98) 74%); }
-        .lyra-cutscene-overlay.theme-nyra .cs-blood-drop { background:linear-gradient(180deg,#ff7189,#d0002d 35%,#520012 90%); box-shadow:0 0 22px rgba(255,0,48,.95); }
 
-        /* Vanilla: vermelho intenso, círculo mágico e explosão escarlate. */
-        .theme-vanilla { --member-accent:#ff101f; border-color:#ff101f; }
-        .theme-vanilla .profile-modal-box { background:linear-gradient(145deg,rgba(48,0,5,.98),rgba(12,0,2,.99)); border-color:#c90018; box-shadow:inset 0 0 40px rgba(255,0,25,.22),0 0 28px rgba(255,0,25,.25); }
-        .theme-vanilla .profile-modal-avatar-wrap { border:3px solid #ed1025; background:#180004; box-shadow:0 0 18px #ff001e,0 0 34px rgba(255,0,30,.65); }
-        .theme-vanilla .profile-modal-avatar-wrap::before { border-color:#ff142e; box-shadow:0 0 20px #ff001e,inset 0 0 18px rgba(255,0,30,.45); }
-        .theme-vanilla .fx-magic-spark { color:#ff2638; text-shadow:0 0 16px #ff001e,0 0 28px #a00012; }
-        .lyra-cutscene-overlay.theme-vanilla .lyra-cutscene-bg { background:radial-gradient(circle at 50% 50%,rgba(255,0,24,.82),rgba(95,0,10,.96) 44%,#080002 82%); }
-        .lyra-cutscene-overlay.theme-vanilla .cs-circle { border-color:#ff1028; box-shadow:0 0 85px #ff001e,inset 0 0 70px rgba(255,0,30,.85); background:conic-gradient(from 0deg,transparent,rgba(255,0,20,.98),transparent,rgba(255,80,90,.95),transparent); }
-        .lyra-cutscene-overlay.theme-vanilla .cs-sigil { color:#ff2538; text-shadow:0 0 40px #ff001e,0 0 100px #c00018; }
-        .lyra-cutscene-overlay.theme-vanilla .cs-dust { color:#ff5261 !important; text-shadow:0 0 18px #ff001e,0 0 28px #9e0015; }
 
-        /* CORREÇÃO DE ANIMAÇÕES — transições completas e efeitos persistentes. */
-        /* O overlay fica abaixo do modal (z-index 200): a cutscene continua visível ao redor,
-           enquanto a animação real do card aparece por cima durante o fechamento. */
-        .lyra-cutscene-overlay { z-index: 190; }
-        .lyra-cutscene-overlay.is-active { opacity:1; visibility:visible; }
-        .lyra-cutscene-overlay .lyra-cutscene-bg { will-change:opacity,transform; }
-        .lyra-cutscene-overlay .lyra-cutscene-stage > span { will-change:transform,opacity,filter; }
-        .profile-modal-card.is-closing.theme-nyra { animation:nyraPaperCrush 2.2s cubic-bezier(.55,.02,.8,.45) forwards!important; }
-        .profile-modal-card.is-closing.theme-yuna { animation:yunaLuminousAsh 2.05s ease-in forwards!important; }
-        .profile-modal-card.is-closing.theme-vanilla { animation:vanillaExplosion 2.1s cubic-bezier(.16,.8,.2,1) forwards!important; }
-        .profile-modal-card.is-closing.theme-yuko { animation:yukoIceMelt 2.1s ease-in forwards!important; }
+        .theme-yuna #profileModalName,
 
-        /* Misa: um ciclo RGB contínuo de LED, sem alternância de cores em blocos. */
-        @keyframes misaLedHueCycle { from { filter:hue-rotate(0deg) saturate(1.45); } to { filter:hue-rotate(360deg) saturate(1.45); } }
-        .profile-modal-card.theme-misa {
-            animation:misaCardRgbBorder 4.2s linear infinite, misaLedHueCycle 7s linear infinite!important;
-            will-change:filter,border-color,box-shadow;
-        }
-        .profile-modal-card.theme-misa .profile-modal-banner,
-        .profile-modal-card.theme-misa .profile-modal-body,
-        .profile-modal-card.theme-misa .profile-modal-box,
-        .profile-modal-card.theme-misa .profile-modal-label,
-        .profile-modal-card.theme-misa .profile-modal-name-row,
-        .profile-modal-card.theme-misa .profile-modal-avatar-wrap,
-        .profile-modal-card.theme-misa .profile-modal-x-btn,
-        .profile-modal-card.theme-misa .profile-spotify-wrap,
-        .profile-modal-card.theme-misa .profile-modal-avatar {
-            animation:none!important;
-        }
-        .profile-modal-card.theme-misa .profile-modal-box { border-color:rgba(255,255,255,.52); box-shadow:0 0 15px rgba(255,255,255,.18),inset 0 0 16px rgba(255,255,255,.06); }
+        .theme-yuna .profile-modal-icon-wrap > * {
 
-        /* Yuko: flocos atravessam o perfil inteiro em neve contínua. */
-        .theme-yuko .profile-modal-fx { z-index:4; overflow:hidden; pointer-events:none; }
-        .theme-yuko .fx-snowflake {
-            top:-14%; opacity:0; animation:ambientSnowFull 9.5s var(--delay) linear infinite!important;
-            text-shadow:0 0 8px #fff,0 0 18px #baf7ff,0 0 28px #32cfff;
-        }
-        /* Cada leva de flocos cai e depois faz uma pausa curta antes de recomeçar. */
-        @keyframes ambientSnowFull {
-            0% { opacity:0; transform:translate3d(0,-4vh,0) rotate(0deg); }
-            8% { opacity:.9; }
-            40% { opacity:.82; transform:translate3d(var(--drift),115vh,0) rotate(300deg); }
-            41%, 100% { opacity:0; transform:translate3d(var(--drift),115vh,0) rotate(300deg); }
+            color: #fffdf2 !important;
+
+            text-shadow: 0 0 10px #fff, 0 0 24px rgba(255, 248, 214, 0.9) !important;
+
+            animation: none !important;
+
         }
 
-        /* Nyra: preto e branco no perfil; vermelho vivo apenas nas gotas estilizadas. */
-        .theme-nyra .fx-red-drop {
-            background:linear-gradient(90deg,#6d0012 0%,#ff183b 34%,#b00020 68%,#42000b 100%)!important;
-            border-radius:55% 55% 65% 65%; box-shadow:0 0 10px rgba(255,0,40,.8),0 0 20px rgba(170,0,30,.45)!important;
-            animation:nyraRedDrip 5.4s var(--delay) ease-in infinite!important;
+
+
+        .theme-nyra #profileModalName,
+
+        .theme-nyra .profile-modal-icon-wrap > * {
+
+            display: inline-block !important;
+
+            animation: ledNyra 4.2s linear infinite !important;
+
+            filter: none !important;
+
         }
-        @keyframes nyraRedDrip {
-            0% { opacity:0; transform:translateY(-12vh) scaleY(.55); }
-            14% { opacity:.95; transform:translateY(0) scaleY(1); }
-            78% { opacity:.9; transform:translateY(96vh) scaleY(1.35); }
-            100% { opacity:0; transform:translateY(112vh) scaleY(1.5); }
+
+
+
+        .theme-vanilla #profileModalName,
+
+        .theme-vanilla .profile-modal-icon-wrap > * {
+
+            color: #ff0000 !important;
+
+            text-shadow: 0 0 10px #ff0000, 0 0 22px rgba(255, 0, 0, 0.85) !important;
+
+            animation: none !important;
+
         }
-        .theme-nyra .profile-modal-fx { z-index:4; overflow:hidden; pointer-events:none; }
-        .lyra-cutscene-overlay.theme-nyra .cs-blood-drop { background:linear-gradient(90deg,#650012,#ff173d 38%,#9d001d 75%,#360008)!important; box-shadow:0 0 20px rgba(255,0,45,.85)!important; }
+
+
+
+        @media (max-width: 600px) {
+
+            .profile-modal-backdrop { padding: 10px; }
+
+            .profile-modal-body { padding: 0 12px 18px; }
+
+            .profile-spotify-wrap { width: calc(100% + 8px); max-width: none; margin-left: -4px; }
+
+        }
+
+
 
         @media (prefers-reduced-motion: reduce) {
-            .profile-modal-card, .profile-modal-card *, .lyra-cutscene-overlay *, .team-card {
-                animation-duration: .01ms !important; animation-iteration-count: 1 !important;
-                scroll-behavior: auto !important; transition-duration: .01ms !important;
+
+            .profile-modal-card, .profile-modal-card *, .team-card {
+
+                animation-duration: .01ms !important;
+
+                animation-iteration-count: 1 !important;
+
+                scroll-behavior: auto !important;
+
+                transition-duration: .01ms !important;
+
             }
+
         }
 
+    </style>
 
-
-        /* REFINAMENTO 2 — ajustes solicitados pela equipe */
-        /* Yuki: somente preto e roxo, sincronizados entre card, perfil e moldura. */
-        @keyframes yukiGridCardLed {
-            0%, 100% { border-color:#a855f7; box-shadow:0 0 22px rgba(168,85,247,.48), inset 0 0 0 1px rgba(168,85,247,.22); }
-            50% { border-color:#050505; box-shadow:0 0 20px rgba(0,0,0,.95), inset 0 0 0 1px rgba(0,0,0,.9); }
-        }
-        .team-card[data-member-id="yuki"] { animation:yukiGridCardLed 3.8s ease-in-out infinite; }
-        .team-card[data-member-id="yuki"] .name-yuki,
-        .theme-yuki .profile-modal-name-row .base-font,
-        .theme-yuki .profile-modal-icon { animation:yukiNameSmoothLed 3.8s ease-in-out infinite; }
-        @keyframes yukiNameSmoothLed {
-            0%,100% { color:#a855f7; text-shadow:0 0 10px #a855f7,0 0 20px rgba(168,85,247,.65); }
-            50% { color:#050505; text-shadow:0 0 8px #000,0 0 17px rgba(0,0,0,.9); }
-        }
-        @keyframes yukiDiscordFramePulse {
-            0%,100% { border-color:#a855f7; box-shadow:0 0 12px #a855f7,0 0 24px rgba(168,85,247,.7); }
-            50% { border-color:#050505; box-shadow:0 0 12px #000,0 0 24px rgba(0,0,0,.95); }
-        }
-        @keyframes yukiDiscordRing {
-            0%,100% { transform:rotate(-5deg) scale(1); border-color:#a855f7 #050505 #a855f7 #050505; filter:none; }
-            50% { transform:rotate(5deg) scale(1.035); border-color:#050505; filter:brightness(.7); }
-        }
-        @keyframes yukiCardSmoothLed {
-            0%,100% { border-color:#a855f7; box-shadow:0 0 26px rgba(168,85,247,.5),0 26px 65px rgba(0,0,0,.88); }
-            50% { border-color:#050505; box-shadow:0 0 25px rgba(0,0,0,.95),0 26px 65px rgba(0,0,0,.95); }
-        }
-        .theme-yuki { animation:yukiCardSmoothLed 3.8s ease-in-out infinite; }
-        .theme-yuki .profile-modal-box { border-color:rgba(168,85,247,.42); animation:yukiBoxTone 3.8s ease-in-out infinite; }
-        @keyframes yukiBoxTone {
-            0%,100% { border-color:rgba(168,85,247,.55); box-shadow:inset 0 0 20px rgba(168,85,247,.08); }
-            50% { border-color:rgba(0,0,0,.95); box-shadow:inset 0 0 20px rgba(0,0,0,.5); }
-        }
-        .yuki-alert-badge { animation:yukiExclamationHop .78s cubic-bezier(.3,.7,.35,1) infinite; }
-
-        /* Misa: RGB percorre praticamente toda a superfície, como LEDs de PC. */
-        @keyframes misaFullRgb {
-            0% { --misa-rgb:#ff315f; filter:hue-rotate(0deg); }
-            25% { --misa-rgb:#ffb02e; filter:hue-rotate(85deg); }
-            50% { --misa-rgb:#42eaff; filter:hue-rotate(180deg); }
-            75% { --misa-rgb:#a855f7; filter:hue-rotate(270deg); }
-            100% { --misa-rgb:#ff315f; filter:hue-rotate(360deg); }
-        }
-        .theme-misa { animation:misaFullRgb 7s linear infinite, misaCardRgbBorder 4.2s linear infinite; border-color:var(--misa-rgb)!important; }
-        .theme-misa .profile-modal-banner,
-        .theme-misa .profile-modal-body,
-        .theme-misa .profile-modal-box,
-        .theme-misa .profile-modal-label,
-        .theme-misa .profile-modal-name-row,
-        .theme-misa .profile-modal-avatar-wrap,
-        .theme-misa .profile-modal-x-btn,
-        .theme-misa .profile-spotify-wrap {
-            animation:misaFullRgb 7s linear infinite;
-        }
-        .theme-misa .profile-modal-box { border-color:var(--misa-rgb)!important; box-shadow:0 0 16px color-mix(in srgb,var(--misa-rgb) 48%,transparent),inset 0 0 18px color-mix(in srgb,var(--misa-rgb) 12%,transparent); }
-        .theme-misa .profile-modal-label,
-        .theme-misa .profile-modal-roles,
-        .theme-misa #profileModalRoles,
-        .theme-misa #profileModalBio { text-shadow:0 0 8px var(--misa-rgb); }
-        .theme-misa .profile-modal-avatar { animation:misaAvatarRgb 7s linear infinite; }
-        @keyframes misaAvatarRgb { to { filter:hue-rotate(360deg) saturate(1.65) contrast(1.08); } }
-
-        /* Yuko: neve constante e mais densa dentro do perfil. */
-        .theme-yuko .fx-snowflake { animation:ambientSnow 5.8s var(--delay) linear infinite; opacity:.72; text-shadow:0 0 9px #fff,0 0 20px #5eeeff,0 0 30px #00aaff; }
-        .theme-yuko .profile-modal-fx { background:linear-gradient(180deg,rgba(180,245,255,.035),transparent 65%); }
-
-        /* JPedro: os dois painéis internos se montam/desmontam; nada de cutscene fullscreen. */
-        .profile-modal-card.theme-jpedro.is-closing { animation:none!important; }
-        .theme-jpedro.jpedro-content-open .profile-modal-box { animation:jpedroPanelDrop .92s cubic-bezier(.18,.78,.22,1) both; }
-        .theme-jpedro.jpedro-content-open .profile-modal-box:nth-of-type(2) { animation-delay:.12s; }
-        .theme-jpedro.jpedro-content-close .profile-modal-box { animation:jpedroPanelUnbuild .86s cubic-bezier(.55,.05,.8,.35) both; }
-        .theme-jpedro.jpedro-content-close .profile-modal-box:nth-of-type(2) { animation-delay:.1s; }
-        @keyframes jpedroPanelDrop {
-            0% { opacity:0; transform:translateY(-34px) rotateX(18deg) scale(.92); clip-path:inset(0 0 100% 0); filter:brightness(1.8); }
-            68% { opacity:1; transform:translateY(3px) rotateX(-3deg) scale(1.015); clip-path:inset(0); }
-            100% { opacity:1; transform:none; clip-path:inset(0); filter:none; }
-        }
-        @keyframes jpedroPanelUnbuild {
-            0% { opacity:1; transform:none; clip-path:inset(0); }
-            35% { opacity:1; transform:translateY(-5px) scale(1.02); }
-            100% { opacity:0; transform:translateY(24px) scale(.78) rotateX(25deg); clip-path:inset(45% 35%); filter:blur(3px); }
-        }
-
-        /* Yuna e Vanilla: entrada/saída com ritmo mais limpo e definido. */
-        .lyra-cutscene-overlay.theme-yuna.is-open-cs .lyra-cutscene-bg { animation:yunaEntryGlow 1.9s ease-out both; }
-        .lyra-cutscene-overlay.theme-yuna.is-open-cs .cs-ray { animation:yunaEntryRay 1.8s var(--delay) ease-out both; }
-        @keyframes yunaEntryGlow { 0%{opacity:0;transform:scale(.7)} 55%{opacity:1;transform:scale(1.08)} 100%{opacity:.55;transform:scale(1)} }
-        @keyframes yunaEntryRay { 0%{opacity:0;transform:rotate(var(--angle)) scaleY(.05)} 65%{opacity:.5} 100%{opacity:.2;transform:rotate(var(--angle)) scaleY(1)} }
-        .profile-modal-card.is-closing.theme-yuna { animation:yunaLuminousAsh 1.9s ease-in forwards; }
-        .lyra-cutscene-overlay.theme-yuna.is-close-cs .cs-ash { animation:yunaAshDrift 1.8s var(--delay) ease-out both; }
-        .lyra-cutscene-overlay.theme-vanilla.is-open-cs .cs-circle { animation:vanillaEntrySigil 1.9s cubic-bezier(.15,.8,.2,1) both; }
-        .lyra-cutscene-overlay.theme-vanilla.is-open-cs .cs-sigil { animation:vanillaEntryWord 1.65s .22s ease-out both; }
-        @keyframes vanillaEntrySigil { 0%{opacity:0;transform:scale(.08) rotate(-150deg)} 65%{opacity:1;transform:scale(1.12) rotate(18deg)} 100%{opacity:.9;transform:scale(1) rotate(0)} }
-        @keyframes vanillaEntryWord { 0%{opacity:0;transform:scale(.2);filter:blur(14px)} 55%{opacity:1;transform:scale(1.22);filter:blur(0)} 100%{opacity:1;transform:scale(1)} }
-        .profile-modal-card.is-closing.theme-vanilla { animation:vanillaExplosion 1.9s cubic-bezier(.16,.8,.2,1) forwards; }
-
-        /* Nyra: preto e branco predominantes; sangue escuro como único destaque cromático.
-           Efeito estilizado, sem conteúdo gráfico explícito. */
-        .theme-nyra { --member-accent:#171717!important; background:#050505!important; border-color:#f1f1f1!important; filter:none!important; }
-        .theme-nyra .profile-modal-banner,
-        .theme-nyra .profile-modal-body,
-        .theme-nyra .profile-modal-box,
-        .theme-nyra .profile-modal-label,
-        .theme-nyra .profile-modal-name-row,
-        .theme-nyra .profile-modal-avatar { filter:grayscale(1) contrast(1.15); }
-        .theme-nyra .profile-modal-box { background:linear-gradient(145deg,#101010,#020202)!important; border-color:#777!important; box-shadow:inset 0 0 28px rgba(255,255,255,.045),0 0 18px rgba(0,0,0,.9)!important; }
-        .theme-nyra .profile-modal-avatar-wrap { border:2px solid #eee!important; box-shadow:0 0 15px #fff,0 0 28px #000!important; }
-        .theme-nyra .profile-modal-avatar-wrap::before { border-color:#eee #111 #eee #111!important; box-shadow:0 0 12px #fff!important; }
-        .theme-nyra .profile-modal-avatar-wrap::after { content:"滴"; color:#8f001b!important; filter:none!important; text-shadow:0 0 8px #b00020,0 0 16px #55000d!important; }
-        .theme-nyra .fx-red-drop { background:linear-gradient(180deg,#f2f2f2 0%,#9b001d 48%,#260008 100%)!important; box-shadow:0 0 15px rgba(150,0,25,.8)!important; }
-        .theme-nyra .profile-modal-bio-char::before { background:linear-gradient(145deg,#eee,#8f001b 55%,#260008)!important; box-shadow:0 0 8px #850018!important; }
-        .theme-nyra .profile-modal-name-row .base-font { color:#f5f5f5!important; text-shadow:0 0 8px #fff,0 0 18px #000!important; }
-        .theme-nyra .profile-modal-name-row .icon-nyra { color:#fff!important; filter:grayscale(1); }
-        .lyra-cutscene-overlay.theme-nyra .lyra-cutscene-bg { background:radial-gradient(ellipse at 50% 45%,#252525 0%,#080808 52%,#000 100%)!important; }
-        .lyra-cutscene-overlay.theme-nyra .cs-blood-drop { background:linear-gradient(180deg,#f5f5f5,#850018 48%,#160006)!important; box-shadow:0 0 18px rgba(140,0,24,.8)!important; }
-
-
-        /* SOBRE MIM — entrada tipográfica própria para cada identidade. */
-        .profile-modal-card .profile-modal-bio-char {
-            display:inline-block;
-            opacity:0;
-            animation-duration:.82s;
-            animation-fill-mode:both;
-            animation-delay:var(--char-delay,0ms);
-            will-change:transform,opacity,filter;
-        }
-        /* Yuki: cada caractere surge como poeira cósmica. */
-        .profile-modal-card.theme-yuki .profile-modal-bio-char { animation-name:yukiBioDust; }
-        @keyframes yukiBioDust {
-            0% { opacity:0; transform:translateY(7px) scale(.72); filter:blur(6px); color:#d9c4ff; text-shadow:0 0 16px #a855f7; }
-            65% { opacity:1; transform:translateY(-1px) scale(1.06); filter:blur(0); color:#fff; text-shadow:0 0 10px #a855f7; }
-            100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:none; }
-        }
-        /* Misa: letras acendem em sequência, com ciclo RGB contínuo de LED. */
-        .profile-modal-card.theme-misa .profile-modal-bio-char {
-            animation-name:misaBioLed;
-            animation-duration:3.8s;
-            animation-timing-function:linear;
-            animation-iteration-count:infinite;
-        }
-        @keyframes misaBioLed {
-            0% { opacity:0; color:#ff315f; text-shadow:0 0 13px #ff315f; filter:brightness(1.8); }
-            12% { opacity:1; color:#ffb02e; text-shadow:0 0 13px #ffb02e; }
-            38% { color:#a3ff3b; text-shadow:0 0 13px #a3ff3b; }
-            64% { color:#22d3ee; text-shadow:0 0 13px #22d3ee; }
-            86% { color:#a855f7; text-shadow:0 0 13px #a855f7; }
-            100% { opacity:1; color:#ff315f; text-shadow:0 0 13px #ff315f; filter:brightness(1); }
-        }
-        /* Yuko: letras recebem uma camada de geada e descem suavemente. */
-        .profile-modal-card.theme-yuko .profile-modal-bio-char { animation-name:yukoBioFrost; }
-        @keyframes yukoBioFrost {
-            0% { opacity:0; transform:translateY(-9px); filter:blur(4px); color:#e8fdff; text-shadow:0 0 16px #00d9ff; }
-            70% { opacity:1; transform:translateY(2px); filter:blur(0); color:#baf7ff; text-shadow:0 0 10px #5eeeff; }
-            100% { opacity:1; transform:none; color:inherit; text-shadow:none; }
-        }
-        /* JPedro: a palavra inteira cai como um bloco; nunca letra por letra. */
-        .profile-modal-card.theme-jpedro .profile-modal-bio-word {
-            display:inline-block;
-            white-space:pre;
-            opacity:0;
-            transform-origin:50% 100%;
-            animation:blockWordDrop .82s cubic-bezier(.18,.78,.22,1) var(--char-delay,0ms) both;
-        }
-        @keyframes blockWordDrop {
-            0% { opacity:0; transform:translateY(-28px) rotate(-4deg) scale(.9); filter:blur(3px); }
-            68% { opacity:1; transform:translateY(3px) rotate(1deg) scale(1.03); filter:none; }
-            100% { opacity:1; transform:none; filter:none; }
-        }
-        /* Yuna: um feixe de luz revela cada letra. */
-        .profile-modal-card.theme-yuna .profile-modal-bio-char { animation-name:yunaBioLight; }
-        @keyframes yunaBioLight {
-            0% { opacity:0; transform:translateY(3px) scale(.9); color:#fff8d6; filter:brightness(2.5) blur(3px); text-shadow:0 0 18px #fff; }
-            55% { opacity:1; filter:brightness(1.8) blur(0); text-shadow:0 0 12px #fff; }
-            100% { opacity:1; transform:none; color:inherit; filter:none; text-shadow:none; }
-        }
-        /* Nyra: uma gota escura/vermelha pinga antes de revelar a letra. */
-        .profile-modal-card.theme-nyra .profile-modal-bio-char { animation-name:nyraBioReveal; }
-        @keyframes nyraBioReveal {
-            0% { opacity:0; transform:translateY(-5px); color:#b00020; text-shadow:0 0 9px #b00020; }
-            42% { opacity:1; transform:translateY(2px); color:#e11d48; text-shadow:0 0 8px #8f001b; }
-            100% { opacity:1; transform:none; color:inherit; text-shadow:none; }
-        }
-        /* Vanilla: letras aparecem como runas de um círculo mágico. */
-        .profile-modal-card.theme-vanilla .profile-modal-bio-char { animation-name:vanillaBioRune; }
-        @keyframes vanillaBioRune {
-            0% { opacity:0; transform:translateY(5px) scale(.55) rotate(-18deg); color:#ff263f; filter:blur(4px); text-shadow:0 0 16px #ff001e; }
-            62% { opacity:1; transform:translateY(-2px) scale(1.12) rotate(4deg); color:#fff; filter:blur(0); text-shadow:0 0 13px #ff001e; }
-            100% { opacity:1; transform:none; color:inherit; filter:none; text-shadow:none; }
-        }
-        /* Wdzintws / tema padrão: revelação limpa e discreta. */
-        .profile-modal-card.theme-default .profile-modal-bio-char { animation-name:defaultBioReveal; }
-        @keyframes defaultBioReveal {
-            from { opacity:0; transform:translateY(5px); filter:blur(2px); }
-            to { opacity:1; transform:none; filter:none; }
-        }
-
-
-        /* REFINO FINAL — animações do texto Sobre mim */
-        .profile-modal-card.theme-yuki .profile-modal-bio-char {
-            animation-name:yukiBioGlitch!important;
-            animation-duration:.68s;
-            animation-timing-function:steps(1,end);
-        }
-        @keyframes yukiBioGlitch {
-            0% { opacity:0; transform:translate(0,0); color:#d9c4ff; text-shadow:2px 0 #a855f7,-2px 0 #22d3ee; clip-path:inset(45% 0 45% 0); }
-            18% { opacity:1; transform:translate(-2px,0); clip-path:inset(10% 0 65% 0); text-shadow:3px 0 #a855f7,-3px 0 #22d3ee; }
-            34% { transform:translate(2px,0); clip-path:inset(65% 0 8% 0); text-shadow:-2px 0 #a855f7,2px 0 #22d3ee; }
-            52% { transform:translate(-1px,1px); clip-path:inset(0); color:#fff; text-shadow:0 0 9px #a855f7,0 0 16px #7c3aed; }
-            72% { transform:translate(1px,0); text-shadow:2px 0 #a855f7,-1px 0 #22d3ee; }
-            100% { opacity:1; transform:none; clip-path:inset(0); color:inherit; text-shadow:0 0 7px rgba(168,85,247,.45); }
-        }
-        .profile-modal-card.theme-yuko .profile-modal-bio-char {
-            animation-name:yukoBioCrystal!important;
-            animation-duration:.95s;
-            animation-timing-function:cubic-bezier(.16,.8,.2,1);
-        }
-        @keyframes yukoBioCrystal {
-            0% { opacity:0; transform:translateY(-10px) scale(.82); color:#eaffff; filter:blur(5px); text-shadow:0 0 18px #67e8f9,0 0 28px #38bdf8; }
-            45% { opacity:1; transform:translateY(2px) scale(1.08); color:#dffcff; filter:blur(0); text-shadow:0 0 14px #a5f3fc,0 0 22px #22d3ee; }
-            72% { transform:translateY(-1px) scale(1); color:#bff7ff; text-shadow:0 0 10px #67e8f9; }
-            100% { opacity:1; transform:none; color:inherit; filter:none; text-shadow:0 0 5px rgba(103,232,249,.28); }
-        }
-        .profile-modal-card.theme-yuna .profile-modal-bio-char {
-            animation-name:yunaBioPrism!important;
-            animation-duration:1s;
-            animation-timing-function:ease-out;
-        }
-        @keyframes yunaBioPrism {
-            0% { opacity:0; transform:translateX(-5px) scale(.94); filter:brightness(2.8) blur(5px); color:#fff; text-shadow:-12px 0 18px rgba(255,255,255,0); }
-            35% { opacity:1; transform:translateX(2px) scale(1.04); filter:brightness(2.2) blur(0); color:#fff; text-shadow:0 0 18px #fff,0 0 30px #fff4c2; }
-            68% { transform:translateX(0) scale(1); filter:brightness(1.4); text-shadow:0 0 12px #fff,0 0 20px #fff4c2; }
-            100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 5px rgba(255,255,255,.25); }
-        }
-        .profile-modal-card.theme-vanilla .profile-modal-bio-char {
-            animation-name:vanillaBioExplosion!important;
-            animation-duration:1.05s;
-            animation-timing-function:cubic-bezier(.15,.8,.2,1);
-        }
-        @keyframes vanillaBioExplosion {
-            0% { opacity:0; transform:scale(.15) rotate(-35deg); filter:blur(7px) brightness(2); color:#ff1b32; text-shadow:0 0 0 #ff001e; }
-            38% { opacity:1; transform:scale(1.35) rotate(12deg); filter:blur(0) brightness(2.5); color:#fff; text-shadow:0 0 8px #ff001e,0 0 20px #ff1b32,0 0 32px #b00016; }
-            62% { transform:scale(.92) rotate(-4deg); filter:brightness(1.6); color:#ff394b; text-shadow:0 0 14px #ff001e,0 0 24px #b00016; }
-            100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 6px rgba(255,20,45,.35); }
-        }
-
-
-        /* CORREÇÃO DEFINITIVA — efeitos do texto Sobre mim */
-        .profile-modal-card.theme-yuki #profileModalBio .profile-modal-bio-char {
-            opacity: 1 !important;
-            animation: yukiPeriodicGlitch 5s steps(1, end) var(--char-delay, 0ms) infinite !important;
-            will-change: transform, opacity, filter, clip-path, text-shadow;
-        }
-        @keyframes yukiPeriodicGlitch {
-            0%, 83%, 100% { opacity:1; transform:translate(0,0); clip-path:inset(0); filter:none; color:inherit; text-shadow:0 0 5px rgba(168,85,247,.22); }
-            84% { opacity:.9; transform:translate(-2px,0) skewX(-8deg); clip-path:inset(35% 0 48% 0); filter:brightness(1.8); color:#e9d5ff; text-shadow:3px 0 #a855f7,-3px 0 #22d3ee; }
-            85% { opacity:1; transform:translate(3px,0) skewX(5deg); clip-path:inset(8% 0 72% 0); filter:contrast(1.8); text-shadow:-3px 0 #a855f7,3px 0 #22d3ee; }
-            86% { opacity:.75; transform:translate(-1px,1px); clip-path:inset(62% 0 12% 0); filter:blur(.5px); text-shadow:2px 0 #a855f7,-2px 0 #22d3ee; }
-            87% { opacity:1; transform:translate(1px,0); clip-path:inset(0); filter:none; color:#fff; text-shadow:0 0 10px #a855f7,0 0 18px #7c3aed; }
-            88%, 99% { opacity:1; transform:none; clip-path:inset(0); filter:none; color:inherit; text-shadow:0 0 5px rgba(168,85,247,.22); }
-        }
-        .profile-modal-card.theme-yuko #profileModalBio .profile-modal-bio-char {
-            opacity:1 !important;
-            animation: yukoBioVisibleIce .95s cubic-bezier(.16,.8,.2,1) var(--char-delay, 0ms) both !important;
-        }
-        @keyframes yukoBioVisibleIce {
-            0% { opacity:0; transform:translateY(-12px) scale(.82); filter:blur(7px); color:#eaffff; text-shadow:0 0 22px #67e8f9,0 0 34px #38bdf8; }
-            48% { opacity:1; transform:translateY(2px) scale(1.1); filter:blur(0); color:#dffcff; text-shadow:0 0 15px #a5f3fc,0 0 25px #22d3ee; }
-            72% { transform:translateY(-1px) scale(1); color:#bff7ff; text-shadow:0 0 12px #67e8f9; }
-            100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 7px rgba(103,232,249,.4); }
-        }
-        .profile-modal-card.theme-yuna #profileModalBio .profile-modal-bio-char {
-            opacity:1 !important;
-            animation: yunaBioVisibleLight 1.05s ease-out var(--char-delay, 0ms) both !important;
-        }
-        @keyframes yunaBioVisibleLight {
-            0% { opacity:0; transform:translateY(4px) scale(.86); filter:brightness(3) blur(7px); color:#fff; text-shadow:0 0 28px #fff; }
-            42% { opacity:1; transform:translateY(-1px) scale(1.08); filter:brightness(2) blur(0); color:#fff; text-shadow:0 0 20px #fff,0 0 34px #fff4c2; }
-            70% { opacity:1; transform:scale(1); filter:brightness(1.35); text-shadow:0 0 13px #fff,0 0 22px #fff4c2; }
-            100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 6px rgba(255,255,255,.35); }
-        }
-        .profile-modal-card.theme-vanilla #profileModalBio .profile-modal-bio-char {
-            opacity:1 !important;
-            animation: vanillaBioVisibleBlast 1.1s cubic-bezier(.15,.8,.2,1) var(--char-delay, 0ms) both !important;
-        }
-        @keyframes vanillaBioVisibleBlast {
-            0% { opacity:0; transform:scale(.12) rotate(-32deg); filter:blur(8px) brightness(2.5); color:#ff263f; text-shadow:0 0 0 #ff001e; }
-            38% { opacity:1; transform:scale(1.38) rotate(13deg); filter:blur(0) brightness(2.8); color:#fff; text-shadow:0 0 12px #ff001e,0 0 25px #ff1b32,0 0 38px #b00016; }
-            64% { opacity:1; transform:scale(.94) rotate(-4deg); filter:brightness(1.7); color:#ff394b; text-shadow:0 0 15px #ff001e,0 0 25px #b00016; }
-            100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 7px rgba(255,20,45,.4); }
-        }
-
-    
-
-
-        /* CORREÇÃO — animações do Sobre mim com ciclos visíveis e repetidos. */
-
-        /* Yuki: falhas de sinal individuais, com saltos, cortes e interferência RGB.
-           Pequena defasagem entre letras; o glitch volta a cada 5 segundos. */
-        .profile-modal-card.theme-yuki #profileModalBio .profile-modal-bio-char {
-            opacity:1 !important;
-            animation-name:yukiGlitchPlayback !important;
-            animation-duration:5s !important;
-            animation-timing-function:steps(1,end) !important;
-            animation-delay:var(--char-delay,0ms) !important;
-            animation-iteration-count:infinite !important;
-            animation-fill-mode:both !important;
-            display:inline-block;
-            transform-origin:center;
-            will-change:opacity,transform,filter,clip-path,text-shadow;
-        }
-        @keyframes yukiGlitchPlayback {
-            0%, 82%, 100% { opacity:1; transform:translate(0,0); clip-path:inset(0); filter:none; text-shadow:0 0 5px #a855f7; }
-            83% { opacity:.08; transform:translate(-4px,-2px) skewX(-18deg); clip-path:inset(30% 0 42% 0); filter:contrast(2.5); text-shadow:4px 0 #a855f7,-4px 0 #22d3ee; }
-            84% { opacity:1; transform:translate(5px,1px) skewX(14deg); clip-path:inset(0 0 60% 0); filter:brightness(2.2); text-shadow:-4px 0 #a855f7,4px 0 #22d3ee; }
-            85% { opacity:.12; transform:translate(-2px,3px) scaleY(.7); clip-path:inset(58% 0 8% 0); filter:blur(1px); text-shadow:3px 0 #a855f7,-3px 0 #22d3ee; }
-            86% { opacity:1; transform:translate(2px,-1px) scaleY(1.12); clip-path:inset(0); filter:brightness(2); text-shadow:0 0 13px #a855f7,2px 0 #22d3ee; }
-            87% { opacity:.45; transform:translate(-1px,0); clip-path:inset(20% 0 25% 0); filter:contrast(2); }
-            88%, 99% { opacity:1; transform:none; clip-path:inset(0); filter:none; text-shadow:0 0 5px #a855f7; }
-        }
-
-        /* Yuko: revelação sincronizada com a neve, em ciclos contínuos de 5,8s. */
-        .profile-modal-card.theme-yuko #profileModalBio .profile-modal-bio-char {
-            opacity:1 !important;
-            animation-name:yukoSnowPlayback !important;
-            animation-duration:5.8s !important;
-            animation-timing-function:cubic-bezier(.16,.8,.2,1) !important;
-            animation-delay:var(--char-delay,0ms) !important;
-            animation-iteration-count:infinite !important;
-            animation-fill-mode:both !important;
-            display:inline-block;
-            will-change:opacity,transform,filter,text-shadow;
-        }
-        @keyframes yukoSnowPlayback {
-            0% { opacity:0; transform:translateY(-13px) scale(.82); filter:blur(8px); color:#eaffff; text-shadow:0 0 22px #67e8f9,0 0 34px #38bdf8; }
-            7% { opacity:1; transform:translateY(2px) scale(1.1); filter:blur(0); color:#dffcff; text-shadow:0 0 15px #a5f3fc,0 0 25px #22d3ee; }
-            13% { opacity:1; transform:translateY(-1px) scale(1); color:#bff7ff; text-shadow:0 0 12px #67e8f9; }
-            20%, 100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 7px rgba(103,232,249,.4); }
-        }
-
-        /* Yuna: clarão forte branco/dourado no início de cada ciclo de 5s. */
-        .profile-modal-card.theme-yuna #profileModalBio .profile-modal-bio-char {
-            opacity:1 !important;
-            animation-name:yunaLightPlayback !important;
-            animation-duration:5s !important;
-            animation-timing-function:ease-out !important;
-            animation-delay:var(--char-delay,0ms) !important;
-            animation-iteration-count:infinite !important;
-            animation-fill-mode:both !important;
-            display:inline-block;
-            will-change:opacity,transform,filter,text-shadow;
-        }
-        @keyframes yunaLightPlayback {
-            0% { opacity:0; transform:translateY(5px) scale(.82); filter:brightness(3.5) blur(8px); color:#fff; text-shadow:0 0 30px #fff; }
-            9% { opacity:1; transform:translateY(-2px) scale(1.12); filter:brightness(2.6) blur(0); color:#fff; text-shadow:0 0 22px #fff,0 0 38px #fff1b8; }
-            17% { opacity:1; transform:scale(1); filter:brightness(1.5); text-shadow:0 0 15px #fff,0 0 25px #ffe9a3; }
-            25%, 100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 7px rgba(255,248,214,.55); }
-        }
-
-        /* Nome no modal mantém a identidade visual dos nomes dos cards. */
-        .theme-yuki #profileModalName { animation:yukiNameSmoothLed 3.8s ease-in-out infinite; }
-        .theme-yuko #profileModalName { display:inline-block; animation:ledYukoAnim 6s ease-in-out infinite; }
-        .theme-yuna #profileModalName { color:#fffdf2; text-shadow:0 0 10px #fff,0 0 24px rgba(255,248,214,.9); }
-        .theme-vanilla #profileModalName { color:#ff0000; text-shadow:0 0 10px #ff0000,0 0 22px rgba(255,0,0,.85); }
-
-    
-        /* REFINO 2 — intensidade do glitch, entrada RGB completa e sincronia da neve. */
-
-        /* Yuki: glitch agressivo e contínuo durante todo o playback, não apenas no fim. */
-        .profile-modal-card.theme-yuki #profileModalBio .profile-modal-bio-char {
-            opacity:1!important;
-            animation:yukiFullTimeGlitch 1.15s steps(1,end) var(--char-delay,0ms) infinite!important;
-            display:inline-block;
-            transform-origin:center;
-            will-change:opacity,transform,filter,clip-path,text-shadow;
-        }
-        @keyframes yukiFullTimeGlitch {
-            0% { opacity:1; transform:translate(0,0) skewX(0); clip-path:inset(0); filter:none; text-shadow:0 0 6px #a855f7; }
-            7% { opacity:.22; transform:translate(-4px,-3px) skewX(-22deg); clip-path:inset(18% 0 48% 0); filter:contrast(3); text-shadow:5px 0 #a855f7,-5px 0 #22d3ee; }
-            13% { opacity:1; transform:translate(5px,2px) skewX(18deg) scaleY(1.18); clip-path:inset(0 0 58% 0); filter:brightness(2.8); text-shadow:-5px 0 #a855f7,5px 0 #22d3ee; }
-            19% { opacity:.08; transform:translate(-3px,4px) scaleY(.58); clip-path:inset(55% 0 8% 0); filter:blur(1.2px); text-shadow:4px 0 #a855f7,-4px 0 #22d3ee; }
-            25% { opacity:1; transform:translate(3px,-2px) skewX(-12deg); clip-path:inset(0); filter:brightness(2.4); text-shadow:0 0 15px #a855f7,3px 0 #22d3ee; }
-            32% { opacity:.35; transform:translate(-6px,1px) scaleX(1.22); clip-path:inset(32% 0 25% 0); filter:contrast(3.2); text-shadow:-6px 0 #a855f7,6px 0 #22d3ee; }
-            39% { opacity:1; transform:translate(4px,-3px) scaleY(1.25); clip-path:inset(0 0 12% 0); filter:brightness(2); }
-            47% { opacity:.12; transform:translate(2px,3px) skewX(24deg); clip-path:inset(8% 0 65% 0); filter:blur(.8px); }
-            54% { opacity:1; transform:translate(-4px,0) skewX(-16deg); clip-path:inset(0); filter:brightness(2.5); text-shadow:5px 0 #22d3ee,-5px 0 #a855f7; }
-            62% { opacity:.28; transform:translate(6px,2px) scaleX(.82); clip-path:inset(42% 0 20% 0); filter:contrast(3); }
-            69% { opacity:1; transform:translate(-2px,-3px) scaleY(1.16); clip-path:inset(0); filter:brightness(2.2); text-shadow:0 0 18px #a855f7,3px 0 #22d3ee; }
-            77% { opacity:.16; transform:translate(3px,4px) skewX(20deg); clip-path:inset(15% 0 52% 0); filter:blur(1px); }
-            85% { opacity:1; transform:translate(-5px,1px) skewX(-18deg); clip-path:inset(0 0 35% 0); filter:brightness(2.8); text-shadow:-5px 0 #a855f7,5px 0 #22d3ee; }
-            92% { opacity:.42; transform:translate(4px,-2px) scaleY(.8); clip-path:inset(60% 0 0 0); filter:contrast(3); }
-            100% { opacity:1; transform:translate(0,0); clip-path:inset(0); filter:none; text-shadow:0 0 6px #a855f7; }
-        }
-
-        /* Misa: a entrada RGB acompanha todas as letras até a última, sem cortar o fim. */
-        .profile-modal-card.theme-misa #profileModalBio .profile-modal-bio-char {
-            opacity:0;
-            animation-name:misaFullRgbGlyphIn!important;
-            animation-duration:1.05s!important;
-            animation-timing-function:cubic-bezier(.18,.72,.2,1)!important;
-            animation-delay:var(--char-delay,0ms)!important;
-            animation-iteration-count:1!important;
-            animation-fill-mode:forwards!important;
-            display:inline-block;
-        }
-        @keyframes misaFullRgbGlyphIn {
-            0% { opacity:0; transform:translateY(7px) scale(.72); color:#ff2a85; filter:blur(5px); text-shadow:0 0 16px #ff2a85; }
-            24% { opacity:1; transform:translateY(-2px) scale(1.12); color:#22d3ee; filter:blur(0); text-shadow:0 0 16px #22d3ee; }
-            48% { opacity:1; transform:translateY(1px) scale(.96); color:#c084fc; text-shadow:0 0 16px #c084fc; }
-            72% { opacity:1; transform:translateY(-1px) scale(1.04); color:#4ade80; text-shadow:0 0 16px #4ade80; }
-            100% { opacity:1; transform:none; color:inherit; filter:none; text-shadow:0 0 7px var(--misa-rgb); }
-        }
-
-        /* Yuko: o texto e os flocos usam o mesmo relógio de 9,5s.
-           A revelação acontece no início da queda, sem atraso letra a letra. */
-        .profile-modal-card.theme-yuko #profileModalBio .profile-modal-bio-char {
-            opacity:1!important;
-            animation:yukoSnowSynchronized 9.5s cubic-bezier(.16,.8,.2,1) 0ms infinite!important;
-            display:inline-block;
-            will-change:opacity,transform,filter,text-shadow;
-        }
-        @keyframes yukoSnowSynchronized {
-            0%, 5% { opacity:0; transform:translateY(-13px) scale(.82); filter:blur(8px); color:#eaffff; text-shadow:0 0 22px #67e8f9,0 0 34px #38bdf8; }
-            11% { opacity:1; transform:translateY(2px) scale(1.1); filter:blur(0); color:#dffcff; text-shadow:0 0 15px #a5f3fc,0 0 25px #22d3ee; }
-            17% { opacity:1; transform:translateY(-1px) scale(1); color:#bff7ff; text-shadow:0 0 12px #67e8f9; }
-            24%, 100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 7px rgba(103,232,249,.4); }
-        }
-
-    
-        /* REFINO 3 — leitura confortável no glitch e efeito de neve real na Yuko. */
-
-        /* Yuki: períodos longos de leitura, seguidos por uma rajada curta de glitch.
-           As letras entram em sequência para o efeito parecer interferência, não ruído constante. */
-        .profile-modal-card.theme-yuki #profileModalBio .profile-modal-bio-char {
-            opacity:1!important;
-            animation:yukiReadableGlitch 5s steps(1,end) var(--char-delay,0ms) infinite!important;
-            display:inline-block;
-            transform-origin:center;
-            will-change:opacity,transform,filter,clip-path,text-shadow;
-        }
-        @keyframes yukiReadableGlitch {
-            0%, 57%, 92%, 100% {
-                opacity:1; transform:none; clip-path:inset(0); filter:none;
-                text-shadow:0 0 5px rgba(168,85,247,.45);
-            }
-            60% { opacity:.35; transform:translate(-2px,-1px) skewX(-8deg); clip-path:inset(25% 0 45% 0); filter:contrast(1.8); text-shadow:3px 0 #a855f7,-3px 0 #22d3ee; }
-            63% { opacity:1; transform:translate(3px,1px) skewX(10deg); clip-path:inset(0 0 60% 0); filter:brightness(1.8); text-shadow:-3px 0 #a855f7,3px 0 #22d3ee; }
-            66% { opacity:.12; transform:translate(-2px,2px) scaleY(.8); clip-path:inset(55% 0 8% 0); filter:blur(.6px); text-shadow:3px 0 #a855f7,-3px 0 #22d3ee; }
-            69% { opacity:1; transform:translate(2px,-1px) scaleY(1.08); clip-path:inset(0); filter:brightness(1.7); text-shadow:0 0 12px #a855f7,2px 0 #22d3ee; }
-            73% { opacity:.45; transform:translate(-3px,0) skewX(-6deg); clip-path:inset(18% 0 30% 0); filter:contrast(2); }
-            77% { opacity:1; transform:translate(1px,0); clip-path:inset(0); filter:brightness(1.25); text-shadow:0 0 9px #a855f7,1px 0 #22d3ee; }
-            82%, 89% { opacity:1; transform:none; clip-path:inset(0); filter:none; text-shadow:0 0 5px rgba(168,85,247,.45); }
-        }
-
-        /* Yuko: cada caractere cai como um floco e se acomoda; a sequência acompanha
-           as mesmas defasagens de 115ms usadas nos flocos reais do perfil.
-           O ciclo é o mesmo da neve: 9,5 segundos. */
-        .profile-modal-card.theme-yuko #profileModalBio .profile-modal-bio-char {
-            /* Mantém as letras visíveis mesmo antes/depois da animação. */
-            opacity:1;
-            animation:yukoTextSnowfall 9.5s cubic-bezier(.18,.72,.2,1) var(--char-delay,0ms) infinite;
-            display:inline-block;
-            will-change:transform,filter,text-shadow;
-        }
-        @keyframes yukoTextSnowfall {
-            0% { opacity:1; transform:translateY(-8px) translateX(3px) rotate(-9deg) scale(.92); filter:blur(1.5px); color:#eaffff; text-shadow:0 0 18px #a5f3fc; }
-            8% { opacity:1; transform:translateY(-3px) translateX(-2px) rotate(4deg) scale(.96); filter:blur(.6px); color:#dffcff; }
-            16% { opacity:1; transform:translateY(2px) translateX(1px) rotate(-2deg) scale(1.08); filter:blur(0); color:#dffcff; text-shadow:0 0 16px #a5f3fc,0 0 25px #22d3ee; }
-            21% { opacity:1; transform:translateY(0) rotate(0) scale(1); filter:none; color:inherit; text-shadow:0 0 8px rgba(103,232,249,.55); }
-            92%,100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 8px rgba(103,232,249,.55); }
-        }
-
-        /* Yuko — brilho de geada contínuo: discreto, legível e sem reiniciar a queda. */
-        .profile-modal-card.theme-yuko #profileModalBio .profile-modal-bio-char {
-            opacity:1!important;
-            animation:yukoEndlessFrost 5.8s ease-in-out var(--char-delay,0ms) infinite!important;
-            display:inline-block;
-            transform-origin:50% 60%;
-            will-change:transform,filter,text-shadow,color;
-        }
-        @keyframes yukoEndlessFrost {
-            0%,100% {
-                opacity:1; transform:translateY(0) scale(1); filter:brightness(1);
-                color:inherit; text-shadow:0 0 5px rgba(103,232,249,.28);
-            }
-            24% {
-                opacity:1; transform:translateY(-1px) scale(1.015); filter:brightness(1.12);
-                color:#e7fcff; text-shadow:0 0 7px #cffafe,0 0 13px rgba(34,211,238,.65);
-            }
-            42% {
-                opacity:1; transform:translateY(0) scale(1); filter:brightness(1.22);
-                color:#ffffff; text-shadow:0 0 10px #ecfeff,0 0 20px rgba(103,232,249,.9),0 0 28px rgba(34,211,238,.45);
-            }
-            62% {
-                opacity:1; transform:translateY(1px) scale(1.005); filter:brightness(1.06);
-                color:#dffaff; text-shadow:0 0 8px #a5f3fc,0 0 15px rgba(34,211,238,.55);
-            }
-            78% {
-                opacity:1; transform:translateY(0) scale(1); filter:brightness(1);
-                color:inherit; text-shadow:0 0 5px rgba(103,232,249,.35);
-            }
-        }
-
-    
-
-        /* Nomes dos perfis: repetir no título do perfil a mesma identidade dos cards. */
-        .theme-misa #profileModalName {
-            display:inline-block;
-            animation:pcLedVibrant 4.2s linear infinite;
-        }
-        .theme-nyra #profileModalName {
-            display:inline-block;
-            animation:ledNyra 4.2s linear infinite;
-        }
-        .theme-jpedro #profileModalName {
-            color:#facc15;
-            text-shadow:0 0 8px rgba(250,204,21,.6);
-        }
-        .theme-default #profileModalName {
-            color:#38bdf8;
-            text-shadow:0 0 8px rgba(56,189,248,.6);
-        }
-        .theme-yuna #profileModalName {
-            color:#fffdf2;
-            text-shadow:0 0 10px #fff,0 0 24px rgba(255,248,214,.9);
-        }
-        .theme-vanilla #profileModalName {
-            color:#ff0000;
-            text-shadow:0 0 10px #ff0000,0 0 22px rgba(255,0,0,.85);
-        }
-        .theme-yuki #profileModalName,
-        .theme-yuko #profileModalName {
-            display:inline-block;
-        }
-
-    
-        .theme-misa #profileModalName {
-            filter: none !important;
-            display: inline-block !important;
-            animation: pcLedVibrant 4.2s linear infinite !important;
-        }
-
-        /* Sincronização única de nome e símbolo do card no modal (sem duplicar ícones nem travar cor) */
-        .profile-modal-icon-wrap {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            line-height: 1;
-        }
-        .profile-modal-icon-wrap > * {
-            display: inline-block;
-            line-height: 1;
-        }
-        .theme-yuki #profileModalName,
-        .theme-yuki .profile-modal-icon-wrap > * {
-            animation: yukiNameSmoothLed 3.8s ease-in-out infinite;
-        }
-        .theme-misa #profileModalName,
-        .theme-misa .profile-modal-icon-wrap > * {
-            animation: pcLedVibrant 4.2s linear infinite;
-        }
-        .theme-yuko #profileModalName,
-        .theme-yuko .profile-modal-icon-wrap > * {
-            animation: ledYukoAnim 6s ease-in-out infinite;
-        }
-        .theme-jpedro #profileModalName,
-        .theme-jpedro .profile-modal-icon-wrap > * {
-            color: #facc15;
-            text-shadow: 0 0 8px rgba(250, 204, 21, 0.6);
-        }
-        .theme-default #profileModalName,
-        .theme-default .profile-modal-icon-wrap > * {
-            color: #38bdf8;
-            text-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
-        }
-        .theme-yuna #profileModalName,
-        .theme-yuna .profile-modal-icon-wrap > * {
-            color: #fffdf2;
-            text-shadow: 0 0 10px #fff, 0 0 24px rgba(255, 248, 214, 0.9);
-        }
-        .theme-nyra #profileModalName,
-        .theme-nyra .profile-modal-icon-wrap > * {
-            animation: ledNyra 4.2s linear infinite;
-        }
-        .theme-vanilla #profileModalName,
-        .theme-vanilla .profile-modal-icon-wrap > * {
-            color: #ff0000;
-            text-shadow: 0 0 10px #ff0000, 0 0 22px rgba(255, 0, 0, 0.85);
-        }
-</style>
 </head>
+
 <body>
 
+
+
     <div id="lyraExitScreen" class="lyra-exit-screen" aria-hidden="true">
+
         <img src="./logo.png" alt="Logo Lyra" class="lyra-exit-logo" onerror="this.style.display='none'">
+
         <span class="lyra-exit-label">Eterna Mary</span>
+
     </div>
-<div class="bg-overlay"></div>
+
+    <div class="bg-overlay"></div>
+
     <canvas id="particles-canvas"></canvas>
 
+
+
     <nav>
+
         <div class="logo">
+
             <img
+
                 src="./logo.png"
+
                 alt="Logo Lyra"
+
                 class="logo-img"
+
                 onerror="this.style.display='none'; document.getElementById('logoFallbackIcon').style.display='inline-block';"
+
             >
+
             <i id="logoFallbackIcon" class="fa-solid fa-gem" style="display:none; color: var(--secondary);"></i>
+
             <span class="logo-text">Lyra</span>
+
         </div>
+
         <div class="nav-links">
+
             <a href="index.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Início</a>
+
             <a href="https://discord.com" target="_blank" rel="noopener" class="btn-primary"><i class="fa-brands fa-discord"></i> Adicionar ao Discord</a>
+
         </div>
+
     </nav>
 
+
+
     <header class="hero">
+
         <h1><i class="fa-solid fa-code"></i> Nossa Equipe (8 Membros)</h1>
+
     </header>
 
+
+
     <main class="team-container">
+
         <div id="teamGrid" class="team-grid">
+
             <div class="team-card" data-member-id="yuki">
+
                 <div class="header-info"><span class="icon-yuki">☪</span><h3 class="base-font name-yuki">Yuki</h3></div>
+
                 <div class="bar-yuki"></div>
+
                 <p class="member-card-copy">Founder / Owner<br>Responsável pela direção e desenvolvimento da Lyra.</p>
+
             </div>
+
             <div class="team-card" data-member-id="misa">
+
                 <div class="header-info"><i class="fa-solid fa-star icon-misa"></i><h3 class="base-font name-misa">Misa</h3></div>
+
                 <div class="bar-misa"></div>
+
                 <p class="member-card-copy">Co-founder / Co-owner<br>Scripter / Dubladora / Designer da Lyra.</p>
+
             </div>
+
             <div class="team-card" data-member-id="yuko">
+
                 <div class="header-info"><i class="fa-solid fa-snowflake icon-yuko"></i><h3 class="base-font name-yuko">Yuko</h3></div>
+
                 <div class="bar-yuko"></div>
+
                 <p class="member-card-copy">Dubladora / Designer<br>Lead Manager da Comunidade da Lyra.</p>
+
             </div>
+
             <div class="team-card" data-member-id="jpedro">
+
                 <div class="header-info"><i class="fa-solid fa-sun icon-jpedro"></i><h3 class="base-font name-jpedro">JPedro</h3></div>
+
                 <div class="bar-jpedro"></div>
+
                 <p class="member-card-copy">Modelador / Animador<br>Lead Manager da Comunidade da Lyra.</p>
+
             </div>
+
             <div class="team-card" data-member-id="wdzintws">
+
                 <div class="header-info"><i class="fa-solid fa-bolt icon-wd"></i><h3 class="base-font name-wd">Wdzintws</h3></div>
+
                 <div class="bar-wd"></div>
+
                 <p class="member-card-copy">Lead Manager da comunidade da Lyra.<br>Faz Todas as Funções.</p>
+
             </div>
+
             <div class="team-card" data-member-id="yuna">
+
                 <div class="header-info"><i class="fa-solid fa-crown icon-yuna"></i><h3 class="base-font name-yuna">Yuna</h3></div>
+
                 <div class="bar-yuna"></div>
+
                 <p class="member-card-copy">Lead Manager da comunidade da Lyra.<br>Master e Scripter.</p>
+
             </div>
+
             <div class="team-card" data-member-id="nyra">
+
                 <div class="header-info"><i class="fa-solid fa-cloud icon-nyra"></i><h3 class="base-font name-nyra">Nyra</h3></div>
+
                 <div class="bar-nyra"></div>
+
                 <p class="member-card-copy">Lead Manager da comunidade da Lyra.<br>Scripter / Dubladora / Designer.</p>
+
             </div>
+
             <div class="team-card" data-member-id="vanilla">
+
                 <div class="header-info"><span class="icon-vanilla">༒</span><h3 class="base-font name-vanilla">Vanilla</h3></div>
+
                 <div class="bar-vanilla"></div>
+
                 <p class="member-card-copy">Scripter<br>Nova integrante da equipe de devs da Lyra.</p>
+
             </div>
+
         </div>
+
+
 
         <div class="tribute-cta-wrap">
+
             <a id="openMaryLink" href="eterna-mary.html" class="btn-mary-bottom">
+
                 <i class="fa-solid fa-star"></i>
+
                 <span>Eterna Mary</span>
+
             </a>
+
         </div>
+
     </main>
 
+
+
     <div id="memberProfileModal" class="profile-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileModalName">
+
         <div id="profileModalCard" class="profile-modal-card">
+
             <button type="button" id="closeProfileModalBtn" class="profile-modal-x-btn" aria-label="Fechar perfil">&times;</button>
+
             <div id="profileModalFx" class="profile-modal-fx" aria-hidden="true"></div>
+
             <div id="profileModalBannerWrap" class="profile-modal-banner is-empty">
+
                 <img id="profileModalBannerImg" src="" alt="Banner do membro">
+
             </div>
+
             <div class="profile-modal-body">
+
                 <div class="profile-modal-header-top">
+
                     <div class="profile-modal-avatar-wrap">
+
                         <img id="profileModalAvatarImg" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Avatar do membro" class="profile-modal-avatar">
+
                     </div>
+
                 </div>
+
                 <div class="profile-modal-name-row">
+
                     <span id="profileModalIcon"></span>
+
                     <h2 id="profileModalName" class="base-font"></h2>
+
                 </div>
+
                 <div class="profile-modal-box">
+
                     <span class="profile-modal-label">Cargos & Função</span>
+
                     <div id="profileModalRoles" style="color: var(--text-main); font-size: 0.9rem; font-weight: 600; line-height: 1.45;"></div>
+
                 </div>
+
                 <div class="profile-modal-box">
+
                     <span class="profile-modal-label">Sobre</span>
+
                     <p id="profileModalBio" style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.55; white-space: pre-wrap;"></p>
+
                 </div>
+
                 <div id="profileSpotifyWrap" class="profile-spotify-wrap" hidden>
+
                     <span class="profile-spotify-label">Música do perfil</span>
+
                     <iframe id="profileSpotifyFrame" class="profile-spotify-frame" title="Música do perfil no Spotify" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+
                 </div>
+
             </div>
+
         </div>
+
     </div>
 
+
+
     <script>
+
         const DEV_API_BASE = 'https://lyra-dev-zj96.onrender.com';
 
+
+
         const MEMBER_THEME = {
+
             yuki: { nameClass: 'name-yuki', iconClass: 'icon-yuki', iconHtml: '☪', accent: '#a855f7', visualTheme: 'yuki-space' },
+
             misa: { nameClass: 'name-misa', iconClass: 'icon-misa', iconHtml: '<i class="fa-solid fa-star"></i>', accent: '#ff2a85', visualTheme: 'misa-rgb' },
+
             yuko: { nameClass: 'name-yuko', iconClass: 'icon-yuko', iconHtml: '<i class="fa-solid fa-snowflake"></i>', accent: '#00fffc', visualTheme: 'yuko-ice' },
+
             jpedro: { nameClass: 'name-jpedro', iconClass: 'icon-jpedro', iconHtml: '<i class="fa-solid fa-sun"></i>', accent: '#facc15', visualTheme: 'jpedro-blocks' },
+
             wdzintws: { nameClass: 'name-wd', iconClass: 'icon-wd', iconHtml: '<i class="fa-solid fa-bolt"></i>', accent: '#38bdf8', visualTheme: 'default' },
+
             yuna: { nameClass: 'name-yuna', iconClass: 'icon-yuna', iconHtml: '<i class="fa-solid fa-crown"></i>', accent: '#fff8d6', visualTheme: 'yuna-light' },
+
             nyra: { nameClass: 'name-nyra', iconClass: 'icon-nyra', iconHtml: '<i class="fa-solid fa-cloud"></i>', accent: '#b00020', visualTheme: 'nyra-blood' },
+
             vanilla: { nameClass: 'name-vanilla', iconClass: 'icon-vanilla', iconHtml: '༒', accent: '#ff3030', visualTheme: 'vanilla-magic' }
+
         };
+
+
 
         const TEAM_PROFILES = {
+
             yuki: {
+
                 name: 'Yuki',
+
                 roles: 'Founder / Owner • Responsável pela direção e desenvolvimento da Lyra.',
+
                 bio: 'Criador e desenvolvedor principal da Lyra.',
+
                 avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
+
                 banner: '',
+
                 bannerType: 'estatico',
+
                 visualTheme: 'yuki-space'
+
             },
+
             misa: {
+
                 name: 'Misa',
+
                 roles: 'Co-founder / Co-owner • Scripter / Dubladora / Designer da Lyra.',
+
                 bio: 'Co-founder e co-owner da Lyra.',
+
                 avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
+
                 banner: '',
+
                 bannerType: 'animado',
+
                 visualTheme: 'misa-rgb'
+
             },
+
             yuko: {
+
                 name: 'Yuko',
+
                 roles: 'Dubladora / Designer • Lead Manager da Comunidade da Lyra.',
+
                 bio: 'Lead Manager da comunidade da Lyra.',
+
                 avatar: 'https://cdn.discordapp.com/embed/avatars/2.png',
+
                 banner: '',
+
                 bannerType: 'estatico',
+
                 visualTheme: 'yuko-ice'
+
             },
+
             jpedro: {
+
                 name: 'JPedro',
+
                 roles: 'Modelador / Animador • Lead Manager da Comunidade da Lyra.',
+
                 bio: 'Modelador, animador e Lead Manager da comunidade da Lyra.',
+
                 avatar: 'https://cdn.discordapp.com/embed/avatars/3.png',
+
                 banner: '',
+
                 bannerType: 'estatico',
+
                 visualTheme: 'jpedro-blocks'
+
             },
+
             wdzintws: {
+
                 name: 'Wdzintws',
+
                 roles: 'Lead Manager da comunidade da Lyra • Faz Todas as Funções.',
+
                 bio: 'Lead Manager da comunidade da Lyra.',
+
                 avatar: 'https://cdn.discordapp.com/embed/avatars/4.png',
+
                 banner: '',
+
                 bannerType: 'estatico',
+
                 visualTheme: 'default'
+
             },
+
             yuna: {
+
                 name: 'Yuna',
+
                 roles: 'Lead Manager da comunidade da Lyra • Master e Scripter.',
+
                 bio: 'Lead Manager, Master e Scripter da Lyra.',
+
                 avatar: 'https://cdn.discordapp.com/embed/avatars/5.png',
+
                 banner: '',
+
                 bannerType: 'estatico',
+
                 visualTheme: 'yuna-light'
+
             },
+
             nyra: {
+
                 name: 'Nyra',
+
                 roles: 'Lead Manager da comunidade da Lyra • Scripter / Dubladora / Designer.',
+
                 bio: 'Lead Manager da comunidade da Lyra.',
+
                 avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
+
                 banner: '',
+
                 bannerType: 'estatico',
+
                 visualTheme: 'nyra-blood'
+
             },
+
             vanilla: {
+
                 name: 'Vanilla',
+
                 roles: 'Scripter • Nova integrante da equipe de devs da Lyra.',
+
                 bio: 'Scripter e nova integrante da equipe de devs da Lyra.',
+
                 avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
+
                 banner: '',
+
                 bannerType: 'estatico',
+
                 visualTheme: 'vanilla-magic'
+
             }
+
         };
+
+
 
         const VALID_VISUAL_THEMES = new Set([
+
             'yuki-space', 'misa-rgb', 'nyra-blood', 'yuna-light',
+
             'jpedro-blocks', 'yuko-ice', 'vanilla-magic', 'default'
+
         ]);
 
+
+
         const THEME_CLASS_MAP = {
+
             'yuki-space': 'theme-yuki',
+
             'misa-rgb': 'theme-misa',
+
             'nyra-blood': 'theme-nyra',
+
             'yuna-light': 'theme-yuna',
+
             'jpedro-blocks': 'theme-jpedro',
+
             'yuko-ice': 'theme-yuko',
+
             'vanilla-magic': 'theme-vanilla',
+
             'default': 'theme-default'
+
         };
 
+
+
         function sanitizeMediaUrl(url, fallback = '') {
+
             const raw = String(url || '').trim();
+
             if (!raw) return fallback;
+
             if (raw.startsWith('./') || raw.startsWith('../') || raw.startsWith('/')) {
+
                 return raw.startsWith('//') ? fallback : raw;
+
             }
+
             try {
+
                 const parsed = new URL(raw, window.location.origin);
+
                 if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+
                     return parsed.href;
+
                 }
+
             } catch (_) {}
+
             return fallback;
+
         }
+
+
 
         function syncCardsCopyFromProfiles() {
+
             document.querySelectorAll('.team-card[data-member-id]').forEach(card => {
+
                 const id = card.getAttribute('data-member-id');
+
                 const p = TEAM_PROFILES[id];
+
                 const copyEl = card.querySelector('.member-card-copy');
+
                 const nameEl = card.querySelector('.base-font');
+
                 if (p && nameEl && p.name) nameEl.textContent = p.name;
+
                 if (p && copyEl && p.roles) {
+
                     const parts = String(p.roles).split('•').map(s => s.trim()).filter(Boolean);
+
                     copyEl.innerHTML = parts.length > 1
+
                         ? `${parts[0]}<br>${parts.slice(1).join(' • ')}`
+
                         : parts[0] || p.roles;
+
                 }
+
             });
+
         }
+
+
 
         function resolveVisualTheme(memberId, profile) {
+
             const configured = profile?.visualTheme;
+
             if (VALID_VISUAL_THEMES.has(configured)) return configured;
+
             return MEMBER_THEME[memberId]?.visualTheme || 'default';
+
         }
+
+
+
+        function syncAnimationClock(sourceEl, targetEl) {
+
+            if (!sourceEl || !targetEl || !sourceEl.getAnimations || !targetEl.getAnimations) return;
+
+            const srcAnims = sourceEl.getAnimations();
+
+            const tgtAnims = targetEl.getAnimations();
+
+            if (srcAnims.length && tgtAnims.length) {
+
+                try {
+
+                    tgtAnims[0].startTime = srcAnims[0].startTime;
+
+                } catch (_) {}
+
+            }
+
+        }
+
+
 
         function applyCardVisualsToElement(sourceEl, targetEl, fallbackClass = '') {
+
             if (!targetEl) return;
+
             targetEl.style.removeProperty('color');
+
             targetEl.style.removeProperty('text-shadow');
+
             targetEl.style.removeProperty('filter');
+
             targetEl.style.removeProperty('animation');
 
+
+
             if (!sourceEl) {
+
                 if (fallbackClass) targetEl.className = fallbackClass;
+
                 return;
+
             }
+
+
 
             targetEl.className = sourceEl.className || fallbackClass;
+
             const cs = window.getComputedStyle(sourceEl);
+
             const hasKeyframes = cs.animationName && cs.animationName !== 'none';
 
+
+
             if (!hasKeyframes) {
+
                 const colorVal = sourceEl.style.color || cs.color;
+
                 const shadowVal = sourceEl.style.textShadow || cs.textShadow;
+
                 const filterVal = sourceEl.style.filter || cs.filter;
+
                 if (colorVal) targetEl.style.setProperty('color', colorVal, 'important');
+
                 if (shadowVal && shadowVal !== 'none') targetEl.style.setProperty('text-shadow', shadowVal, 'important');
+
                 if (filterVal && filterVal !== 'none') targetEl.style.setProperty('filter', filterVal, 'important');
+
+            } else {
+
+                requestAnimationFrame(() => syncAnimationClock(sourceEl, targetEl));
+
             }
+
         }
 
+
+
         function syncModalIdentityWithCard(memberId, profile) {
+
             const theme = MEMBER_THEME[memberId] || MEMBER_THEME.yuki;
+
             const nameEl = document.getElementById('profileModalName');
+
             const iconSlotEl = document.getElementById('profileModalIcon');
+
             const cardEl = document.querySelector(`.team-card[data-member-id="${memberId}"]`);
+
             const cardNameEl = cardEl ? cardEl.querySelector('.base-font') : null;
+
             const cardIconEl = cardEl ? cardEl.querySelector('.header-info > :first-child') : null;
 
+
+
             const syncedName = (profile?.name && profile.name.trim()) || (cardNameEl && cardNameEl.textContent.trim()) || '';
+
             if (syncedName) {
+
                 if (nameEl) nameEl.textContent = syncedName;
+
                 if (cardNameEl) cardNameEl.textContent = syncedName;
+
             }
+
+
 
             applyCardVisualsToElement(cardNameEl, nameEl, `base-font ${theme.nameClass}`);
 
+
+
             if (iconSlotEl) {
+
                 iconSlotEl.className = 'profile-modal-icon-wrap';
+
                 iconSlotEl.style.removeProperty('color');
+
                 iconSlotEl.style.removeProperty('text-shadow');
+
                 iconSlotEl.style.removeProperty('filter');
+
                 iconSlotEl.style.removeProperty('animation');
 
+
+
                 if (cardIconEl) {
+
                     const clonedIcon = cardIconEl.cloneNode(true);
+
                     clonedIcon.removeAttribute('id');
-                    applyCardVisualsToElement(cardIconEl, clonedIcon, theme.iconClass);
+
                     iconSlotEl.replaceChildren(clonedIcon);
+
+                    applyCardVisualsToElement(cardIconEl, clonedIcon, theme.iconClass);
+
                 } else {
+
                     iconSlotEl.innerHTML = theme.iconHtml;
+
                 }
+
             }
+
         }
+
+
 
         function applyMemberThemeToModal(memberId, profile) {
+
             const theme = MEMBER_THEME[memberId] || MEMBER_THEME.yuki;
+
             const modalCard = document.getElementById('profileModalCard');
-            const iconEl = document.getElementById('profileModalIcon');
+
             const visualTheme = resolveVisualTheme(memberId, profile);
 
+
+
             modalCard.classList.remove(
+
                 'is-closing',
+
                 'theme-yuki', 'theme-misa', 'theme-nyra', 'theme-yuna',
+
                 'theme-jpedro', 'theme-yuko', 'theme-vanilla', 'theme-default'
+
             );
+
             modalCard.classList.add(THEME_CLASS_MAP[visualTheme] || 'theme-default');
 
+
+
             const visualAccents = {
+
                 'yuki-space': '#a855f7',
+
                 'misa-rgb': '#ff2a85',
+
                 'nyra-blood': '#b00020',
+
                 'yuna-light': '#fff8d6',
+
                 'jpedro-blocks': '#facc15',
+
                 'yuko-ice': '#00e5ff',
+
                 'vanilla-magic': '#ff3030',
+
                 'default': theme.accent
+
             };
+
             const visualAccent = visualAccents[visualTheme] || theme.accent;
+
             modalCard.style.setProperty('--member-accent', visualAccent);
+
             if (visualTheme === 'yuki-space') {
+
                 modalCard.style.boxShadow = '';
+
             } else {
+
                 modalCard.style.boxShadow = `0 0 22px ${visualAccent}38, 0 26px 65px rgba(0, 0, 0, 0.85)`;
+
             }
 
+
+
             syncModalIdentityWithCard(memberId, profile);
+
             return visualTheme;
+
         }
+
+
 
         function buildProfileAmbientFx(visualTheme) {
+
             const fx = document.getElementById('profileModalFx');
+
             if (!fx) return;
+
             fx.replaceChildren();
 
+
+
             const add = (className, text = '', style = {}) => {
+
                 const node = document.createElement('span');
+
                 node.className = className;
+
                 if (text) node.textContent = text;
+
                 Object.entries(style).forEach(([key, value]) => node.style.setProperty(key, value));
+
                 fx.appendChild(node);
+
             };
 
+
+
             if (visualTheme === 'yuki-space') {
+
                 for (let i = 0; i < 16; i++) add('fx-cosmic-dust', '✧', { '--x': `${(i * 37) % 96}%`, '--y': `${(i * 23) % 92}%`, '--delay': `${(i % 7) * 90}ms`, '--size': `${8 + (i % 4) * 4}px` });
+
             } else if (visualTheme === 'misa-rgb') {
+
                 for (let i = 0; i < 20; i++) add('fx-misa-star', i % 2 === 0 ? '✦' : '✧', { '--x': `${(i * 29) % 96}%`, '--y': `${(i * 41) % 94}%`, '--delay': `${(i % 8) * 75}ms`, '--size': `${10 + (i % 3) * 4}px` });
+
             } else if (visualTheme === 'nyra-blood') {
+
                 for (let i = 0; i < 28; i++) add('fx-red-drop', '', { '--x': `${(i * 31) % 98}%`, '--delay': `${(i % 6) * 110}ms`, '--size': `${5 + (i % 4) * 2}px` });
+
             } else if (visualTheme === 'yuna-light') {
+
                 for (let i = 0; i < 12; i++) add('fx-light-ray', '', { '--angle': `${i * 30}deg`, '--delay': `${(i % 5) * 100}ms` });
+
                 for (let i = 0; i < 12; i++) add('fx-light-ash', '✧', { '--x': `${(i * 43) % 98}%`, '--y': `${(i * 19) % 92}%`, '--delay': `${(i % 6) * 120}ms` });
+
             } else if (visualTheme === 'jpedro-blocks') {
+
                 for (let i = 0; i < 18; i++) add('fx-minecraft-block', '', { '--x': `${(i * 17) % 96}%`, '--y': `${(i * 31) % 92}%` });
+
             } else if (visualTheme === 'yuko-ice') {
+
                 for (let i = 0; i < 84; i++) add('fx-snowflake', i % 3 === 0 ? '❄' : '✧', { '--x': `${(i * 37) % 98}%`, '--delay': `${(i % 14) * 115}ms`, '--size': `${7 + (i % 5) * 4}px`, '--drift': `${((i % 7) - 3) * 34}px` });
+
             } else if (visualTheme === 'vanilla-magic') {
+
                 for (let i = 0; i < 18; i++) add('fx-magic-spark', '✦', { '--x': `${(i * 31) % 98}%`, '--y': `${(i * 17) % 92}%`, '--delay': `${(i % 8) * 70}ms` });
+
             }
+
         }
+
+
 
         function animateProfileBio(text, visualTheme) {
+
             const bioEl = document.getElementById('profileModalBio');
+
             bioEl.textContent = '';
+
             const fragment = document.createDocumentFragment();
+
             if (visualTheme === 'jpedro-blocks') {
+
                 const tokens = String(text || '').match(/\S+|\s+/g) || [];
+
                 let wordIndex = 0;
+
                 tokens.forEach(token => {
+
                     if (/^\s+$/.test(token)) {
+
                         fragment.appendChild(document.createTextNode(token));
+
                         return;
+
                     }
+
                     const word = document.createElement('span');
+
                     word.className = 'profile-modal-bio-word';
+
                     word.style.setProperty('--char-delay', `${Math.min(wordIndex * 220, 3300)}ms`);
+
                     word.textContent = token;
+
                     fragment.appendChild(word);
+
                     wordIndex += 1;
+
                 });
+
             } else {
+
                 const pacing = { 'nyra-blood': 82, 'yuki-space': 34, 'misa-rgb': 34, 'yuna-light': 30, 'yuko-ice': 45, 'vanilla-magic': 38, 'default': 22 };
+
                 const step = pacing[visualTheme] ?? 22;
+
                 Array.from(String(text || '')).forEach((char, index) => {
+
                     const span = document.createElement('span');
+
                     span.className = 'profile-modal-bio-char';
+
                     const bioDelay = visualTheme === 'yuko-ice'
+
                         ? (index % 14) * 115
+
                         : Math.min(index * step, 650);
+
                     span.style.setProperty('--char-delay', `${bioDelay}ms`);
+
                     span.textContent = char;
+
                     fragment.appendChild(span);
+
                 });
+
             }
+
             bioEl.appendChild(fragment);
+
         }
+
+
 
         function buildSpotifyEmbedUrl(value) {
+
             const clean = String(value || '').trim();
+
             const match = clean.match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(?:embed\/)?track\/([A-Za-z0-9]{22})(?:[/?#]|$)/i);
+
             return match ? `https://open.spotify.com/embed/track/${match[1]}?utm_source=generator&theme=0` : '';
+
         }
+
+
 
         function renderProfileSpotifyPlayer(value) {
+
             const wrap = document.getElementById('profileSpotifyWrap');
+
             const frame = document.getElementById('profileSpotifyFrame');
+
             const embedUrl = buildSpotifyEmbedUrl(value);
+
             if (!wrap || !frame) return;
+
             if (embedUrl) {
+
                 frame.src = embedUrl;
+
                 wrap.hidden = false;
+
             } else {
+
                 frame.removeAttribute('src');
+
                 wrap.hidden = true;
+
             }
+
         }
 
-        /* =====================================================================
-           ABERTURA E FECHAMENTO SIMPLES DO PERFIL
-           Cutscenes de tela inteira removidas. Os efeitos internos do perfil
-           (partículas, neve, RGB e animação do texto) continuam ativos.
-           ===================================================================== */
+
+
         let activeProfileMemberId = '';
 
+
+
         function openMemberProfile(memberId) {
+
             const profile = TEAM_PROFILES[memberId];
+
             if (!profile) return;
 
+
+
             activeProfileMemberId = memberId;
+
             const modal = document.getElementById('memberProfileModal');
+
             const card = document.getElementById('profileModalCard');
+
             const visualTheme = applyMemberThemeToModal(memberId, profile);
+
             const avatarWrap = document.querySelector('.profile-modal-avatar-wrap');
+
             avatarWrap?.querySelector('.yuki-alert-badge')?.remove();
+
             if (memberId === 'yuki' && avatarWrap) {
+
                 const alertBadge = document.createElement('span');
+
                 alertBadge.className = 'yuki-alert-badge';
+
                 alertBadge.textContent = '!';
+
                 avatarWrap.appendChild(alertBadge);
+
             }
+
+
 
             document.getElementById('profileModalBio').textContent = '';
+
             document.getElementById('profileModalName').textContent = profile.name;
-            syncModalIdentityWithCard(memberId, profile);
+
             document.getElementById('profileModalRoles').textContent = profile.roles;
+
             document.getElementById('profileModalAvatarImg').src = sanitizeMediaUrl(profile.avatar, 'https://cdn.discordapp.com/embed/avatars/0.png');
+
             renderProfileSpotifyPlayer(profile.spotifyUrl || '');
 
+
+
             const bannerWrap = document.getElementById('profileModalBannerWrap');
+
             const bannerImg = document.getElementById('profileModalBannerImg');
+
             const safeBanner = sanitizeMediaUrl(profile.banner, '');
+
             if (safeBanner) {
+
                 bannerWrap.classList.remove('is-empty');
+
                 bannerImg.src = safeBanner;
+
                 bannerImg.style.display = 'block';
+
             } else {
+
                 bannerWrap.classList.add('is-empty');
+
                 bannerImg.removeAttribute('src');
+
                 bannerImg.style.display = 'none';
+
             }
 
+
+
             card.classList.remove('is-closing', 'jpedro-content-open', 'jpedro-content-close');
+
             buildProfileAmbientFx(visualTheme);
+
             modal.classList.add('is-open');
+
+            syncModalIdentityWithCard(memberId, profile);
+
             animateProfileBio(profile.bio, visualTheme);
+
         }
+
+
 
         function closeMemberProfile() {
+
             const modal = document.getElementById('memberProfileModal');
+
             if (!modal.classList.contains('is-open')) return;
 
+
+
             modal.classList.remove('is-open');
+
             const card = document.getElementById('profileModalCard');
+
             card.classList.remove('is-closing', 'jpedro-content-open', 'jpedro-content-close');
+
             document.getElementById('profileModalFx')?.replaceChildren();
+
             const frame = document.getElementById('profileSpotifyFrame');
+
             if (frame) frame.removeAttribute('src');
+
             document.querySelector('.yuki-alert-badge')?.remove();
+
             activeProfileMemberId = '';
+
         }
 
-        /* GATILHOS: abrir pelo card e fechar pelo botão X. */
+
+
         document.querySelectorAll('.team-card[data-member-id]').forEach(teamCard => {
+
             teamCard.addEventListener('click', () => {
+
                 const memberId = teamCard.getAttribute('data-member-id');
+
                 if (memberId) openMemberProfile(memberId);
+
             });
+
         });
+
+
 
         const closeModalBtnEl = document.getElementById('closeProfileModalBtn');
+
         if (closeModalBtnEl) closeModalBtnEl.addEventListener('click', closeMemberProfile);
 
+
+
         async function loadCustomTeamProfiles() {
+
             try {
+
                 const res = await fetch(`${DEV_API_BASE}/api/team-profiles`, { cache: 'no-store' });
+
                 if (!res.ok) return;
+
                 const data = await res.json();
+
                 const remoteMap = data?.profiles || data || {};
+
                 Object.keys(TEAM_PROFILES).forEach(key => {
+
                     const remote = remoteMap[key];
+
                     if (remote && typeof remote === 'object') {
+
                         const base = TEAM_PROFILES[key];
+
                         TEAM_PROFILES[key] = {
+
                             ...base,
+
                             name: typeof remote.name === 'string' && remote.name.trim() ? remote.name.trim() : base.name,
+
                             roles: typeof remote.roles === 'string' && remote.roles.trim() ? remote.roles.trim() : base.roles,
+
                             bio: typeof remote.bio === 'string' ? remote.bio : base.bio,
+
                             spotifyUrl: typeof remote.spotifyUrl === 'string' ? remote.spotifyUrl : (base.spotifyUrl || ''),
+
                             visualTheme: VALID_VISUAL_THEMES.has(remote.visualTheme) ? remote.visualTheme : base.visualTheme,
+
                             avatar: sanitizeMediaUrl(remote.discordAvatar || remote.avatar, base.avatar),
+
                             banner: sanitizeMediaUrl(remote.banner, base.banner),
+
                             bannerType: remote.bannerType === 'animado' ? 'animado' : 'estatico'
+
                         };
+
                     }
+
                 });
+
                 syncCardsCopyFromProfiles();
+
                 if (activeProfileMemberId && TEAM_PROFILES[activeProfileMemberId]) {
+
                     renderProfileSpotifyPlayer(TEAM_PROFILES[activeProfileMemberId].spotifyUrl || '');
+
+                    syncModalIdentityWithCard(activeProfileMemberId, TEAM_PROFILES[activeProfileMemberId]);
+
                 }
+
             } catch (_) {}
+
         }
+
+
 
         syncCardsCopyFromProfiles();
+
         loadCustomTeamProfiles();
 
+
+
         const canvas = document.getElementById('particles-canvas');
+
         const ctx = canvas.getContext('2d');
+
         let width = canvas.width = window.innerWidth;
+
         let height = canvas.height = window.innerHeight;
 
+
+
         window.addEventListener('resize', () => {
+
             width = canvas.width = window.innerWidth;
+
             height = canvas.height = window.innerHeight;
+
         });
 
+
+
         const particles = Array.from({ length: 60 }, () => ({
+
             x: Math.random() * width,
+
             y: Math.random() * height,
+
             radius: Math.random() * 2 + 0.5,
+
             speedX: (Math.random() - 0.5) * 0.3,
+
             speedY: Math.random() * 0.7 + 0.2,
+
             opacity: Math.random() * 0.7 + 0.3
+
         }));
 
+
+
         function animate() {
+
             if (document.hidden) {
+
                 requestAnimationFrame(animate);
+
                 return;
+
             }
+
             ctx.clearRect(0, 0, width, height);
+
             particles.forEach(p => {
+
                 ctx.beginPath();
+
                 ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+
                 ctx.fillStyle = `rgba(0, 242, 254, ${p.opacity})`;
+
                 ctx.fill();
+
                 p.x += p.speedX;
+
                 p.y += p.speedY;
+
                 if (p.y > height) { p.y = 0; p.x = Math.random() * width; }
+
                 if (p.x > width || p.x < 0) { p.x = Math.random() * width; }
+
             });
+
             requestAnimationFrame(animate);
+
         }
+
         animate();
 
+
+
         (function () {
+
             const TRANSITION_MS = 5000;
+
             const exitScreen = document.getElementById('lyraExitScreen');
+
             const openMaryLink = document.getElementById('openMaryLink');
+
             let navTimer = null;
+
             let navigating = false;
 
+
+
             if (openMaryLink && exitScreen) {
+
                 openMaryLink.addEventListener('click', function (e) {
+
                     const baseHref = openMaryLink.getAttribute('href') || 'eterna-mary.html';
+
                     const targetHref = baseHref.includes('?') ? `${baseHref}&from=equipe` : `${baseHref}?from=equipe`;
+
                     if (navigating) return;
+
                     e.preventDefault();
+
                     navigating = true;
+
                     try { sessionStorage.setItem('lyra_from_equipe', '1'); } catch (_) {}
+
                     exitScreen.classList.add('is-active');
+
                     if (navTimer) clearTimeout(navTimer);
+
                     navTimer = setTimeout(function () {
+
                         window.location.href = targetHref;
+
                     }, TRANSITION_MS);
+
                 });
+
             }
 
+
+
             window.addEventListener('pageshow', function () {
+
                 navigating = false;
+
                 if (navTimer) {
+
                     clearTimeout(navTimer);
+
                     navTimer = null;
+
                 }
+
                 if (exitScreen) exitScreen.classList.remove('is-active');
+
             });
+
         })();
+
     </script>
+
 </body>
+
 </html>
