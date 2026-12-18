@@ -2347,6 +2347,37 @@
             92%,100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 8px rgba(103,232,249,.55); }
         }
 
+        /* Yuko — brilho de geada contínuo: discreto, legível e sem reiniciar a queda. */
+        .profile-modal-card.theme-yuko #profileModalBio .profile-modal-bio-char {
+            opacity:1!important;
+            animation:yukoEndlessFrost 5.8s ease-in-out var(--char-delay,0ms) infinite!important;
+            display:inline-block;
+            transform-origin:50% 60%;
+            will-change:transform,filter,text-shadow,color;
+        }
+        @keyframes yukoEndlessFrost {
+            0%,100% {
+                opacity:1; transform:translateY(0) scale(1); filter:brightness(1);
+                color:inherit; text-shadow:0 0 5px rgba(103,232,249,.28);
+            }
+            24% {
+                opacity:1; transform:translateY(-1px) scale(1.015); filter:brightness(1.12);
+                color:#e7fcff; text-shadow:0 0 7px #cffafe,0 0 13px rgba(34,211,238,.65);
+            }
+            42% {
+                opacity:1; transform:translateY(0) scale(1); filter:brightness(1.22);
+                color:#ffffff; text-shadow:0 0 10px #ecfeff,0 0 20px rgba(103,232,249,.9),0 0 28px rgba(34,211,238,.45);
+            }
+            62% {
+                opacity:1; transform:translateY(1px) scale(1.005); filter:brightness(1.06);
+                color:#dffaff; text-shadow:0 0 8px #a5f3fc,0 0 15px rgba(34,211,238,.55);
+            }
+            78% {
+                opacity:1; transform:translateY(0) scale(1); filter:brightness(1);
+                color:inherit; text-shadow:0 0 5px rgba(103,232,249,.35);
+            }
+        }
+
     </style>
 </head>
 <body>
