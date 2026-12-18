@@ -28,9 +28,6 @@
             position: relative;
         }
 
-        body.cutscene-lock {
-            overflow: hidden;
-        }
 
         .lyra-exit-screen {
             position: fixed;
@@ -377,7 +374,7 @@
         /* =====================================================================
            CUTSCENE OVERLAY FULL-SCREEN (100vw x 100vh)
            ===================================================================== */
-        .lyra-cutscene-overlay {
+        .lyra-cutscene-overlay { display:none !important;
             position: fixed;
             inset: 0;
             width: 100vw;
@@ -1980,14 +1977,7 @@
         <img src="./logo.png" alt="Logo Lyra" class="lyra-exit-logo" onerror="this.style.display='none'">
         <span class="lyra-exit-label">Eterna Mary</span>
     </div>
-
-    <!-- OVERLAY DE CUTSCENE EM TELA INTEIRA -->
-    <div id="lyraCutsceneOverlay" class="lyra-cutscene-overlay" aria-hidden="true">
-        <div class="lyra-cutscene-bg"></div>
-        <div id="lyraCutsceneStage" class="lyra-cutscene-stage"></div>
-    </div>
-
-    <div class="bg-overlay"></div>
+<div class="bg-overlay"></div>
     <canvas id="particles-canvas"></canvas>
 
     <nav>
@@ -2276,141 +2266,6 @@
             return visualTheme;
         }
 
-        function buildCutsceneStage(visualTheme, mode) {
-            const stage = document.getElementById('lyraCutsceneStage');
-            stage.replaceChildren();
-
-            const add = (className, text = '', style = {}) => {
-                const el = document.createElement('span');
-                el.className = className;
-                if (text) el.textContent = text;
-                Object.entries(style).forEach(([k, v]) => el.style.setProperty(k, v));
-                stage.appendChild(el);
-                return el;
-            };
-
-            if (visualTheme === 'yuki-space') {
-                add('cs-moon', '☾');
-                add('cs-star', '✦');
-                for (let i = 0; i < 28; i++) {
-                    add('cs-dust', '✧', {
-                        '--x': `${(i * 37) % 98}%`,
-                        '--y': `${(i * 23) % 94}%`,
-                        '--size': `${10 + (i % 5) * 6}px`,
-                        '--delay': `${(mode === 'close' ? 650 : 500) + (i % 8) * 70}ms`
-                    });
-                }
-            } else if (visualTheme === 'misa-rgb') {
-                for (let s = 0; s < 48; s++) {
-                    const size = (s % 4 === 0) ? 2.4 : 1.5;
-                    add('cs-ref-starfield', '', {
-                        '--x': `${(s * 37 + 11) % 98}%`,
-                        '--y': `${(s * 53 + 7) % 96}%`,
-                        '--size': `${size}px`,
-                        '--glow': `${3 + (s % 3) * 3}px`,
-                        '--star-alpha': `${0.35 + (s % 5) * 0.13}`,
-                        '--delay': `${(s % 6) * 60}ms`
-                    });
-                }
-
-                add('cs-ref-halo');
-
-                const orbitRig = add('cs-ref-orbit-rig');
-                const bodyPrimary = document.createElement('span');
-                bodyPrimary.className = 'cs-ref-body cs-ref-body-primary';
-                const bodySecondary = document.createElement('span');
-                bodySecondary.className = 'cs-ref-body cs-ref-body-secondary';
-                orbitRig.appendChild(bodyPrimary);
-                orbitRig.appendChild(bodySecondary);
-
-                add('cs-flash-core');
-                add('cs-ring');
-                add('cs-ring cs-ring-secondary');
-
-                const refPalette = ['#ffffff', '#eefbff', '#bfefff', '#88dcff'];
-                const glyphs = ['✦', '✧', '•', '⋆'];
-                for (let i = 0; i < 48; i++) {
-                    const angle = (i / 48) * Math.PI * 2 + ((i % 5) * 0.08);
-                    const radius = 130 + (i % 6) * 64;
-                    const dx = `${Math.round(Math.cos(angle) * radius)}px`;
-                    const dy = `${Math.round(Math.sin(angle) * radius)}px`;
-                    add('cs-dust', glyphs[i % glyphs.length], {
-                        '--x': '50%',
-                        '--y': '50%',
-                        '--dx': dx,
-                        '--dy': dy,
-                        '--size': `${10 + (i % 4) * 4}px`,
-                        '--pulsar-color': refPalette[i % refPalette.length],
-                        '--delay': `${1080 + (i % 10) * 45}ms`
-                    });
-                }
-            } else if (visualTheme === 'nyra-blood') {
-                add('cs-scythe');
-                for (let i = 0; i < 26; i++) {
-                    add('cs-blood-drop', '', {
-                        '--x': `${(i * 31) % 98}%`,
-                        '--size': `${10 + (i % 5) * 4}px`,
-                        '--delay': `${(i % 7) * 90}ms`
-                    });
-                }
-            } else if (visualTheme === 'yuna-light') {
-                if (mode === 'close') {
-                    for (let i = 0; i < 64; i++) {
-                        const angle = (i / 64) * Math.PI * 2;
-                        const radius = 70 + (i % 8) * 22;
-                        add('cs-ash', i % 3 === 0 ? '✧' : '·', {
-                            '--x': `${18 + ((i * 17) % 64)}%`, '--y': `${25 + ((i * 29) % 55)}%`,
-                            '--dx': `${Math.round(Math.cos(angle) * radius)}px`,
-                            '--size': `${9 + (i % 5) * 4}px`, '--delay': `${(i % 12) * 55}ms`
-                        });
-                    }
-                } else {
-                    for (let i = 0; i < 20; i++) {
-                        add('cs-ray', '', {
-                            '--angle': `${i * 18}deg`,
-                            '--delay': `${(i % 5) * 60}ms`
-                        });
-                    }
-                }
-            } else if (visualTheme === 'jpedro-blocks') {
-                for (let i = 0; i < 32; i++) {
-                    const col = i % 8;
-                    const row = Math.floor(i / 8);
-                    add('cs-block', '', {
-                        '--x': `${31 + col * 5.4}%`,
-                        '--y': `${27 + row * 11.5}%`,
-                        '--from-x': `${((i % 5) - 2) * 155}px`,
-                        '--from-y': `${((i % 7) - 3) * 125}px`,
-                        '--delay': `${(i % 8) * 48}ms`
-                    });
-                }
-            } else if (visualTheme === 'yuko-ice') {
-                for (let i = 0; i < 36; i++) {
-                    add('cs-flake', i % 2 === 0 ? '❄' : '✧', {
-                        '--x': `${(i * 23) % 98}%`,
-                        '--size': `${12 + (i % 5) * 6}px`,
-                        '--drift': `${((i % 5) - 2) * 45}px`,
-                        '--delay': `${(i % 9) * 65}ms`
-                    });
-                }
-            } else if (visualTheme === 'vanilla-magic') {
-                add('cs-circle');
-                add('cs-sigil', '✦');
-                for (let i = 0; i < 44; i++) {
-                    const angle = (i / 44) * Math.PI * 2;
-                    const radius = 90 + (i % 7) * 42;
-                    add('cs-dust', i % 3 === 0 ? '✦' : '•', {
-                        '--x': '50%', '--y': '50%',
-                        '--dx': `${Math.cos(angle) * radius}px`,
-                        '--dy': `${Math.sin(angle) * radius}px`,
-                        '--size': `${9 + (i % 4) * 4}px`,
-                        '--pulsar-color': i % 2 ? '#ff9b45' : '#ff4b32',
-                        '--delay': `${650 + (i % 8) * 55}ms`
-                    });
-                }
-            }
-        }
-
         function buildProfileAmbientFx(visualTheme) {
             const fx = document.getElementById('profileModalFx');
             if (!fx) return;
@@ -2462,15 +2317,7 @@
                     wordIndex += 1;
                 });
             } else {
-                const pacing = {
-                    'nyra-blood': 82,
-                    'yuki-space': 34,
-                    'misa-rgb': 34,
-                    'yuna-light': 30,
-                    'yuko-ice': 45,
-                    'vanilla-magic': 38,
-                    'default': 22
-                };
+                const pacing = { 'nyra-blood': 82, 'yuki-space': 34, 'misa-rgb': 34, 'yuna-light': 30, 'yuko-ice': 45, 'vanilla-magic': 38, 'default': 22 };
                 const step = pacing[visualTheme] ?? 22;
                 Array.from(String(text || '')).forEach((char, index) => {
                     const span = document.createElement('span');
@@ -2504,83 +2351,20 @@
         }
 
         /* =====================================================================
-           CONTROLADOR DA CUTSCENE EM TELA INTEIRA (TRAVA ANTI-BUG)
+           ABERTURA E FECHAMENTO SIMPLES DO PERFIL
+           Cutscenes de tela inteira removidas. Os efeitos internos do perfil
+           (partículas, neve, RGB e animação do texto) continuam ativos.
            ===================================================================== */
-        let cutsceneActive = false;
         let activeProfileMemberId = '';
 
-        let activeCutsceneTimers = [];
-        function clearActiveCutsceneTimers() {
-            activeCutsceneTimers.forEach(timer => clearTimeout(timer));
-            activeCutsceneTimers = [];
-        }
-
-        function playFullScreenCutscene(visualTheme, mode, onMidpoint, onComplete) {
-            clearActiveCutsceneTimers();
-            const card = document.getElementById('profileModalCard');
-
-            // JPedro usa os próprios painéis como palco: não abre overlay fullscreen.
-            if (visualTheme === 'jpedro-blocks') {
-                card.classList.remove('jpedro-content-open', 'jpedro-content-close');
-                void card.offsetWidth;
-                card.classList.add(mode === 'close' ? 'jpedro-content-close' : 'jpedro-content-open');
-                const timer = setTimeout(() => {
-                    card.classList.remove('jpedro-content-open', 'jpedro-content-close');
-                    if (typeof onComplete === 'function') onComplete();
-                }, mode === 'close' ? 1050 : 1180);
-                activeCutsceneTimers.push(timer);
-                if (mode === 'open' && typeof onMidpoint === 'function') onMidpoint();
-                return;
-            }
-
-            const overlay = document.getElementById('lyraCutsceneOverlay');
-            const durations = {
-                'default': 1100, 'yuki-space': 2200, 'misa-rgb': 2250,
-                'nyra-blood': 2200, 'yuna-light': 2050, 'yuko-ice': 2100,
-                'vanilla-magic': 2100
-            };
-            const duration = durations[visualTheme] || 2050;
-            const midpoint = Math.round(duration * 0.56);
-
-            overlay.classList.remove(
-                'is-active', 'is-open-cs', 'is-close-cs',
-                'theme-yuki', 'theme-misa', 'theme-nyra', 'theme-yuna',
-                'theme-jpedro', 'theme-yuko', 'theme-vanilla', 'theme-default'
-            );
-            buildCutsceneStage(visualTheme, mode);
-            void overlay.offsetWidth;
-            overlay.classList.add(
-                'is-active',
-                mode === 'close' ? 'is-close-cs' : 'is-open-cs',
-                THEME_CLASS_MAP[visualTheme] || 'theme-default'
-            );
-            document.body.classList.add('cutscene-lock');
-
-            // Na abertura, revela o perfil durante a segunda metade da animação.
-            // No fechamento, mantém o perfil visível até a cutscene terminar.
-            if (mode === 'open' && typeof onMidpoint === 'function') {
-                activeCutsceneTimers.push(setTimeout(onMidpoint, midpoint));
-            }
-            activeCutsceneTimers.push(setTimeout(() => {
-                overlay.classList.remove('is-active', 'is-open-cs', 'is-close-cs');
-                document.getElementById('lyraCutsceneStage').replaceChildren();
-                document.body.classList.remove('cutscene-lock');
-                activeCutsceneTimers = [];
-                if (typeof onComplete === 'function') onComplete();
-            }, duration));
-        }
-
         function openMemberProfile(memberId) {
-            if (cutsceneActive) return;
-            const p = TEAM_PROFILES[memberId];
-            if (!p) return;
+            const profile = TEAM_PROFILES[memberId];
+            if (!profile) return;
 
-            cutsceneActive = true;
             activeProfileMemberId = memberId;
-
             const modal = document.getElementById('memberProfileModal');
             const card = document.getElementById('profileModalCard');
-            const visualTheme = applyMemberThemeToModal(memberId, p);
+            const visualTheme = applyMemberThemeToModal(memberId, profile);
             const avatarWrap = document.querySelector('.profile-modal-avatar-wrap');
             avatarWrap?.querySelector('.yuki-alert-badge')?.remove();
             if (memberId === 'yuki' && avatarWrap) {
@@ -2591,14 +2375,14 @@
             }
 
             document.getElementById('profileModalBio').textContent = '';
-            document.getElementById('profileModalName').textContent = p.name;
-            document.getElementById('profileModalRoles').textContent = p.roles;
-            document.getElementById('profileModalAvatarImg').src = sanitizeMediaUrl(p.avatar, 'https://cdn.discordapp.com/embed/avatars/0.png');
-            renderProfileSpotifyPlayer(p.spotifyUrl || '');
+            document.getElementById('profileModalName').textContent = profile.name;
+            document.getElementById('profileModalRoles').textContent = profile.roles;
+            document.getElementById('profileModalAvatarImg').src = sanitizeMediaUrl(profile.avatar, 'https://cdn.discordapp.com/embed/avatars/0.png');
+            renderProfileSpotifyPlayer(profile.spotifyUrl || '');
 
             const bannerWrap = document.getElementById('profileModalBannerWrap');
             const bannerImg = document.getElementById('profileModalBannerImg');
-            const safeBanner = sanitizeMediaUrl(p.banner, '');
+            const safeBanner = sanitizeMediaUrl(profile.banner, '');
             if (safeBanner) {
                 bannerWrap.classList.remove('is-empty');
                 bannerImg.src = safeBanner;
@@ -2609,88 +2393,36 @@
                 bannerImg.style.display = 'none';
             }
 
-            playFullScreenCutscene(
-                visualTheme,
-                'open',
-                () => {
-                    buildProfileAmbientFx(visualTheme);
-                    card.classList.remove('is-closing');
-                    modal.classList.add('is-open');
-                },
-                () => {
-                    animateProfileBio(p.bio, visualTheme);
-                    cutsceneActive = false;
-                }
-            );
-        }
-
-        function spawnMisaCosmicExplosion() {
-            const fx = document.getElementById('profileModalFx');
-            if (!fx) return;
-            const dustColors = ['#f5d0fe', '#e9d5ff', '#c4b5fd', '#bae6fd', '#ffffff'];
-            const glyphs = ['✦', '✧', '•', '⋆'];
-            for (let i = 0; i < 42; i++) {
-                const angle = (i / 42) * Math.PI * 2 + ((i % 5) * 0.12);
-                const dist = 70 + (i % 6) * 34;
-                const dx = `${Math.round(Math.cos(angle) * dist)}px`;
-                const dy = `${Math.round(Math.sin(angle) * dist)}px`;
-                const el = document.createElement('span');
-                el.className = 'fx-cosmic-burst';
-                el.textContent = glyphs[i % glyphs.length];
-                el.style.setProperty('--x', `${18 + ((i * 19) % 64)}%`);
-                el.style.setProperty('--y', `${16 + ((i * 27) % 68)}%`);
-                el.style.setProperty('--dx', dx);
-                el.style.setProperty('--dy', dy);
-                el.style.setProperty('--size', `${10 + (i % 4) * 5}px`);
-                el.style.setProperty('--dust-color', dustColors[i % dustColors.length]);
-                el.style.setProperty('--delay', `${(i % 7) * 55}ms`);
-                fx.appendChild(el);
-            }
+            card.classList.remove('is-closing', 'jpedro-content-open', 'jpedro-content-close');
+            buildProfileAmbientFx(visualTheme);
+            modal.classList.add('is-open');
+            animateProfileBio(profile.bio, visualTheme);
         }
 
         function closeMemberProfile() {
             const modal = document.getElementById('memberProfileModal');
+            if (!modal.classList.contains('is-open')) return;
+
+            modal.classList.remove('is-open');
             const card = document.getElementById('profileModalCard');
-            if (cutsceneActive || !modal.classList.contains('is-open')) return;
-
-            cutsceneActive = true;
-            const p = TEAM_PROFILES[activeProfileMemberId];
-            const visualTheme = resolveVisualTheme(activeProfileMemberId, p);
-
-            card.classList.add('is-closing');
-            if (visualTheme === 'misa-rgb') spawnMisaCosmicExplosion();
-            playFullScreenCutscene(
-                visualTheme,
-                'close',
-                () => {},
-                () => {
-                    // Só desmonta o modal depois que a animação de saída terminou.
-                    modal.classList.remove('is-open');
-                    card.classList.remove('is-closing', 'jpedro-content-open', 'jpedro-content-close');
-                    document.getElementById('profileModalFx')?.replaceChildren();
-                    const frame = document.getElementById('profileSpotifyFrame');
-                    if (frame) frame.removeAttribute('src');
-                    document.querySelector('.yuki-alert-badge')?.remove();
-                    activeProfileMemberId = '';
-                    cutsceneActive = false;
-                }
-            );
+            card.classList.remove('is-closing', 'jpedro-content-open', 'jpedro-content-close');
+            document.getElementById('profileModalFx')?.replaceChildren();
+            const frame = document.getElementById('profileSpotifyFrame');
+            if (frame) frame.removeAttribute('src');
+            document.querySelector('.yuki-alert-badge')?.remove();
+            activeProfileMemberId = '';
         }
 
-        /* GATILHOS EXCLUSIVOS:
-           - Abrir: clicar no card da equipe
-           - Fechar: APENAS clicar no botão X (sem backdrop click e sem Escape) */
-        document.querySelectorAll('.team-card[data-member-id]').forEach(card => {
-            card.addEventListener('click', () => {
-                const memberId = card.getAttribute('data-member-id');
+        /* GATILHOS: abrir pelo card e fechar pelo botão X. */
+        document.querySelectorAll('.team-card[data-member-id]').forEach(teamCard => {
+            teamCard.addEventListener('click', () => {
+                const memberId = teamCard.getAttribute('data-member-id');
                 if (memberId) openMemberProfile(memberId);
             });
         });
 
         const closeModalBtnEl = document.getElementById('closeProfileModalBtn');
-        if (closeModalBtnEl) {
-            closeModalBtnEl.addEventListener('click', closeMemberProfile);
-        }
+        if (closeModalBtnEl) closeModalBtnEl.addEventListener('click', closeMemberProfile);
 
         async function loadCustomTeamProfiles() {
             try {
