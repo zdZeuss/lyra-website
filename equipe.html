@@ -254,8 +254,8 @@
                 box-shadow: 0 0 20px rgba(168, 85, 247, 0.28);
             }
             50% {
-                border-color: rgba(192, 132, 252, 0.72);
-                box-shadow: 0 0 20px rgba(126, 34, 206, 0.34);
+                border-color: rgba(126, 34, 206, 0.55);
+                box-shadow: 0 0 18px rgba(9, 9, 13, 0.9);
             }
         }
         .team-card[data-member-id="yuki"] {
@@ -302,7 +302,7 @@
 
         @keyframes yukiBarSmoothLed {
             0%, 100% { background-color: #a855f7; box-shadow: 0 0 10px #a855f7; }
-            50% { background-color: #c084fc; box-shadow: 0 0 12px rgba(192, 132, 252, 0.85); }
+            50% { background-color: #09090d; box-shadow: 0 0 8px rgba(126, 34, 206, 0.65); }
         }
         .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; animation: yukiBarSmoothLed 4.4s ease-in-out infinite; }
 
@@ -917,8 +917,8 @@
             }
             50% {
                 transform: rotate(180deg) scale(1.02);
-                border-color: #7e22ce #09090d #c084fc #09090d;
-                box-shadow: 0 0 16px rgba(192, 132, 252, 0.7), inset 0 0 8px rgba(126, 34, 206, 0.3);
+                border-color: #09090d #7e22ce #09090d #a855f7;
+                box-shadow: 0 0 14px rgba(126, 34, 206, 0.55), inset 0 0 8px rgba(9, 9, 13, 0.7);
             }
             100% {
                 transform: rotate(360deg) scale(1);
@@ -927,57 +927,57 @@
             }
         }
 
-        /* Troca contínua e suave tipo RGB (sem piscar forte) sincronizada com o perfil */
+        /* Troca contínua e suave apenas entre roxo e preto, sincronizada com o perfil */
         @keyframes yukiAngerEmojiSync {
             0% {
                 transform: translate(0, 0) scale(1) rotate(0deg);
-                filter: hue-rotate(0deg) saturate(1.8) brightness(1) drop-shadow(0 0 10px rgba(168, 85, 247, 0.85));
+                filter: hue-rotate(-75deg) saturate(2.1) brightness(0.95) drop-shadow(0 0 10px rgba(168, 85, 247, 0.85));
             }
             25% {
-                transform: translate(0.5px, -0.5px) scale(1.04) rotate(2deg);
-                filter: hue-rotate(-35deg) saturate(1.9) brightness(0.96) drop-shadow(0 0 10px rgba(192, 132, 252, 0.85));
+                transform: translate(0.5px, -0.5px) scale(1.03) rotate(2deg);
+                filter: hue-rotate(-85deg) saturate(1.6) brightness(0.68) drop-shadow(0 0 9px rgba(126, 34, 206, 0.75));
             }
             50% {
-                transform: translate(0, 0) scale(1.02) rotate(0deg);
-                filter: hue-rotate(-75deg) saturate(1.7) brightness(0.88) drop-shadow(0 0 10px rgba(126, 34, 206, 0.85));
+                transform: translate(0, 0) scale(1.01) rotate(0deg);
+                filter: hue-rotate(-95deg) saturate(1.1) brightness(0.36) drop-shadow(0 0 8px rgba(9, 9, 13, 0.9));
             }
             75% {
-                transform: translate(-0.5px, 0.5px) scale(1.04) rotate(-2deg);
-                filter: hue-rotate(-35deg) saturate(1.85) brightness(0.95) drop-shadow(0 0 10px rgba(168, 85, 247, 0.85));
+                transform: translate(-0.5px, 0.5px) scale(1.03) rotate(-2deg);
+                filter: hue-rotate(-85deg) saturate(1.6) brightness(0.68) drop-shadow(0 0 9px rgba(126, 34, 206, 0.75));
             }
             100% {
                 transform: translate(0, 0) scale(1) rotate(0deg);
-                filter: hue-rotate(0deg) saturate(1.8) brightness(1) drop-shadow(0 0 10px rgba(168, 85, 247, 0.85));
+                filter: hue-rotate(-75deg) saturate(2.1) brightness(0.95) drop-shadow(0 0 10px rgba(168, 85, 247, 0.85));
             }
         }
 
         @keyframes yukiCardSmoothLed {
             0% {
-                border-color: rgba(168, 85, 247, 0.9);
-                box-shadow: 0 0 24px rgba(168, 85, 247, 0.38), 0 26px 65px rgba(0, 0, 0, 0.88);
+                border-color: rgba(168, 85, 247, 0.92);
+                box-shadow: 0 0 24px rgba(168, 85, 247, 0.42), 0 26px 65px rgba(0, 0, 0, 0.88);
             }
             50% {
-                border-color: rgba(192, 132, 252, 0.85);
-                box-shadow: 0 0 24px rgba(126, 34, 206, 0.42), 0 26px 65px rgba(0, 0, 0, 0.88);
+                border-color: rgba(126, 34, 206, 0.55);
+                box-shadow: 0 0 20px rgba(9, 9, 13, 0.92), 0 26px 65px rgba(0, 0, 0, 0.92);
             }
             100% {
-                border-color: rgba(168, 85, 247, 0.9);
-                box-shadow: 0 0 24px rgba(168, 85, 247, 0.38), 0 26px 65px rgba(0, 0, 0, 0.88);
+                border-color: rgba(168, 85, 247, 0.92);
+                box-shadow: 0 0 24px rgba(168, 85, 247, 0.42), 0 26px 65px rgba(0, 0, 0, 0.88);
             }
         }
 
         @keyframes yukiNameSmoothLed {
             0% {
                 color: #a855f7;
-                text-shadow: 0 0 10px rgba(168, 85, 247, 0.75);
+                text-shadow: 0 0 10px rgba(168, 85, 247, 0.8);
             }
             50% {
-                color: #c084fc;
-                text-shadow: 0 0 12px rgba(192, 132, 252, 0.75);
+                color: #6b21a8;
+                text-shadow: 0 0 8px rgba(9, 9, 13, 0.85);
             }
             100% {
                 color: #a855f7;
-                text-shadow: 0 0 10px rgba(168, 85, 247, 0.75);
+                text-shadow: 0 0 10px rgba(168, 85, 247, 0.8);
             }
         }
 
@@ -1001,7 +1001,7 @@
             background: transparent;
             box-shadow:
                 inset 0 0 0 3px #09090d,
-                inset 0 0 0 5px rgba(192, 132, 252, 0.8),
+                inset 0 0 0 5px rgba(168, 85, 247, 0.75),
                 0 0 18px rgba(168, 85, 247, 0.7);
             animation: yukiFrameOuterOrbit 5.5s linear infinite;
         }
