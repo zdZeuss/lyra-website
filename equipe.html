@@ -1199,25 +1199,48 @@
             animation: none !important;
         }
 
+        /* Misa: mesma moldura circular em camadas do Yuki, mas com RGB LED. */
         .theme-misa .profile-modal-avatar-wrap {
-            border: 2px solid #e5e7eb;
-            background: #0b0c10;
-            box-shadow: 0 0 14px rgba(255, 255, 255, 0.35), 0 0 24px rgba(0, 0, 0, 0.85);
-            filter: saturate(1.18) contrast(1.08);
+            border: 3px solid #ff315f;
+            border-radius: 50%;
+            background: #050508;
+            box-shadow: 0 0 10px #ff315f, 0 0 22px rgba(34,211,238,.72);
+            animation: misaAvatarFrameLed 4.2s linear infinite;
         }
         .theme-misa .profile-modal-avatar-wrap::before {
-            inset: -6px;
-            border: 2px dotted #d1d5db;
+            inset: -8px;
+            border: 3px solid transparent;
             border-radius: 50%;
-            animation: misaMonoOrbit 7s linear infinite;
+            background: conic-gradient(from 0deg, #ff315f, #ffb02e, #a3ff3b, #22d3ee, #5865f2, #c084fc, #ff315f) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            box-shadow: 0 0 14px rgba(34,211,238,.45);
+            animation: misaAvatarRingSpin 5s linear infinite;
         }
         .theme-misa .profile-modal-avatar-wrap::after {
             content: "✦";
-            top: -11px;
-            left: -8px;
-            color: #ffffff;
-            font-size: 16px;
-            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            top: -15px;
+            right: -13px;
+            left: auto;
+            color: #fff;
+            font-size: 20px;
+            line-height: 1;
+            text-shadow: 0 0 7px #ff315f, 0 0 13px #22d3ee, 0 0 19px #c084fc;
+            animation: misaAvatarSparkLed 2.8s linear infinite;
+        }
+        @keyframes misaAvatarFrameLed {
+            0%,100% { border-color:#ff315f; box-shadow:0 0 10px #ff315f,0 0 22px rgba(255,49,95,.55); }
+            25% { border-color:#ffb02e; box-shadow:0 0 10px #ffb02e,0 0 22px rgba(255,176,46,.55); }
+            50% { border-color:#22d3ee; box-shadow:0 0 10px #22d3ee,0 0 22px rgba(34,211,238,.55); }
+            75% { border-color:#a855f7; box-shadow:0 0 10px #a855f7,0 0 22px rgba(168,85,247,.55); }
+        }
+        @keyframes misaAvatarRingSpin { to { transform:rotate(360deg); filter:hue-rotate(360deg); } }
+        @keyframes misaAvatarSparkLed {
+            0%,100% { color:#ff315f; transform:scale(1) rotate(0); }
+            25% { color:#ffb02e; transform:scale(1.16) rotate(12deg); }
+            50% { color:#22d3ee; transform:scale(1) rotate(24deg); }
+            75% { color:#a855f7; transform:scale(1.16) rotate(12deg); }
         }
         .theme-misa .profile-modal-avatar {
             filter: saturate(1.25) contrast(1.08);
@@ -1968,6 +1991,86 @@
         .theme-nyra .profile-modal-name-row .icon-nyra { color:#fff!important; filter:grayscale(1); }
         .lyra-cutscene-overlay.theme-nyra .lyra-cutscene-bg { background:radial-gradient(ellipse at 50% 45%,#252525 0%,#080808 52%,#000 100%)!important; }
         .lyra-cutscene-overlay.theme-nyra .cs-blood-drop { background:linear-gradient(180deg,#f5f5f5,#850018 48%,#160006)!important; box-shadow:0 0 18px rgba(140,0,24,.8)!important; }
+
+
+        /* SOBRE MIM — entrada tipográfica própria para cada identidade. */
+        .profile-modal-card .profile-modal-bio-char {
+            display:inline-block;
+            opacity:0;
+            animation-duration:.82s;
+            animation-fill-mode:both;
+            animation-delay:var(--char-delay,0ms);
+            will-change:transform,opacity,filter;
+        }
+        /* Yuki: cada caractere surge como poeira cósmica. */
+        .profile-modal-card.theme-yuki .profile-modal-bio-char { animation-name:yukiBioDust; }
+        @keyframes yukiBioDust {
+            0% { opacity:0; transform:translateY(7px) scale(.72); filter:blur(6px); color:#d9c4ff; text-shadow:0 0 16px #a855f7; }
+            65% { opacity:1; transform:translateY(-1px) scale(1.06); filter:blur(0); color:#fff; text-shadow:0 0 10px #a855f7; }
+            100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:none; }
+        }
+        /* Misa: letras acendem em sequência, com ciclo RGB contínuo de LED. */
+        .profile-modal-card.theme-misa .profile-modal-bio-char {
+            animation-name:misaBioLed;
+            animation-duration:3.8s;
+            animation-timing-function:linear;
+            animation-iteration-count:infinite;
+        }
+        @keyframes misaBioLed {
+            0% { opacity:0; color:#ff315f; text-shadow:0 0 13px #ff315f; filter:brightness(1.8); }
+            12% { opacity:1; color:#ffb02e; text-shadow:0 0 13px #ffb02e; }
+            38% { color:#a3ff3b; text-shadow:0 0 13px #a3ff3b; }
+            64% { color:#22d3ee; text-shadow:0 0 13px #22d3ee; }
+            86% { color:#a855f7; text-shadow:0 0 13px #a855f7; }
+            100% { opacity:1; color:#ff315f; text-shadow:0 0 13px #ff315f; filter:brightness(1); }
+        }
+        /* Yuko: letras recebem uma camada de geada e descem suavemente. */
+        .profile-modal-card.theme-yuko .profile-modal-bio-char { animation-name:yukoBioFrost; }
+        @keyframes yukoBioFrost {
+            0% { opacity:0; transform:translateY(-9px); filter:blur(4px); color:#e8fdff; text-shadow:0 0 16px #00d9ff; }
+            70% { opacity:1; transform:translateY(2px); filter:blur(0); color:#baf7ff; text-shadow:0 0 10px #5eeeff; }
+            100% { opacity:1; transform:none; color:inherit; text-shadow:none; }
+        }
+        /* JPedro: a palavra inteira cai como um bloco; nunca letra por letra. */
+        .profile-modal-card.theme-jpedro .profile-modal-bio-word {
+            display:inline-block;
+            white-space:pre;
+            opacity:0;
+            transform-origin:50% 100%;
+            animation:blockWordDrop .82s cubic-bezier(.18,.78,.22,1) var(--char-delay,0ms) both;
+        }
+        @keyframes blockWordDrop {
+            0% { opacity:0; transform:translateY(-28px) rotate(-4deg) scale(.9); filter:blur(3px); }
+            68% { opacity:1; transform:translateY(3px) rotate(1deg) scale(1.03); filter:none; }
+            100% { opacity:1; transform:none; filter:none; }
+        }
+        /* Yuna: um feixe de luz revela cada letra. */
+        .profile-modal-card.theme-yuna .profile-modal-bio-char { animation-name:yunaBioLight; }
+        @keyframes yunaBioLight {
+            0% { opacity:0; transform:translateY(3px) scale(.9); color:#fff8d6; filter:brightness(2.5) blur(3px); text-shadow:0 0 18px #fff; }
+            55% { opacity:1; filter:brightness(1.8) blur(0); text-shadow:0 0 12px #fff; }
+            100% { opacity:1; transform:none; color:inherit; filter:none; text-shadow:none; }
+        }
+        /* Nyra: uma gota escura/vermelha pinga antes de revelar a letra. */
+        .profile-modal-card.theme-nyra .profile-modal-bio-char { animation-name:nyraBioReveal; }
+        @keyframes nyraBioReveal {
+            0% { opacity:0; transform:translateY(-5px); color:#b00020; text-shadow:0 0 9px #b00020; }
+            42% { opacity:1; transform:translateY(2px); color:#e11d48; text-shadow:0 0 8px #8f001b; }
+            100% { opacity:1; transform:none; color:inherit; text-shadow:none; }
+        }
+        /* Vanilla: letras aparecem como runas de um círculo mágico. */
+        .profile-modal-card.theme-vanilla .profile-modal-bio-char { animation-name:vanillaBioRune; }
+        @keyframes vanillaBioRune {
+            0% { opacity:0; transform:translateY(5px) scale(.55) rotate(-18deg); color:#ff263f; filter:blur(4px); text-shadow:0 0 16px #ff001e; }
+            62% { opacity:1; transform:translateY(-2px) scale(1.12) rotate(4deg); color:#fff; filter:blur(0); text-shadow:0 0 13px #ff001e; }
+            100% { opacity:1; transform:none; color:inherit; filter:none; text-shadow:none; }
+        }
+        /* Wdzintws / tema padrão: revelação limpa e discreta. */
+        .profile-modal-card.theme-default .profile-modal-bio-char { animation-name:defaultBioReveal; }
+        @keyframes defaultBioReveal {
+            from { opacity:0; transform:translateY(5px); filter:blur(2px); }
+            to { opacity:1; transform:none; filter:none; }
+        }
 
     </style>
 </head>
