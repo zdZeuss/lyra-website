@@ -888,23 +888,103 @@
         }
 
         /* --- MOLDURAS DOS AVATARES --- */
+        @keyframes yukiDiscordFramePulse {
+            0%, 100% {
+                border-color: #6d00ff;
+                box-shadow:
+                    0 0 0 2px #000000,
+                    0 0 0 4px #5a00d2,
+                    0 0 18px rgba(109, 0, 255, 0.9),
+                    0 10px 26px rgba(0, 0, 0, 0.95);
+                transform: scale(1);
+            }
+            50% {
+                border-color: #7c00ff;
+                box-shadow:
+                    0 0 0 2px #000000,
+                    0 0 0 5px #3d008f,
+                    0 0 26px rgba(124, 0, 255, 1),
+                    0 10px 28px rgba(0, 0, 0, 0.98);
+                transform: scale(1.025);
+            }
+        }
+
+        @keyframes yukiDiscordRingSpin {
+            0% {
+                transform: rotate(0deg) scale(1);
+                border-top-color: #7c00ff;
+                border-right-color: #000000;
+                border-bottom-color: #5500c7;
+                border-left-color: #16002b;
+            }
+            50% {
+                transform: rotate(180deg) scale(1.04);
+                border-top-color: #000000;
+                border-right-color: #7c00ff;
+                border-bottom-color: #16002b;
+                border-left-color: #5500c7;
+            }
+            100% {
+                transform: rotate(360deg) scale(1);
+                border-top-color: #7c00ff;
+                border-right-color: #000000;
+                border-bottom-color: #5500c7;
+                border-left-color: #16002b;
+            }
+        }
+
+        @keyframes yukiDiscordBadgeBob {
+            0%, 100% {
+                transform: translateY(0) scale(1) rotate(-6deg);
+                box-shadow: 0 0 12px rgba(109, 0, 255, 0.9), 0 0 0 2px #000000;
+            }
+            50% {
+                transform: translateY(-2px) scale(1.08) rotate(4deg);
+                box-shadow: 0 0 18px rgba(124, 0, 255, 1), 0 0 0 2px #000000;
+            }
+        }
+
+        @keyframes yukiDeepPurpleBlackCycle {
+            0%, 100% {
+                background-color: #260059;
+                border-color: #6d00ff;
+                box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.85), 0 0 26px rgba(109, 0, 255, 0.65);
+            }
+            50% {
+                background-color: #000000;
+                border-color: #4800a8;
+                box-shadow: inset 0 0 42px rgba(90, 0, 210, 0.25), 0 0 22px rgba(0, 0, 0, 0.95);
+            }
+        }
+
         .theme-yuki .profile-modal-avatar-wrap {
-            border: 2px solid #c4a2ff;
-            box-shadow: 0 0 0 2px #a855f7, 0 0 18px #7c3aed, 0 10px 24px rgba(0, 0, 0, 0.85);
+            background: #000000;
+            border: 3px solid #6d00ff;
+            animation: yukiDiscordFramePulse 2.4s ease-in-out infinite;
         }
         .theme-yuki .profile-modal-avatar-wrap::before {
             inset: -7px;
-            border: 1px solid #d8c4ff;
+            border: 3px solid #6d00ff;
             border-radius: 50%;
-            box-shadow: 0 0 12px #a855f7;
+            box-shadow: 0 0 12px rgba(109, 0, 255, 0.85);
+            animation: yukiDiscordRingSpin 3.6s linear infinite;
         }
         .theme-yuki .profile-modal-avatar-wrap::after {
-            content: "✦";
-            top: -12px;
+            content: "☪";
+            top: -10px;
             right: -8px;
-            color: #fff;
-            font-size: 18px;
-            text-shadow: 0 0 10px #a855f7;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #000000;
+            border: 2px solid #7c00ff;
+            color: #ffffff;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 0 0 10px #7c00ff;
+            animation: yukiDiscordBadgeBob 2.2s ease-in-out infinite;
         }
 
         .theme-misa .profile-modal-avatar-wrap {
@@ -1022,7 +1102,17 @@
         }
 
         /* --- ANIMAÇÕES AMBIENTAIS DENTRO DO CARD --- */
-        .theme-yuki { --member-accent: #a855f7; }
+        .theme-yuki {
+            --member-accent: #6d00ff;
+            animation: yukiDeepPurpleBlackCycle 4.4s ease-in-out infinite;
+        }
+        .theme-yuki .profile-modal-banner {
+            background: linear-gradient(135deg, #4b00b5 0%, #000000 55%, #2a0066 100%);
+            animation: yukiDeepPurpleBlackCycle 4.4s ease-in-out infinite;
+        }
+        .theme-yuki .profile-modal-box {
+            animation: yukiDeepPurpleBlackCycle 4.4s ease-in-out infinite;
+        }
         .theme-misa { --member-accent: #ff2a85; }
         .theme-nyra { --member-accent: #b00020; border-color: #b00020; }
         .theme-yuna { --member-accent: #fff8d6; border-color: #fff8d6; }
@@ -1463,7 +1553,7 @@
             modalCard.classList.add(THEME_CLASS_MAP[visualTheme] || 'theme-default');
 
             const visualAccents = {
-                'yuki-space': '#a855f7',
+                'yuki-space': '#6d00ff',
                 'misa-rgb': '#ff2a85',
                 'nyra-blood': '#b00020',
                 'yuna-light': '#fff8d6',
