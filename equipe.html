@@ -2416,6 +2416,64 @@
             display: inline-block !important;
             animation: pcLedVibrant 4.2s linear infinite !important;
         }
+
+        /* Sincronização completa de nomes e símbolos dos cards dentro do modal de perfil */
+        .theme-yuki #profileModalName,
+        .theme-yuki #profileModalIcon {
+            display: inline-block !important;
+            filter: none !important;
+            animation: yukiNameSmoothLed 3.8s ease-in-out infinite !important;
+        }
+        .theme-misa #profileModalName,
+        .theme-misa #profileModalIcon {
+            display: inline-block !important;
+            filter: none !important;
+            animation: pcLedVibrant 4.2s linear infinite !important;
+        }
+        .theme-yuko #profileModalName,
+        .theme-yuko #profileModalIcon {
+            display: inline-block !important;
+            filter: none !important;
+            animation: ledYukoAnim 6s ease-in-out infinite !important;
+        }
+        .theme-jpedro #profileModalName,
+        .theme-jpedro #profileModalIcon {
+            display: inline-block !important;
+            color: #facc15 !important;
+            text-shadow: 0 0 8px rgba(250, 204, 21, 0.6) !important;
+            filter: none !important;
+            animation: none !important;
+        }
+        .theme-default #profileModalName,
+        .theme-default #profileModalIcon {
+            display: inline-block !important;
+            color: #38bdf8 !important;
+            text-shadow: 0 0 8px rgba(56, 189, 248, 0.6) !important;
+            filter: none !important;
+            animation: none !important;
+        }
+        .theme-yuna #profileModalName,
+        .theme-yuna #profileModalIcon {
+            display: inline-block !important;
+            color: #fffdf2 !important;
+            text-shadow: 0 0 10px #fff, 0 0 24px rgba(255, 248, 214, 0.9) !important;
+            filter: none !important;
+            animation: none !important;
+        }
+        .theme-nyra #profileModalName,
+        .theme-nyra #profileModalIcon {
+            display: inline-block !important;
+            filter: none !important;
+            animation: ledNyra 4.2s linear infinite !important;
+        }
+        .theme-vanilla #profileModalName,
+        .theme-vanilla #profileModalIcon {
+            display: inline-block !important;
+            color: #ff0000 !important;
+            text-shadow: 0 0 10px #ff0000, 0 0 22px rgba(255, 0, 0, 0.85) !important;
+            filter: none !important;
+            animation: none !important;
+        }
 </style>
 </head>
 <body>
@@ -2675,41 +2733,64 @@
             return MEMBER_THEME[memberId]?.visualTheme || 'default';
         }
 
-        function syncModalNameWithCard(memberId, profile) {
+        function copyComputedVisuals(sourceEl, targetEl, fallbackClass = '') {
+            if (!targetEl) return;
+            if (!sourceEl) {
+                if (fallbackClass) targetEl.className = fallbackClass;
+                return;
+            }
+            targetEl.className = sourceEl.className || fallbackClass;
+            const cs = window.getComputedStyle(sourceEl);
+
+            const colorVal = sourceEl.style.color || cs.color;
+            const shadowVal = sourceEl.style.textShadow || cs.textShadow;
+            const filterVal = sourceEl.style.filter || cs.filter;
+            const animVal = sourceEl.style.animation || (
+                cs.animationName && cs.animationName !== 'none'
+                    ? `${cs.animationName} ${cs.animationDuration} ${cs.animationTimingFunction} ${cs.animationDelay} ${cs.animationIterationCount} ${cs.animationDirection} ${cs.animationFillMode}`
+                    : ''
+            );
+
+            if (colorVal) targetEl.style.setProperty('color', colorVal, 'important');
+            if (shadowVal) targetEl.style.setProperty('text-shadow', shadowVal, 'important');
+            if (filterVal && filterVal !== 'none') {
+                targetEl.style.setProperty('filter', filterVal, 'important');
+            } else {
+                targetEl.style.setProperty('filter', 'none', 'important');
+            }
+            if (animVal) {
+                targetEl.style.setProperty('animation', animVal, 'important');
+            } else {
+                targetEl.style.setProperty('animation', 'none', 'important');
+            }
+        }
+
+        function syncModalIdentityWithCard(memberId, profile) {
             const theme = MEMBER_THEME[memberId] || MEMBER_THEME.yuki;
             const nameEl = document.getElementById('profileModalName');
-            const cardNameEl = document.querySelector(`.team-card[data-member-id="${memberId}"] .base-font`);
-            if (!nameEl) return;
+            const iconEl = document.getElementById('profileModalIcon');
+            const cardEl = document.querySelector(`.team-card[data-member-id="${memberId}"]`);
+            const cardNameEl = cardEl ? cardEl.querySelector('.base-font') : null;
+            const cardIconEl = cardEl ? cardEl.querySelector('.header-info > :first-child') : null;
 
             const syncedName = (profile?.name && profile.name.trim()) || (cardNameEl && cardNameEl.textContent.trim()) || '';
             if (syncedName) {
-                nameEl.textContent = syncedName;
+                if (nameEl) nameEl.textContent = syncedName;
                 if (cardNameEl) cardNameEl.textContent = syncedName;
             }
 
-            const targetClass = cardNameEl ? cardNameEl.className : `base-font ${theme.nameClass}`;
-            nameEl.className = targetClass;
-
-            if (cardNameEl) {
-                const cs = window.getComputedStyle(cardNameEl);
-                const inlineColor = cardNameEl.style.color;
-                const inlineShadow = cardNameEl.style.textShadow;
-                const inlineAnim = cardNameEl.style.animation;
-
-                const finalColor = inlineColor || cs.color;
-                const finalShadow = inlineShadow || cs.textShadow;
-                const finalAnim = inlineAnim || (cs.animationName && cs.animationName !== 'none'
-                    ? `${cs.animationName} ${cs.animationDuration} ${cs.animationTimingFunction} ${cs.animationDelay} ${cs.animationIterationCount} ${cs.animationDirection} ${cs.animationFillMode}`
-                    : '');
-
-                nameEl.style.setProperty('color', finalColor, 'important');
-                nameEl.style.setProperty('text-shadow', finalShadow, 'important');
-                if (finalAnim) {
-                    nameEl.style.setProperty('animation', finalAnim, 'important');
+            if (iconEl) {
+                if (cardIconEl && cardIconEl.innerHTML.trim()) {
+                    iconEl.innerHTML = cardIconEl.innerHTML;
+                } else if (cardIconEl && cardIconEl.textContent.trim()) {
+                    iconEl.textContent = cardIconEl.textContent.trim();
                 } else {
-                    nameEl.style.removeProperty('animation');
+                    iconEl.innerHTML = theme.iconHtml;
                 }
             }
+
+            copyComputedVisuals(cardNameEl, nameEl, `base-font ${theme.nameClass}`);
+            copyComputedVisuals(cardIconEl, iconEl, theme.iconClass);
         }
 
         function applyMemberThemeToModal(memberId, profile) {
@@ -2743,7 +2824,7 @@
                 modalCard.style.boxShadow = `0 0 22px ${visualAccent}38, 0 26px 65px rgba(0, 0, 0, 0.85)`;
             }
 
-            syncModalNameWithCard(memberId, profile);
+            syncModalIdentityWithCard(memberId, profile);
             iconEl.className = theme.iconClass;
             iconEl.innerHTML = theme.iconHtml;
             return visualTheme;
@@ -2862,7 +2943,7 @@
 
             document.getElementById('profileModalBio').textContent = '';
             document.getElementById('profileModalName').textContent = profile.name;
-            syncModalNameWithCard(memberId, profile);
+            syncModalIdentityWithCard(memberId, profile);
             document.getElementById('profileModalRoles').textContent = profile.roles;
             document.getElementById('profileModalAvatarImg').src = sanitizeMediaUrl(profile.avatar, 'https://cdn.discordapp.com/embed/avatars/0.png');
             renderProfileSpotifyPlayer(profile.spotifyUrl || '');
