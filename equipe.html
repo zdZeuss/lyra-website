@@ -486,109 +486,110 @@
             100% { right: 45vw; opacity: 0; transform: translateY(-50%) scale(4.2); filter: blur(18px); }
         }
 
-        /* --- CUTSCENE MISA: PULSAR ULTRA-REALISTA (GIRO, CONVERGÊNCIA E EXPLOSÃO) --- */
+        /* --- CUTSCENE MISA: INSPIRAÇÃO BINÁRIA PULSAR (ÓRBITA, APROXIMAÇÃO E EXPLOSÃO) --- */
         .lyra-cutscene-overlay.theme-misa .lyra-cutscene-bg {
             background:
-                radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.34), rgba(79, 70, 229, 0.16) 42%, rgba(3, 5, 14, 0.97) 78%);
-            animation: csBgFlash 2.6s ease both;
+                radial-gradient(circle at 50% 50%, rgba(34, 88, 128, 0.28), rgba(6, 11, 18, 0.94) 58%, rgba(2, 3, 6, 0.99) 88%);
+            animation: misaRefBgFade 2.65s ease both;
         }
-        .lyra-cutscene-overlay.theme-misa .cs-pulsar-nebula {
+        .lyra-cutscene-overlay.theme-misa .cs-ref-starfield {
+            left: var(--x, 50%);
+            top: var(--y, 50%);
+            width: var(--size, 2px);
+            height: var(--size, 2px);
+            border-radius: 50%;
+            background: #e6f7ff;
+            box-shadow: 0 0 var(--glow, 4px) rgba(210, 245, 255, 0.85);
+            opacity: 0;
+            animation: misaRefStarTwinkle 2.55s var(--delay, 0ms) ease-in-out both;
+        }
+        .lyra-cutscene-overlay.theme-misa .cs-ref-halo {
             left: 50%;
             top: 50%;
-            width: min(92vw, 760px);
+            width: min(72vw, 560px);
             aspect-ratio: 1;
             border-radius: 50%;
-            transform: translate(-50%, -50%) scale(0.55);
-            background:
-                radial-gradient(circle, rgba(224, 242, 254, 0.26) 0%, rgba(56, 189, 248, 0.14) 32%, rgba(129, 140, 248, 0.08) 56%, transparent 74%);
-            filter: blur(10px);
-            animation: misaNebulaSurge 2.5s cubic-bezier(.16,.84,.2,1) both;
+            transform: translate(-50%, -50%) scale(0.75);
+            background: radial-gradient(
+                circle,
+                rgba(148, 224, 255, 0.14) 0%,
+                rgba(45, 118, 168, 0.08) 42%,
+                transparent 72%
+            );
+            filter: blur(12px);
+            animation: misaRefHaloPulse 2.55s cubic-bezier(.22,.8,.25,1) both;
         }
-        .lyra-cutscene-overlay.theme-misa .cs-pulsar-mag {
+        .lyra-cutscene-overlay.theme-misa .cs-ref-orbit-rig {
             left: 50%;
             top: 50%;
-            width: min(62vw, 480px);
-            aspect-ratio: 1;
+            width: min(68vw, 520px);
+            height: min(68vw, 520px);
+            transform: translate(-50%, -50%) rotate(-32deg) scale(1);
+            animation: misaRefInspiral 2.5s cubic-bezier(.38,.06,.35,1) both;
+        }
+        .lyra-cutscene-overlay.theme-misa .cs-ref-body {
+            position: absolute;
             border-radius: 50%;
-            border: 1px dashed rgba(125, 211, 252, 0.45);
+            transform: translate(-50%, -50%);
+        }
+        /* Corpo inferior-esquerdo: maior e mais difuso na borda, igual à referência */
+        .lyra-cutscene-overlay.theme-misa .cs-ref-body-primary {
+            left: 38%;
+            top: 66%;
+            width: clamp(58px, 10.5vw, 96px);
+            height: clamp(58px, 10.5vw, 96px);
+            background: radial-gradient(
+                circle,
+                #ffffff 0%,
+                #eafaff 46%,
+                rgba(165, 232, 255, 0.72) 72%,
+                rgba(70, 165, 205, 0.22) 90%,
+                transparent 100%
+            );
             box-shadow:
-                0 0 35px rgba(56, 189, 248, 0.25),
-                inset 0 0 35px rgba(129, 140, 248, 0.25);
-            transform: translate(-50%, -50%) rotate(0deg) scale(0.7);
-            animation: misaMagFieldSpin 2.45s linear both;
+                0 0 18px rgba(235, 252, 255, 0.95),
+                0 0 42px rgba(125, 215, 250, 0.65),
+                0 0 78px rgba(56, 155, 205, 0.35);
         }
-        .lyra-cutscene-overlay.theme-misa .cs-pulsar {
-            top: 50%;
-            width: min(30vw, 240px);
-            aspect-ratio: 1;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transform: translateY(-50%);
-        }
-        .lyra-cutscene-overlay.theme-misa .cs-pulsar-core {
-            position: absolute;
-            inset: 22%;
-            border-radius: 50%;
-            background: radial-gradient(circle, #ffffff 0 18%, #bae6fd 52%, #38bdf8 82%, transparent 100%);
-            box-shadow: 0 0 35px #ffffff, 0 0 75px #38bdf8, 0 0 120px #818cf8;
-        }
-        .lyra-cutscene-overlay.theme-misa .cs-pulsar-jets {
-            position: absolute;
-            width: 340%;
-            height: 20%;
-            border-radius: 999px;
-            background: linear-gradient(
-                90deg,
-                transparent 0%,
-                rgba(129, 140, 248, 0.15) 14%,
-                rgba(56, 189, 248, 0.72) 34%,
-                #ffffff 50%,
-                rgba(56, 189, 248, 0.72) 66%,
-                rgba(129, 140, 248, 0.15) 86%,
+        /* Corpo superior-direito: ligeiramente menor e mais definido, igual à referência */
+        .lyra-cutscene-overlay.theme-misa .cs-ref-body-secondary {
+            left: 61%;
+            top: 34%;
+            width: clamp(44px, 8vw, 72px);
+            height: clamp(44px, 8vw, 72px);
+            background: radial-gradient(
+                circle,
+                #ffffff 0%,
+                #eefbff 54%,
+                rgba(175, 236, 255, 0.78) 78%,
+                rgba(85, 175, 215, 0.18) 94%,
                 transparent 100%
             );
-            box-shadow: 0 0 28px rgba(125, 211, 252, 0.9), 0 0 65px rgba(99, 102, 241, 0.65);
-            filter: blur(0.6px);
-        }
-        .lyra-cutscene-overlay.theme-misa .cs-pulsar-l {
-            left: -28vw;
-            animation: misaPulsarLeftCycle 2.55s cubic-bezier(.18,.82,.22,1) both;
-        }
-        .lyra-cutscene-overlay.theme-misa .cs-pulsar-l .cs-pulsar-jets {
-            transform: rotate(-28deg);
-            animation: misaJetSpinFast 0.42s linear infinite;
-        }
-        .lyra-cutscene-overlay.theme-misa .cs-pulsar-r {
-            right: -28vw;
-            animation: misaPulsarRightCycle 2.55s cubic-bezier(.18,.82,.22,1) both;
-        }
-        .lyra-cutscene-overlay.theme-misa .cs-pulsar-r .cs-pulsar-jets {
-            transform: rotate(28deg);
-            background: linear-gradient(
-                90deg,
-                transparent 0%,
-                rgba(56, 189, 248, 0.15) 14%,
-                rgba(167, 139, 250, 0.78) 34%,
-                #ffffff 50%,
-                rgba(167, 139, 250, 0.78) 66%,
-                rgba(56, 189, 248, 0.15) 86%,
-                transparent 100%
-            );
-            animation: misaJetSpinReverse 0.38s linear infinite;
+            box-shadow:
+                0 0 14px rgba(240, 253, 255, 0.95),
+                0 0 32px rgba(135, 220, 252, 0.58),
+                0 0 60px rgba(56, 155, 205, 0.28);
         }
         .lyra-cutscene-overlay.theme-misa .cs-flash-core {
             left: 50%;
             top: 50%;
-            width: 80px;
-            height: 80px;
+            width: 90px;
+            height: 90px;
             border-radius: 50%;
-            background: radial-gradient(circle, #ffffff 0%, #e0f2fe 45%, #38bdf8 75%, transparent 100%);
-            box-shadow: 0 0 90px #ffffff, 0 0 170px #38bdf8, 0 0 240px #818cf8;
+            background: radial-gradient(
+                circle,
+                #ffffff 0%,
+                #e8faff 42%,
+                rgba(125, 215, 250, 0.75) 72%,
+                transparent 100%
+            );
+            box-shadow:
+                0 0 70px #ffffff,
+                0 0 150px rgba(145, 225, 255, 0.9),
+                0 0 230px rgba(56, 155, 205, 0.65);
             transform: translate(-50%, -50%) scale(0.1);
             opacity: 0;
-            animation: misaCoreDetonation 1.35s 0.92s cubic-bezier(.12,.88,.2,1) both;
+            animation: misaRefMergerBlast 1.35s 1.05s cubic-bezier(.12,.88,.2,1) both;
         }
         .lyra-cutscene-overlay.theme-misa .cs-ring {
             left: 50%;
@@ -596,79 +597,85 @@
             width: 110px;
             height: 110px;
             border-radius: 50%;
-            border: 3px solid #e0f2fe;
-            transform: translate(-50%, -50%) scale(0.1);
+            border: 2.5px solid rgba(235, 252, 255, 0.92);
+            transform: translate(-50%, -50%) scale(0.12);
             opacity: 0;
-            animation: misaShockRing 1.45s 0.96s cubic-bezier(.14,.85,.25,1) both;
+            animation: misaRefShockwave 1.45s 1.08s cubic-bezier(.14,.85,.25,1) both;
         }
         .lyra-cutscene-overlay.theme-misa .cs-ring-secondary {
-            border-color: #c4b5fd;
-            border-style: dashed;
-            animation: misaShockRingAlt 1.5s 1.06s cubic-bezier(.14,.85,.25,1) both;
+            border-color: rgba(125, 215, 250, 0.75);
+            animation: misaRefShockwaveSecondary 1.5s 1.18s cubic-bezier(.14,.85,.25,1) both;
         }
         .lyra-cutscene-overlay.theme-misa .cs-dust {
             left: var(--x, 50%);
             top: var(--y, 50%);
-            color: var(--pulsar-color, #e0f2fe);
-            font-size: var(--size, 14px);
-            text-shadow: 0 0 14px currentColor, 0 0 28px #38bdf8;
+            color: var(--pulsar-color, #eefbff);
+            font-size: var(--size, 13px);
+            text-shadow: 0 0 12px currentColor, 0 0 24px rgba(125, 215, 250, 0.8);
             opacity: 0;
-            animation: misaExplodeParticle 1.45s var(--delay, 980ms) cubic-bezier(.15,.85,.25,1) both;
+            animation: misaRefExplosionBurst 1.45s var(--delay, 1080ms) cubic-bezier(.15,.85,.25,1) both;
         }
-        @keyframes misaNebulaSurge {
-            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
-            45% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.08); }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.75); }
+
+        @keyframes misaRefBgFade {
+            0% { opacity: 0; }
+            22% { opacity: 1; }
+            78% { opacity: 0.95; }
+            100% { opacity: 0; }
         }
-        @keyframes misaMagFieldSpin {
-            0% { opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(1.35); }
-            40% { opacity: 0.85; transform: translate(-50%, -50%) rotate(190deg) scale(0.82); }
-            55% { opacity: 1; transform: translate(-50%, -50%) rotate(280deg) scale(0.42); }
-            100% { opacity: 0; transform: translate(-50%, -50%) rotate(540deg) scale(2.4); }
+        @keyframes misaRefStarTwinkle {
+            0% { opacity: 0; transform: scale(0.6); }
+            25% { opacity: var(--star-alpha, 0.75); transform: scale(1); }
+            75% { opacity: var(--star-alpha, 0.65); transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.5); }
         }
-        @keyframes misaPulsarLeftCycle {
-            0%   { left: -28vw; opacity: 0; transform: translateY(-50%) scale(0.55) rotate(-25deg); }
-            22%  { opacity: 1; transform: translateY(-50%) scale(0.95) rotate(65deg); }
-            50%  { left: 33vw; opacity: 1; transform: translateY(-50%) scale(1.18) rotate(240deg); }
-            58%  { left: 39vw; opacity: 1; transform: translateY(-50%) scale(1.35) rotate(320deg); }
-            100% { left: 42vw; opacity: 0; transform: translateY(-50%) scale(2.9) rotate(460deg); filter: blur(14px); }
+        @keyframes misaRefHaloPulse {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.65); }
+            45% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.04); }
+            62% { opacity: 1; transform: translate(-50%, -50%) scale(0.75); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(2.1); }
         }
-        @keyframes misaPulsarRightCycle {
-            0%   { right: -28vw; opacity: 0; transform: translateY(-50%) scale(0.55) rotate(25deg); }
-            22%  { opacity: 1; transform: translateY(-50%) scale(0.95) rotate(-65deg); }
-            50%  { right: 33vw; opacity: 1; transform: translateY(-50%) scale(1.18) rotate(-240deg); }
-            58%  { right: 39vw; opacity: 1; transform: translateY(-50%) scale(1.35) rotate(-320deg); }
-            100% { right: 42vw; opacity: 0; transform: translateY(-50%) scale(2.9) rotate(-460deg); filter: blur(14px); }
+        /* Órbita girando e espiralando até colidir no centro */
+        @keyframes misaRefInspiral {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) rotate(-32deg) scale(1.12);
+            }
+            18% {
+                opacity: 1;
+                transform: translate(-50%, -50%) rotate(28deg) scale(1.04);
+            }
+            42% {
+                opacity: 1;
+                transform: translate(-50%, -50%) rotate(155deg) scale(0.84);
+            }
+            60% {
+                opacity: 1;
+                transform: translate(-50%, -50%) rotate(320deg) scale(0.36);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) rotate(450deg) scale(0.05);
+            }
         }
-        @keyframes misaJetSpinFast {
-            0%   { transform: rotate(0deg) scaleX(1); }
-            50%  { transform: rotate(180deg) scaleX(1.18); }
-            100% { transform: rotate(360deg) scaleX(1); }
+        @keyframes misaRefMergerBlast {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+            32% { opacity: 1; transform: translate(-50%, -50%) scale(2.7); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(9.2); filter: blur(18px); }
         }
-        @keyframes misaJetSpinReverse {
-            0%   { transform: rotate(360deg) scaleX(1); }
-            50%  { transform: rotate(180deg) scaleX(1.18); }
-            100% { transform: rotate(0deg) scaleX(1); }
+        @keyframes misaRefShockwave {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.15); box-shadow: 0 0 0 rgba(145, 225, 255, 0.9); }
+            28% { opacity: 1; box-shadow: 0 0 80px rgba(145, 225, 255, 0.95), inset 0 0 40px rgba(255, 255, 255, 0.85); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(14.5); }
         }
-        @keyframes misaCoreDetonation {
-            0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.15); }
-            35%  { opacity: 1; transform: translate(-50%, -50%) scale(2.8); }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(9.5); filter: blur(16px); }
+        @keyframes misaRefShockwaveSecondary {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.1); box-shadow: 0 0 0 rgba(70, 165, 205, 0.7); }
+            35% { opacity: 0.85; box-shadow: 0 0 65px rgba(125, 215, 250, 0.75); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(11.5); }
         }
-        @keyframes misaShockRing {
-            0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.15); box-shadow: 0 0 0 #38bdf8, inset 0 0 0 #ffffff; }
-            28%  { opacity: 1; box-shadow: 0 0 95px #38bdf8, inset 0 0 55px #ffffff; }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(15.5); }
-        }
-        @keyframes misaShockRingAlt {
-            0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.1) rotate(0deg); box-shadow: 0 0 0 #a78bfa; }
-            32%  { opacity: 0.95; box-shadow: 0 0 75px #a78bfa, 0 0 120px #38bdf8; }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(13) rotate(140deg); }
-        }
-        @keyframes misaExplodeParticle {
-            0%   { opacity: 0; transform: translate(-50%, -50%) translate(0, 0) scale(0.25) rotate(0deg); }
-            22%  { opacity: 1; transform: translate(-50%, -50%) translate(calc(var(--dx, 0px) * 0.25), calc(var(--dy, 0px) * 0.25)) scale(1.45) rotate(90deg); }
-            100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, 0px)) scale(0.5) rotate(300deg); filter: blur(3px); }
+        @keyframes misaRefExplosionBurst {
+            0% { opacity: 0; transform: translate(-50%, -50%) translate(0, 0) scale(0.25) rotate(0deg); }
+            20% { opacity: 1; transform: translate(-50%, -50%) translate(calc(var(--dx, 0px) * 0.25), calc(var(--dy, 0px) * 0.25)) scale(1.35) rotate(60deg); }
+            100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, 0px)) scale(0.45) rotate(220deg); filter: blur(3px); }
         }
 
         /* --- CUTSCENE NYRA: FOICE CORTANDO E SANGUE ESCORRENDO TELA INTEIRA --- */
@@ -1835,34 +1842,37 @@
                     });
                 }
             } else if (visualTheme === 'misa-rgb') {
-                add('cs-pulsar-nebula');
-                add('cs-pulsar-mag');
+                for (let s = 0; s < 48; s++) {
+                    const size = (s % 4 === 0) ? 2.4 : 1.5;
+                    add('cs-ref-starfield', '', {
+                        '--x': `${(s * 37 + 11) % 98}%`,
+                        '--y': `${(s * 53 + 7) % 96}%`,
+                        '--size': `${size}px`,
+                        '--glow': `${3 + (s % 3) * 3}px`,
+                        '--star-alpha': `${0.35 + (s % 5) * 0.13}`,
+                        '--delay': `${(s % 6) * 60}ms`
+                    });
+                }
 
-                const pulsarLeft = add('cs-pulsar cs-pulsar-l');
-                const coreL = document.createElement('span');
-                coreL.className = 'cs-pulsar-core';
-                const jetsL = document.createElement('span');
-                jetsL.className = 'cs-pulsar-jets';
-                pulsarLeft.appendChild(jetsL);
-                pulsarLeft.appendChild(coreL);
+                add('cs-ref-halo');
 
-                const pulsarRight = add('cs-pulsar cs-pulsar-r');
-                const coreR = document.createElement('span');
-                coreR.className = 'cs-pulsar-core';
-                const jetsR = document.createElement('span');
-                jetsR.className = 'cs-pulsar-jets';
-                pulsarRight.appendChild(jetsR);
-                pulsarRight.appendChild(coreR);
+                const orbitRig = add('cs-ref-orbit-rig');
+                const bodyPrimary = document.createElement('span');
+                bodyPrimary.className = 'cs-ref-body cs-ref-body-primary';
+                const bodySecondary = document.createElement('span');
+                bodySecondary.className = 'cs-ref-body cs-ref-body-secondary';
+                orbitRig.appendChild(bodyPrimary);
+                orbitRig.appendChild(bodySecondary);
 
                 add('cs-flash-core');
                 add('cs-ring');
                 add('cs-ring cs-ring-secondary');
 
-                const pulsarPalette = ['#ffffff', '#e0f2fe', '#7dd3fc', '#38bdf8', '#c4b5fd', '#a78bfa'];
-                const glyphs = ['✦', '✧', '⋆', '•'];
-                for (let i = 0; i < 54; i++) {
-                    const angle = (i / 54) * Math.PI * 2 + ((i % 7) * 0.09);
-                    const radius = 140 + (i % 6) * 68;
+                const refPalette = ['#ffffff', '#eefbff', '#bfefff', '#88dcff'];
+                const glyphs = ['✦', '✧', '•', '⋆'];
+                for (let i = 0; i < 48; i++) {
+                    const angle = (i / 48) * Math.PI * 2 + ((i % 5) * 0.08);
+                    const radius = 130 + (i % 6) * 64;
                     const dx = `${Math.round(Math.cos(angle) * radius)}px`;
                     const dy = `${Math.round(Math.sin(angle) * radius)}px`;
                     add('cs-dust', glyphs[i % glyphs.length], {
@@ -1870,9 +1880,9 @@
                         '--y': '50%',
                         '--dx': dx,
                         '--dy': dy,
-                        '--size': `${11 + (i % 4) * 5}px`,
-                        '--pulsar-color': pulsarPalette[i % pulsarPalette.length],
-                        '--delay': `${940 + (i % 10) * 48}ms`
+                        '--size': `${10 + (i % 4) * 4}px`,
+                        '--pulsar-color': refPalette[i % refPalette.length],
+                        '--delay': `${1080 + (i % 10) * 45}ms`
                     });
                 }
             } else if (visualTheme === 'nyra-blood') {
@@ -2016,7 +2026,7 @@
 
         function playFullScreenCutscene(visualTheme, mode, onMidpoint, onComplete) {
             const overlay = document.getElementById('lyraCutsceneOverlay');
-            const duration = visualTheme === 'default' ? 950 : (visualTheme === 'misa-rgb' ? 2550 : 1950);
+            const duration = visualTheme === 'default' ? 950 : (visualTheme === 'misa-rgb' ? 2650 : 1950);
             const midpoint = Math.round(duration * 0.56);
 
             overlay.classList.remove(
