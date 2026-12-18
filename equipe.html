@@ -259,12 +259,12 @@
             }
         }
         .team-card[data-member-id="yuki"] {
-            animation: yukiGridCardLed 4.4s ease-in-out infinite;
+            animation: yukiGridCardLed 4.4s ease-in-out 0s infinite;
         }
         .name-yuki {
             color: #a855f7;
             text-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
-            animation: yukiNameSmoothLed 4.4s ease-in-out infinite;
+            animation: yukiNameSmoothLed 4.4s ease-in-out 0s infinite;
         }
 
         @keyframes pcLedVibrant {
@@ -304,7 +304,7 @@
             0%, 100% { background-color: #a855f7; box-shadow: 0 0 10px #a855f7; }
             50% { background-color: #000000; box-shadow: 0 0 8px rgba(0, 0, 0, 0.95); }
         }
-        .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; animation: yukiBarSmoothLed 4.4s ease-in-out infinite; }
+        .bar-yuki { height: 2px; background-color: #a855f7; box-shadow: 0 0 8px #a855f7; margin: 12px 0 14px 0; border-radius: 2px; animation: yukiBarSmoothLed 4.4s ease-in-out 0s infinite; }
 
         @keyframes pcLedBarSync {
             0%   { background-color: #ff2a85; box-shadow: 0 0 10px #ff2a85, 0 0 18px rgba(255, 42, 133, 0.75); }
@@ -339,7 +339,7 @@
         }
 
         .team-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
-        .icon-yuki { color: #a855f7; animation: yukiNameSmoothLed 4.4s ease-in-out infinite; }
+        .icon-yuki { color: #a855f7; animation: yukiNameSmoothLed 4.4s ease-in-out 0s infinite; }
         .icon-jpedro { color: #facc15; }
         .icon-wd { color: #38bdf8; }
         .icon-yuna { color: #fff8d6; text-shadow: 0 0 10px #fff; }
@@ -912,11 +912,11 @@
         @keyframes yukiAvatarLedSync {
             0%, 100% {
                 border-color: #a855f7;
-                box-shadow: 0 0 18px rgba(168, 85, 247, 0.9), 0 0 32px rgba(147, 51, 234, 0.5);
+                box-shadow: 0 0 18px rgba(168, 85, 247, 0.88), 0 0 30px rgba(147, 51, 234, 0.45);
             }
             50% {
                 border-color: #000000;
-                box-shadow: 0 0 12px rgba(0, 0, 0, 0.96), 0 0 22px rgba(0, 0, 0, 0.9);
+                box-shadow: 0 0 10px rgba(0, 0, 0, 0.95), 0 0 18px rgba(0, 0, 0, 0.85);
             }
         }
 
@@ -935,23 +935,23 @@
                 box-shadow:
                     inset 0 0 0 3px #000000,
                     inset 0 0 0 5px rgba(0, 0, 0, 0.95),
-                    0 0 12px rgba(0, 0, 0, 0.96);
+                    0 0 10px rgba(0, 0, 0, 0.95);
             }
         }
 
-        /* Estilo LED PC: opacidade sempre 100%, mudando a cor e o brilho como LED sem apagar */
+        /* Estilo LED PC suave e contínuo: vai até o preto completo e volta para o roxo sem piscar */
         @keyframes yukiAngerEmojiSync {
             0%, 100% {
                 opacity: 1;
                 transform: translate(0, 0) scale(1) rotate(0deg);
-                filter: hue-rotate(-78deg) saturate(2.2) brightness(1.05);
-                text-shadow: 0 0 12px rgba(168, 85, 247, 0.95), 0 0 24px rgba(147, 51, 234, 0.7);
+                filter: hue-rotate(-38deg) saturate(2.1) brightness(1.08);
+                text-shadow: 0 0 12px rgba(168, 85, 247, 0.95), 0 0 24px rgba(147, 51, 234, 0.72);
             }
             50% {
                 opacity: 1;
                 transform: translate(0, 0) scale(1) rotate(0deg);
-                filter: hue-rotate(0deg) saturate(1.8) brightness(0.45);
-                text-shadow: 0 0 10px rgba(0, 0, 0, 0.95), 0 0 16px rgba(88, 28, 135, 0.55);
+                filter: hue-rotate(-52deg) saturate(1.6) brightness(0.55);
+                text-shadow: 0 0 10px rgba(88, 28, 135, 0.95), 0 0 18px rgba(59, 7, 100, 0.75);
             }
         }
 
@@ -977,12 +977,6 @@
             }
         }
 
-        .theme-yuki .profile-modal-avatar-wrap,
-        .theme-yuki .profile-modal-avatar-wrap::before,
-        .theme-yuki .profile-modal-avatar-wrap::after {
-            animation-delay: 0s !important;
-        }
-
         .theme-yuki .profile-modal-avatar-wrap {
             width: 100px;
             height: 100px;
@@ -990,7 +984,7 @@
             border-radius: 50%;
             background: #050508;
             border: 3px solid #a855f7;
-            animation: yukiAvatarLedSync 4.4s ease-in-out infinite;
+            animation: yukiAvatarLedSync 4.4s ease-in-out 0s infinite;
         }
 
         .theme-yuki .profile-modal-avatar-wrap::before {
@@ -1000,7 +994,7 @@
             border: 4px solid #a855f7;
             border-color: #a855f7 #9333ea #a855f7 #9333ea;
             background: transparent;
-            animation: yukiFrameOuterOrbit 4.4s ease-in-out infinite;
+            animation: yukiFrameOuterOrbit 4.4s ease-in-out 0s infinite;
         }
 
         .theme-yuki .profile-modal-avatar-wrap::after {
@@ -1012,7 +1006,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            animation: yukiAngerEmojiSync 4.4s ease-in-out infinite;
+            animation: yukiAngerEmojiSync 4.4s ease-in-out 0s infinite;
         }
 
         /* Foto de perfil fixa (sem rodar) */
@@ -1139,11 +1133,11 @@
         /* --- ANIMAÇÕES AMBIENTAIS DENTRO DO CARD --- */
         .theme-yuki {
             --member-accent: #a855f7;
-            animation: yukiCardSmoothLed 4.4s ease-in-out infinite;
+            animation: yukiCardSmoothLed 4.4s ease-in-out 0s infinite;
         }
         .theme-yuki .profile-modal-name-row .base-font,
         .theme-yuki .profile-modal-name-row .icon-yuki {
-            animation: yukiNameSmoothLed 4.4s ease-in-out infinite;
+            animation: yukiNameSmoothLed 4.4s ease-in-out 0s infinite;
         }
         .theme-misa { --member-accent: #ff2a85; }
         .theme-nyra { --member-accent: #b00020; border-color: #b00020; }
