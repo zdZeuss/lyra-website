@@ -2701,7 +2701,15 @@
                 modalCard.style.boxShadow = `0 0 22px ${visualAccent}38, 0 26px 65px rgba(0, 0, 0, 0.85)`;
             }
 
-            nameEl.className = `base-font ${theme.nameClass}`;
+            const cardNameEl = document.querySelector(`.team-card[data-member-id="${memberId}"] .base-font`);
+            const syncedName = (profile?.name && profile.name.trim()) || (cardNameEl && cardNameEl.textContent.trim()) || '';
+            if (syncedName) {
+                nameEl.textContent = syncedName;
+                if (cardNameEl) cardNameEl.textContent = syncedName;
+            }
+            nameEl.className = cardNameEl ? cardNameEl.className : `base-font ${theme.nameClass}`;
+            nameEl.style.color = cardNameEl?.style.color || '';
+            nameEl.style.textShadow = cardNameEl?.style.textShadow || '';
             iconEl.className = theme.iconClass;
             iconEl.innerHTML = theme.iconHtml;
             return visualTheme;
