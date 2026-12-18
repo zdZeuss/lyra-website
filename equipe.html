@@ -2303,6 +2303,49 @@
             24%, 100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 7px rgba(103,232,249,.4); }
         }
 
+    
+        /* REFINO 3 — leitura confortável no glitch e efeito de neve real na Yuko. */
+
+        /* Yuki: períodos longos de leitura, seguidos por uma rajada curta de glitch.
+           As letras entram em sequência para o efeito parecer interferência, não ruído constante. */
+        .profile-modal-card.theme-yuki #profileModalBio .profile-modal-bio-char {
+            opacity:1!important;
+            animation:yukiReadableGlitch 5s steps(1,end) var(--char-delay,0ms) infinite!important;
+            display:inline-block;
+            transform-origin:center;
+            will-change:opacity,transform,filter,clip-path,text-shadow;
+        }
+        @keyframes yukiReadableGlitch {
+            0%, 57%, 92%, 100% {
+                opacity:1; transform:none; clip-path:inset(0); filter:none;
+                text-shadow:0 0 5px rgba(168,85,247,.45);
+            }
+            60% { opacity:.35; transform:translate(-2px,-1px) skewX(-8deg); clip-path:inset(25% 0 45% 0); filter:contrast(1.8); text-shadow:3px 0 #a855f7,-3px 0 #22d3ee; }
+            63% { opacity:1; transform:translate(3px,1px) skewX(10deg); clip-path:inset(0 0 60% 0); filter:brightness(1.8); text-shadow:-3px 0 #a855f7,3px 0 #22d3ee; }
+            66% { opacity:.12; transform:translate(-2px,2px) scaleY(.8); clip-path:inset(55% 0 8% 0); filter:blur(.6px); text-shadow:3px 0 #a855f7,-3px 0 #22d3ee; }
+            69% { opacity:1; transform:translate(2px,-1px) scaleY(1.08); clip-path:inset(0); filter:brightness(1.7); text-shadow:0 0 12px #a855f7,2px 0 #22d3ee; }
+            73% { opacity:.45; transform:translate(-3px,0) skewX(-6deg); clip-path:inset(18% 0 30% 0); filter:contrast(2); }
+            77% { opacity:1; transform:translate(1px,0); clip-path:inset(0); filter:brightness(1.25); text-shadow:0 0 9px #a855f7,1px 0 #22d3ee; }
+            82%, 89% { opacity:1; transform:none; clip-path:inset(0); filter:none; text-shadow:0 0 5px rgba(168,85,247,.45); }
+        }
+
+        /* Yuko: cada caractere cai como um floco e se acomoda; a sequência acompanha
+           as mesmas defasagens de 115ms usadas nos flocos reais do perfil.
+           O ciclo é o mesmo da neve: 9,5 segundos. */
+        .profile-modal-card.theme-yuko #profileModalBio .profile-modal-bio-char {
+            opacity:0!important;
+            animation:yukoTextSnowfall 9.5s cubic-bezier(.18,.72,.2,1) var(--char-delay,0ms) infinite!important;
+            display:inline-block;
+            will-change:opacity,transform,filter,text-shadow;
+        }
+        @keyframes yukoTextSnowfall {
+            0% { opacity:0; transform:translateY(-22px) translateX(3px) rotate(-9deg) scale(.72); filter:blur(5px); color:#eaffff; text-shadow:0 0 18px #a5f3fc; }
+            8% { opacity:.55; transform:translateY(-8px) translateX(-2px) rotate(4deg) scale(.9); filter:blur(1.5px); color:#dffcff; }
+            16% { opacity:1; transform:translateY(2px) translateX(1px) rotate(-2deg) scale(1.08); filter:blur(0); color:#dffcff; text-shadow:0 0 16px #a5f3fc,0 0 25px #22d3ee; }
+            21% { opacity:1; transform:translateY(0) rotate(0) scale(1); filter:none; color:inherit; text-shadow:0 0 8px rgba(103,232,249,.55); }
+            92%,100% { opacity:1; transform:none; filter:none; color:inherit; text-shadow:0 0 8px rgba(103,232,249,.55); }
+        }
+
     </style>
 </head>
 <body>
@@ -2656,7 +2699,10 @@
                 Array.from(String(text || '')).forEach((char, index) => {
                     const span = document.createElement('span');
                     span.className = 'profile-modal-bio-char';
-                    span.style.setProperty('--char-delay', `${Math.min(index * step, 650)}ms`);
+                    const bioDelay = visualTheme === 'yuko-ice'
+                        ? (index % 14) * 115
+                        : Math.min(index * step, 650);
+                    span.style.setProperty('--char-delay', `${bioDelay}ms`);
                     span.textContent = char;
                     fragment.appendChild(span);
                 });
