@@ -486,28 +486,34 @@
             100% { right: 45vw; opacity: 0; transform: translateY(-50%) scale(4.2); filter: blur(18px); }
         }
 
-        /* --- CUTSCENE MISA: COLISÃO DE PULSARES RGB TELA INTEIRA --- */
+        /* --- CUTSCENE MISA: COLISÃO DE PULSARES (CORES REAIS DE PULSAR) --- */
         .lyra-cutscene-overlay.theme-misa .lyra-cutscene-bg {
-            background: radial-gradient(circle at 50% 50%, rgba(255, 42, 133, 0.3), rgba(5, 6, 15, 0.94) 72%);
+            background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.28), rgba(4, 7, 18, 0.95) 74%);
             animation: csBgFlash 2.2s ease both;
         }
         .lyra-cutscene-overlay.theme-misa .cs-pulsar {
             top: 50%;
-            width: min(46vw, 380px);
+            width: min(44vw, 360px);
             aspect-ratio: 1;
             border-radius: 50%;
             background:
-                radial-gradient(circle, #fff 0 8%, rgba(255,42,133,0.9) 24%, rgba(34,211,238,0.5) 48%, transparent 70%);
-            box-shadow: 0 0 80px #ff2a85, inset 0 0 50px #22d3ee;
+                radial-gradient(circle, #ffffff 0 9%, rgba(125, 211, 252, 0.92) 26%, rgba(56, 189, 248, 0.48) 50%, transparent 72%);
+            box-shadow: 0 0 75px rgba(56, 189, 248, 0.9), 0 0 120px rgba(129, 140, 248, 0.55), inset 0 0 42px rgba(224, 242, 254, 0.85);
             transform: translateY(-50%);
         }
         .lyra-cutscene-overlay.theme-misa .cs-pulsar-l { left: -35vw; animation: csPulsarL 1.95s cubic-bezier(.16,.8,.2,1) both; }
-        .lyra-cutscene-overlay.theme-misa .cs-pulsar-r { right: -35vw; filter: hue-rotate(135deg); animation: csPulsarR 1.95s cubic-bezier(.16,.8,.2,1) both; }
+        .lyra-cutscene-overlay.theme-misa .cs-pulsar-r {
+            right: -35vw;
+            background:
+                radial-gradient(circle, #ffffff 0 9%, rgba(167, 139, 250, 0.92) 26%, rgba(99, 102, 241, 0.5) 50%, transparent 72%);
+            box-shadow: 0 0 75px rgba(129, 140, 248, 0.9), 0 0 120px rgba(56, 189, 248, 0.5), inset 0 0 42px rgba(237, 233, 254, 0.85);
+            animation: csPulsarR 1.95s cubic-bezier(.16,.8,.2,1) both;
+        }
         .lyra-cutscene-overlay.theme-misa .cs-ring {
             left: 50%; top: 50%;
             width: 120px; height: 120px;
             border-radius: 50%;
-            border: 4px solid #fff;
+            border: 4px solid #e0f2fe;
             transform: translate(-50%, -50%) scale(0.1);
             opacity: 0;
             animation: csRingBlast 1.7s 0.55s ease-out both;
@@ -515,7 +521,7 @@
         .lyra-cutscene-overlay.theme-misa .cs-dust {
             left: var(--x);
             top: var(--y);
-            color: hsl(var(--hue), 100%, 72%);
+            color: var(--pulsar-color, #7dd3fc);
             font-size: var(--size);
             text-shadow: 0 0 16px currentColor;
             opacity: 0;
@@ -534,8 +540,8 @@
             100% { right: 36vw; opacity: 0; transform: translateY(-50%) scale(2.8); filter: blur(18px); }
         }
         @keyframes csRingBlast {
-            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.1); box-shadow: 0 0 0 #ff2a85; }
-            30% { opacity: 1; box-shadow: 0 0 90px #ff2a85, inset 0 0 60px #22d3ee; }
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.1); box-shadow: 0 0 0 #38bdf8; }
+            30% { opacity: 1; box-shadow: 0 0 90px #38bdf8, inset 0 0 60px #a78bfa; }
             100% { opacity: 0; transform: translate(-50%, -50%) scale(16); }
         }
 
@@ -1017,31 +1023,54 @@
         }
 
         .theme-misa .profile-modal-avatar-wrap {
-            border: 2px solid #22d3ee;
-            box-shadow: 0 0 0 2px #ff2a85, 0 0 12px #22d3ee, 0 0 24px #c084fc;
-            animation: misaAvatarSync 4.2s linear infinite;
+            border: 2px solid #e5e7eb;
+            background: #0b0c10;
+            box-shadow: 0 0 14px rgba(255, 255, 255, 0.35), 0 0 24px rgba(0, 0, 0, 0.85);
+            filter: grayscale(100%) contrast(1.15);
         }
         .theme-misa .profile-modal-avatar-wrap::before {
             inset: -6px;
-            border: 2px dotted #22d3ee;
+            border: 2px dotted #d1d5db;
             border-radius: 50%;
-            animation: misaFrameOrbit 6s linear infinite;
+            animation: misaMonoOrbit 7s linear infinite;
         }
         .theme-misa .profile-modal-avatar-wrap::after {
             content: "✦";
             top: -11px;
             left: -8px;
-            color: #fff;
+            color: #ffffff;
             font-size: 16px;
-            text-shadow: 0 0 10px #ff2a85, 0 0 18px #22d3ee;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+        .theme-misa .profile-modal-avatar {
+            filter: grayscale(100%) contrast(1.1);
+            border-color: #f3f4f6;
+        }
+        .theme-misa .profile-modal-banner {
+            filter: grayscale(100%) contrast(1.12);
+        }
+        .theme-misa .profile-modal-banner.is-empty {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(148, 163, 184, 0.1), rgba(10, 12, 18, 0.92));
         }
         .theme-misa .profile-modal-box {
-            animation: misaBoxSync 4.2s linear infinite;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            filter: grayscale(100%);
         }
-        @keyframes misaFrameOrbit {
-            0% { border-color: #ff2a85; transform: rotate(0deg); }
-            50% { border-color: #22d3ee; transform: rotate(180deg); }
-            100% { border-color: #ff2a85; transform: rotate(360deg); }
+        .theme-misa .profile-modal-x-btn {
+            border-color: rgba(255, 255, 255, 0.45);
+            background: rgba(10, 10, 14, 0.88);
+            color: #ffffff;
+            filter: grayscale(100%) contrast(1.2);
+        }
+        .theme-misa .profile-modal-x-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #ffffff;
+        }
+        @keyframes misaMonoOrbit {
+            0% { border-color: #ffffff; transform: rotate(0deg); }
+            50% { border-color: #9ca3af; transform: rotate(180deg); }
+            100% { border-color: #ffffff; transform: rotate(360deg); }
         }
 
         .theme-nyra .profile-modal-avatar-wrap {
@@ -1139,7 +1168,55 @@
         .theme-yuki .profile-modal-name-row .icon-yuki {
             animation: yukiNameSmoothLed 4.4s ease-in-out 0s infinite;
         }
-        .theme-misa { --member-accent: #ff2a85; }
+        @keyframes misaCardRgbBorder {
+            0%   { border-color: #ff2a85; box-shadow: 0 0 24px rgba(255, 42, 133, 0.42), 0 26px 65px rgba(0, 0, 0, 0.9); }
+            25%  { border-color: #c084fc; box-shadow: 0 0 24px rgba(192, 132, 252, 0.42), 0 26px 65px rgba(0, 0, 0, 0.9); }
+            50%  { border-color: #22d3ee; box-shadow: 0 0 24px rgba(34, 211, 238, 0.42), 0 26px 65px rgba(0, 0, 0, 0.9); }
+            75%  { border-color: #fbbf24; box-shadow: 0 0 24px rgba(251, 191, 36, 0.42), 0 26px 65px rgba(0, 0, 0, 0.9); }
+            100% { border-color: #ff2a85; box-shadow: 0 0 24px rgba(255, 42, 133, 0.42), 0 26px 65px rgba(0, 0, 0, 0.9); }
+        }
+        .theme-misa {
+            --member-accent: #ff2a85;
+            background: #0d0e13;
+            animation: misaCardRgbBorder 4.2s linear 0s infinite;
+        }
+        .theme-misa .profile-modal-name-row .base-font,
+        .theme-misa .profile-modal-name-row .icon-misa {
+            animation: pcLedVibrant 4.2s linear 0s infinite;
+        }
+        .theme-misa .fx-misa-star {
+            left: var(--x);
+            top: var(--y);
+            color: #f8fafc;
+            font-size: var(--size);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+            filter: grayscale(100%);
+            animation: ambientTwinkle 4.2s var(--delay) ease-in-out infinite;
+        }
+        .fx-cosmic-burst {
+            left: var(--x);
+            top: var(--y);
+            color: var(--dust-color, #e9d5ff);
+            font-size: var(--size);
+            text-shadow: 0 0 16px currentColor;
+            opacity: 0;
+            animation: misaCosmicExplode 1.55s var(--delay) cubic-bezier(.16,.84,.2,1) forwards;
+        }
+        @keyframes misaCosmicExplode {
+            0% {
+                opacity: 0;
+                transform: translate(0, 0) scale(0.25) rotate(0deg);
+            }
+            28% {
+                opacity: 1;
+                transform: translate(calc(var(--dx) * 0.35), calc(var(--dy) * 0.35)) scale(1.25) rotate(60deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--dx), var(--dy)) scale(0.35) rotate(190deg);
+                filter: blur(4px);
+            }
+        }
         .theme-nyra { --member-accent: #b00020; border-color: #b00020; }
         .theme-yuna { --member-accent: #fff8d6; border-color: #fff8d6; }
         .theme-jpedro { --member-accent: #facc15; border-radius: 3px; }
@@ -1180,9 +1257,14 @@
         .profile-modal-card.is-closing.theme-yuko { animation: yukoIceMelt 1.6s ease-in forwards; }
         .profile-modal-card.is-closing.theme-vanilla { animation: vanillaExplosion 1.6s ease-in forwards; }
         .profile-modal-card.is-closing.theme-jpedro { animation: minecraftUnbuild 1.4s steps(10, end) forwards; }
-        .profile-modal-card.is-closing.theme-misa,
+        .profile-modal-card.is-closing.theme-misa { animation: misaCosmicFadeOut 1.55s cubic-bezier(.22,.75,.25,1) forwards; }
         .profile-modal-card.is-closing.theme-yuki,
         .profile-modal-card.is-closing.theme-default { animation: cardBurstOut 1.4s ease-in forwards; }
+        @keyframes misaCosmicFadeOut {
+            0% { opacity: 1; transform: scale(1); filter: none; }
+            45% { opacity: 0.72; transform: scale(1.04); filter: blur(2px) brightness(1.35); }
+            100% { opacity: 0; transform: scale(0.84); filter: blur(18px) brightness(1.8); }
+        }
 
         @keyframes nyraPaperCrush {
             0% { opacity: 1; transform: perspective(900px) scale(1); }
@@ -1224,7 +1306,7 @@
             animation-delay: var(--char-delay, 0ms);
         }
         .profile-modal-card.theme-yuki .profile-modal-bio-char { animation-name: cosmicGlyphReveal; }
-        .profile-modal-card.theme-misa .profile-modal-bio-char { animation-name: rgbGlyphIn; }
+        .profile-modal-card.theme-misa .profile-modal-bio-char { animation-name: cosmicGlyphReveal; }
         .profile-modal-card.theme-yuna .profile-modal-bio-char { animation-name: lightGlyphIn; }
         .profile-modal-card.theme-yuko .profile-modal-bio-char { animation-name: iceGlyphIn; }
         .profile-modal-card.theme-vanilla .profile-modal-bio-char { animation-name: magicGlyphIn; }
@@ -1347,7 +1429,7 @@
             <div class="team-card" data-member-id="misa">
                 <div class="header-info"><i class="fa-solid fa-star icon-misa"></i><h3 class="base-font name-misa">Misa</h3></div>
                 <div class="bar-misa"></div>
-                <p class="member-card-copy">Scripter / Dubladora / Designer<br>Co Owner da Comunidade da Lyra.</p>
+                <p class="member-card-copy">Co-founder / Co-owner<br>Scripter / Dubladora / Designer da Lyra.</p>
             </div>
             <div class="team-card" data-member-id="yuko">
                 <div class="header-info"><i class="fa-solid fa-snowflake icon-yuko"></i><h3 class="base-font name-yuko">Yuko</h3></div>
@@ -1448,8 +1530,8 @@
             },
             misa: {
                 name: 'Misa',
-                roles: 'Scripter / Dubladora / Designer • Co Owner da Comunidade da Lyra.',
-                bio: 'Co-owner da comunidade da Lyra.',
+                roles: 'Co-founder / Co-owner • Scripter / Dubladora / Designer',
+                bio: 'Co-founder e co-owner da Lyra.',
                 avatar: 'https://cdn.discordapp.com/embed/avatars/1.png',
                 banner: '',
                 bannerType: 'animado',
@@ -1630,12 +1712,13 @@
                 add('cs-pulsar cs-pulsar-l');
                 add('cs-pulsar cs-pulsar-r');
                 add('cs-ring');
-                for (let i = 0; i < 34; i++) {
-                    add('cs-dust', '✦', {
+                const pulsarPalette = ['#e0f2fe', '#7dd3fc', '#38bdf8', '#c4b5fd', '#a78bfa'];
+                for (let i = 0; i < 36; i++) {
+                    add('cs-dust', i % 2 === 0 ? '✦' : '✧', {
                         '--x': `${(i * 29) % 98}%`,
                         '--y': `${(i * 41) % 96}%`,
                         '--size': `${10 + (i % 4) * 5}px`,
-                        '--hue': `${(i * 47) % 360}deg`,
+                        '--pulsar-color': pulsarPalette[i % pulsarPalette.length],
                         '--delay': `${350 + (i % 9) * 65}ms`
                     });
                 }
@@ -1696,7 +1779,7 @@
             if (visualTheme === 'yuki-space') {
                 for (let i = 0; i < 16; i++) add('fx-cosmic-dust', '✧', { '--x': `${(i * 37) % 96}%`, '--y': `${(i * 23) % 92}%`, '--delay': `${(i % 7) * 90}ms`, '--size': `${8 + (i % 4) * 4}px` });
             } else if (visualTheme === 'misa-rgb') {
-                for (let i = 0; i < 20; i++) add('fx-rgb-particle', '✦', { '--x': `${(i * 29) % 96}%`, '--y': `${(i * 41) % 94}%`, '--delay': `${(i % 8) * 75}ms`, '--hue': `${(i * 47) % 360}deg` });
+                for (let i = 0; i < 20; i++) add('fx-misa-star', i % 2 === 0 ? '✦' : '✧', { '--x': `${(i * 29) % 96}%`, '--y': `${(i * 41) % 94}%`, '--delay': `${(i % 8) * 75}ms`, '--size': `${10 + (i % 3) * 4}px` });
             } else if (visualTheme === 'nyra-blood') {
                 for (let i = 0; i < 14; i++) add('fx-red-drop', '', { '--x': `${(i * 31) % 98}%`, '--delay': `${(i % 6) * 110}ms`, '--size': `${5 + (i % 4) * 2}px` });
             } else if (visualTheme === 'yuna-light') {
@@ -1856,6 +1939,30 @@
             );
         }
 
+        function spawnMisaCosmicExplosion() {
+            const fx = document.getElementById('profileModalFx');
+            if (!fx) return;
+            const dustColors = ['#f5d0fe', '#e9d5ff', '#c4b5fd', '#bae6fd', '#ffffff'];
+            const glyphs = ['✦', '✧', '•', '⋆'];
+            for (let i = 0; i < 42; i++) {
+                const angle = (i / 42) * Math.PI * 2 + ((i % 5) * 0.12);
+                const dist = 70 + (i % 6) * 34;
+                const dx = `${Math.round(Math.cos(angle) * dist)}px`;
+                const dy = `${Math.round(Math.sin(angle) * dist)}px`;
+                const el = document.createElement('span');
+                el.className = 'fx-cosmic-burst';
+                el.textContent = glyphs[i % glyphs.length];
+                el.style.setProperty('--x', `${18 + ((i * 19) % 64)}%`);
+                el.style.setProperty('--y', `${16 + ((i * 27) % 68)}%`);
+                el.style.setProperty('--dx', dx);
+                el.style.setProperty('--dy', dy);
+                el.style.setProperty('--size', `${10 + (i % 4) * 5}px`);
+                el.style.setProperty('--dust-color', dustColors[i % dustColors.length]);
+                el.style.setProperty('--delay', `${(i % 7) * 55}ms`);
+                fx.appendChild(el);
+            }
+        }
+
         function closeMemberProfile() {
             const modal = document.getElementById('memberProfileModal');
             const card = document.getElementById('profileModalCard');
@@ -1866,6 +1973,7 @@
             const visualTheme = resolveVisualTheme(activeProfileMemberId, p);
 
             card.classList.add('is-closing');
+            if (visualTheme === 'misa-rgb') spawnMisaCosmicExplosion();
             playFullScreenCutscene(
                 visualTheme,
                 'close',
