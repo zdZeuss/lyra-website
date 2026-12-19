@@ -3502,7 +3502,7 @@
 
             const bannerImg = document.getElementById('profileModalBannerImg');
 
-            const safeBanner = sanitizeMediaUrl(profile.banner, '', memberId === 'nyra');
+            const safeBanner = sanitizeMediaUrl(profile.banner, '', memberId === 'nyra' || memberId === 'vanilla');
 
             if (safeBanner) {
 
