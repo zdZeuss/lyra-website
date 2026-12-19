@@ -1720,7 +1720,7 @@
 
             text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
 
-            animation: ambientTwinkle 4.2s var(--delay) ease-in-out infinite;
+            animation: ambientTwinkle var(--duration, 8s) var(--delay) ease-in-out infinite;
 
         }
 
@@ -1744,7 +1744,7 @@
 
 
 
-        .fx-cosmic-dust { left: var(--x); top: var(--y); color: #d9c4ff; font-size: var(--size); text-shadow: 0 0 12px #a855f7; animation: ambientTwinkle 4.5s var(--delay) ease-in-out infinite; }
+        .fx-cosmic-dust { left: var(--x); top: var(--y); color: #d9c4ff; font-size: var(--size); text-shadow: 0 0 12px #a855f7; animation: ambientTwinkle var(--duration, 8s) var(--delay) ease-in-out infinite; }
 
 
 
@@ -1814,7 +1814,7 @@
 
         .fx-light-ray { left: 50%; top: 50%; width: 1px; height: 90%; transform-origin: 50% 0; transform: rotate(var(--angle)) scaleY(1); background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.7), rgba(255,248,214,0)); opacity: .14; animation: ambientLightRay 5s var(--delay) ease-in-out infinite; }
 
-        .fx-light-ash { left: var(--x); top: var(--y); font-size: 14px; color: #fff; text-shadow: 0 0 14px #fff; animation: ambientTwinkle 4.2s var(--delay) ease-in-out infinite; }
+        .fx-light-ash { left: var(--x); top: var(--y); font-size: 14px; color: #fff; text-shadow: 0 0 14px #fff; animation: ambientTwinkle var(--duration, 8s) var(--delay) ease-in-out infinite; }
 
 
 
@@ -1942,21 +1942,21 @@
 
 
 
-        .fx-magic-spark { left: var(--x); top: var(--y); color: #ff2638; font-size: 14px; text-shadow: 0 0 16px #ff001e, 0 0 28px #a00012; animation: ambientTwinkle 4s var(--delay) ease-in-out infinite; }
+        .fx-magic-spark { left: var(--x); top: var(--y); color: #ff2638; font-size: 14px; text-shadow: 0 0 16px #ff001e, 0 0 28px #a00012; animation: ambientTwinkle var(--duration, 8s) var(--delay) ease-in-out infinite; }
 
 
 
         @keyframes ambientTwinkle {
 
-            0% { opacity: 0; transform: translate3d(0, 7px, 0) scale(.65); }
+            0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.55); }
 
-            22% { opacity: .48; }
+            12% { opacity: .55; }
 
-            48% { opacity: .78; transform: translate3d(var(--float-x, 7px), var(--float-y, -9px), 0) scale(1.12); }
+            48% { opacity: .9; transform: translate3d(var(--float-x, 80px), var(--float-y, -60px), 0) scale(1.12); }
 
-            76% { opacity: .32; }
+            72% { opacity: .42; }
 
-            100% { opacity: 0; transform: translate3d(calc(var(--float-x, 7px) * -0.45), -15px, 0) scale(.72); }
+            100% { opacity: 0; transform: translate3d(calc(var(--float-x, 80px) * -0.55), calc(var(--float-y, -60px) * -0.55), 0) scale(.65); }
 
         }
 
@@ -3253,8 +3253,13 @@
                 Object.entries(style).forEach(([key, value]) => node.style.setProperty(key, value));
 
                 const starIndex = fx.children.length;
-                node.style.setProperty('--float-x', `${((starIndex * 13) % 19) - 9}px`);
-                node.style.setProperty('--float-y', `${-7 - ((starIndex * 7) % 13)}px`);
+                // Deslocamento amplo e individual: as estrelas percorrem o card,
+                // em vez de apenas pulsarem no mesmo ponto.
+                const driftX = ((starIndex * 67) % 181) - 90;
+                const driftY = ((starIndex * 47) % 151) - 75;
+                node.style.setProperty('--float-x', `${driftX}px`);
+                node.style.setProperty('--float-y', `${driftY}px`);
+                node.style.setProperty('--duration', `${7 + (starIndex % 6) * 1.15}s`);
 
                 fx.appendChild(node);
 
