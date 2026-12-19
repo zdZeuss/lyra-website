@@ -1948,9 +1948,15 @@
 
         @keyframes ambientTwinkle {
 
-            0%, 100% { opacity: .12; }
+            0% { opacity: 0; transform: translate3d(0, 7px, 0) scale(.65); }
 
-            50% { opacity: .72; transform: scale(1.25); }
+            22% { opacity: .48; }
+
+            48% { opacity: .78; transform: translate3d(var(--float-x, 7px), var(--float-y, -9px), 0) scale(1.12); }
+
+            76% { opacity: .32; }
+
+            100% { opacity: 0; transform: translate3d(calc(var(--float-x, 7px) * -0.45), -15px, 0) scale(.72); }
 
         }
 
@@ -3245,6 +3251,10 @@
                 if (text) node.textContent = text;
 
                 Object.entries(style).forEach(([key, value]) => node.style.setProperty(key, value));
+
+                const starIndex = fx.children.length;
+                node.style.setProperty('--float-x', `${((starIndex * 13) % 19) - 9}px`);
+                node.style.setProperty('--float-y', `${-7 - ((starIndex * 7) % 13)}px`);
 
                 fx.appendChild(node);
 
