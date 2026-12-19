@@ -2492,6 +2492,18 @@
 
             }
 
+            /* As estrelas do fundo mantêm um deslocamento lento e discreto,
+               mesmo quando o sistema reduz as demais animações da interface. */
+            .profile-modal-card .profile-modal-fx > .fx-cosmic-dust,
+            .profile-modal-card .profile-modal-fx > .fx-misa-star,
+            .profile-modal-card .profile-modal-fx > .fx-light-ash,
+            .profile-modal-card .profile-modal-fx > .fx-magic-spark {
+                animation-name: ambientTwinkle !important;
+                animation-duration: var(--duration, 9s) !important;
+                animation-timing-function: ease-in-out !important;
+                animation-iteration-count: infinite !important;
+            }
+
         }
 
     </style>
