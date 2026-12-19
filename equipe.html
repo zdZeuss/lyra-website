@@ -3634,7 +3634,7 @@
 
                             avatar: sanitizeMediaUrl(remote.discordAvatar || remote.avatar, base.avatar),
 
-                            banner: sanitizeMediaUrl(remote.banner, base.banner, key === 'nyra'),
+                            banner: sanitizeMediaUrl(remote.banner, base.banner, key === 'nyra' || key === 'vanilla'),
 
                             bannerType: remote.bannerType === 'animado' ? 'animado' : 'estatico'
 
