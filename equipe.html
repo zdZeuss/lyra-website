@@ -2932,11 +2932,17 @@
 
 
 
-        function sanitizeMediaUrl(url, fallback = '') {
+        function sanitizeMediaUrl(url, fallback = '', allowNyraDataImage = false) {
 
             const raw = String(url || '').trim();
 
             if (!raw) return fallback;
+
+            if (allowNyraDataImage && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(raw)) {
+
+                return raw;
+
+            }
 
             if (raw.startsWith('./') || raw.startsWith('../') || raw.startsWith('/')) {
 
@@ -3496,7 +3502,7 @@
 
             const bannerImg = document.getElementById('profileModalBannerImg');
 
-            const safeBanner = sanitizeMediaUrl(profile.banner, '');
+            const safeBanner = sanitizeMediaUrl(profile.banner, '', memberId === 'nyra');
 
             if (safeBanner) {
 
@@ -3628,7 +3634,7 @@
 
                             avatar: sanitizeMediaUrl(remote.discordAvatar || remote.avatar, base.avatar),
 
-                            banner: sanitizeMediaUrl(remote.banner, base.banner),
+                            banner: sanitizeMediaUrl(remote.banner, base.banner, key === 'nyra'),
 
                             bannerType: remote.bannerType === 'animado' ? 'animado' : 'estatico'
 
