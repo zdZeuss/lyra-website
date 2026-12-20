@@ -497,7 +497,7 @@
         .user-identity { display: flex; flex: 0 1 220px; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; width: 220px; max-width: 220px; line-height: 1.2; }
         .user-name-line { display: flex; flex-flow: row nowrap; align-items: center; justify-content: flex-start; gap: 6px; width: 100%; min-width: 0; min-height: 19px; overflow: hidden; }
         .user-display-name { display: block; flex: 0 1 auto; min-width: 0; max-width: calc(100% - 23px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
-        .verified-mark { width: 16px; height: 16px; display: inline-flex; flex: 0 0 16px; align-items: center; justify-content: center; color: #fff; position: relative; margin-left: 0; vertical-align: middle; filter: drop-shadow(0 0 5px rgba(29, 155, 240, .45)); }
+        .verified-mark { overflow: hidden; border-radius: 50%; width: 16px; height: 16px; display: inline-flex; flex: 0 0 16px; align-items: center; justify-content: center; color: #fff; position: relative; margin-left: 0; vertical-align: middle; filter: drop-shadow(0 0 5px rgba(29, 155, 240, .45)); }
         .verified-mark svg { width: 16px; height: 16px; display: block; }
         .verified-mark::after { content: ''; position: absolute; inset: 1px 0; border-radius: 50%; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.8) 48%, transparent 65%); transform: translateX(-140%); animation: verifiedShine 3.2s ease-in-out infinite; pointer-events: none; }
         @keyframes verifiedShine { 0%, 58% { transform: translateX(-140%); opacity: 0; } 68% { opacity: .8; } 82%, 100% { transform: translateX(140%); opacity: 0; } }
