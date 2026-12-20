@@ -34,6 +34,7 @@ if (!fs.existsSync(DATA_DIR)) {
 const DB_FILE = path.join(DATA_DIR, 'database.json');
 const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
 const WEBSITE_ROLES_CACHE_FILE = path.join(DATA_DIR, 'website_roles_cache.json');
+const WEBSITE_VERIFIED_CACHE_FILE = path.join(DATA_DIR, 'website_verified_cache.json');
 const INDEX_FILE = path.join(__dirname, 'index.html');
 
 const SESSION_SECRET = (process.env.SESSION_SECRET || 'lyra-default-session-secret-change-in-env').trim();
@@ -116,6 +117,16 @@ const CUSTOM_ROLE_MAP = {
         roleClass: 'badge-custom-tester',
         pillClass: 'pill-custom-tester'
     },
+    jr_content_creator: {
+        roleLabel: '<i class="fa-solid fa-video"></i> Jr Content Creator',
+        roleClass: 'badge-custom-jr-creator',
+        pillClass: 'pill-custom-jr-creator'
+    },
+    content_creator: {
+        roleLabel: '<i class="fa-brands fa-youtube"></i> Content Creator',
+        roleClass: 'badge-custom-creator',
+        pillClass: 'pill-custom-creator'
+    },
     none: {
         roleLabel: '',
         roleClass: '',
@@ -173,7 +184,22 @@ async function getMongoDb() {
 // CACHE DE CARGOS EXTERNOS
 // ==========================================
 let cachedExternalRoles = {};
+let cachedVerifiedUsers = {};
 let lastExternalRolesFetchAt = 0;
+
+function readLocalVerifiedCache() {
+    try {
+        if (fs.existsSync(WEBSITE_VERIFIED_CACHE_FILE)) {
+            const raw = JSON.parse(fs.readFileSync(WEBSITE_VERIFIED_CACHE_FILE, 'utf8'));
+            if (raw && typeof raw === 'object' && !Array.isArray(raw)) return raw;
+        }
+    } catch (_) {}
+    return {};
+}
+
+function writeLocalVerifiedCache(mapObj) {
+    try { fs.writeFileSync(WEBSITE_VERIFIED_CACHE_FILE, JSON.stringify(mapObj, null, 2), 'utf8'); } catch (_) {}
+}
 
 function readLocalRoleCache() {
     try {
@@ -195,6 +221,7 @@ function writeLocalRoleCache(mapObj) {
 
 async function loadRoleCache() {
     cachedExternalRoles = readLocalRoleCache();
+    cachedVerifiedUsers = readLocalVerifiedCache();
     const db = await getMongoDb();
     if (!db) return cachedExternalRoles;
 
@@ -204,22 +231,28 @@ async function loadRoleCache() {
             cachedExternalRoles = doc.roles;
             writeLocalRoleCache(cachedExternalRoles);
         }
+        if (doc && doc.verified && typeof doc.verified === 'object' && !Array.isArray(doc.verified)) {
+            cachedVerifiedUsers = doc.verified;
+            writeLocalVerifiedCache(cachedVerifiedUsers);
+        }
     } catch (err) {
         console.error('[MONGO] Erro ao carregar cache de cargos:', err.message);
     }
     return cachedExternalRoles;
 }
 
-async function persistRoleCache(mapObj) {
+async function persistRoleCache(mapObj, verifiedMap = cachedVerifiedUsers) {
     cachedExternalRoles = mapObj;
+    cachedVerifiedUsers = verifiedMap && typeof verifiedMap === 'object' && !Array.isArray(verifiedMap) ? verifiedMap : {};
     writeLocalRoleCache(mapObj);
+    writeLocalVerifiedCache(cachedVerifiedUsers);
     const db = await getMongoDb();
     if (!db) return;
 
     try {
         await db.collection('role_cache').updateOne(
             { _id: 'website_roles' },
-            { $set: { _id: 'website_roles', roles: mapObj, updatedAt: Date.now() } },
+            { $set: { _id: 'website_roles', roles: mapObj, verified: cachedVerifiedUsers, updatedAt: Date.now() } },
             { upsert: true }
         );
     } catch (err) {
@@ -245,7 +278,7 @@ async function getWebsiteRolesMap() {
                 const data = await res.json();
                 if (data && typeof data.roles === 'object' && !Array.isArray(data.roles)) {
                     lastExternalRolesFetchAt = now;
-                    await persistRoleCache(data.roles);
+                    await persistRoleCache(data.roles, data.verified || {});
                     return cachedExternalRoles;
                 }
             }
@@ -257,15 +290,16 @@ async function getWebsiteRolesMap() {
 
 async function resolveUserBadge(userId, rolesMap = null) {
     const id = String(userId || '').trim();
+    if (!rolesMap) await getWebsiteRolesMap();
     if (ADMIN_BADGES[id]) {
-        return { ...ADMIN_BADGES[id] };
+        return { ...ADMIN_BADGES[id], verified: Boolean(cachedVerifiedUsers?.[id]) };
     }
     const map = rolesMap || await getWebsiteRolesMap();
     const assignedRole = map?.[id];
     if (assignedRole && CUSTOM_ROLE_MAP[assignedRole]) {
-        return { ...CUSTOM_ROLE_MAP[assignedRole] };
+        return { ...CUSTOM_ROLE_MAP[assignedRole], verified: Boolean(cachedVerifiedUsers?.[id]) };
     }
-    return { roleLabel: '', roleClass: '', pillClass: '' };
+    return { roleLabel: '', roleClass: '', pillClass: '', verified: Boolean(cachedVerifiedUsers?.[id]) };
 }
 
 // ==========================================
