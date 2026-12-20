@@ -491,10 +491,13 @@
         .badge-custom-jr-creator { background: rgba(252, 165, 165, .16); color: #fca5a5; border: 1px solid rgba(252, 165, 165, .48); }
         .badge-custom-creator { background: rgba(239, 68, 68, .18); color: #ff4545; border: 1px solid rgba(239, 68, 68, .58); box-shadow: 0 0 10px rgba(239, 68, 68, .18); }
 
-        .user-identity { display: flex; flex: 1 1 auto; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; max-width: 220px; line-height: 1.2; }
-        .user-name-line { display: flex; flex-flow: row nowrap; align-items: center; gap: 6px; width: 100%; min-width: 0; min-height: 19px; }
-        .user-name-line > span:first-child { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; line-height: 1.2; }
-        .verified-mark { width: 16px; height: 16px; display: inline-flex; flex: 0 0 16px; align-items: center; justify-content: center; color: #fff; position: relative; margin-left: 1px; vertical-align: middle; filter: drop-shadow(0 0 5px rgba(29, 155, 240, .45)); }
+        /* Identidade da conta: nome e selo ficam na mesma linha; cargo fica abaixo. */
+        .user-pill { flex-wrap: nowrap; min-width: 0; width: max-content; max-width: min(100%, 430px); gap: 9px; }
+        .user-pill > img { flex: 0 0 32px; }
+        .user-identity { display: flex; flex: 0 1 220px; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; width: 220px; max-width: 220px; line-height: 1.2; }
+        .user-name-line { display: flex; flex-flow: row nowrap; align-items: center; justify-content: flex-start; gap: 6px; width: 100%; min-width: 0; min-height: 19px; overflow: hidden; }
+        .user-display-name { display: block; flex: 0 1 auto; min-width: 0; max-width: calc(100% - 23px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+        .verified-mark { width: 16px; height: 16px; display: inline-flex; flex: 0 0 16px; align-items: center; justify-content: center; color: #fff; position: relative; margin-left: 0; vertical-align: middle; filter: drop-shadow(0 0 5px rgba(29, 155, 240, .45)); }
         .verified-mark svg { width: 16px; height: 16px; display: block; }
         .verified-mark::after { content: ''; position: absolute; inset: 1px 0; border-radius: 50%; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.8) 48%, transparent 65%); transform: translateX(-140%); animation: verifiedShine 3.2s ease-in-out infinite; pointer-events: none; }
         @keyframes verifiedShine { 0%, 58% { transform: translateX(-140%); opacity: 0; } 68% { opacity: .8; } 82%, 100% { transform: translateX(140%); opacity: 0; } }
@@ -2491,10 +2494,10 @@
                 authArea.innerHTML = `
                     <div class="user-pill">
                         <img src="${currentUser.avatar}" alt="Avatar">
-                        <span class="user-identity">
-                            <span class="user-name-line"><span style="font-weight:700; font-size:0.88rem;">${displayName}</span>${verifiedHtml}</span>
+                        <div class="user-identity">
+                            <div class="user-name-line"><span class="user-display-name" style="font-weight:700; font-size:0.88rem;">${escapeHtmlAttr(displayName)}</span>${verifiedHtml}</div>
                             ${badgeHtml}
-                        </span>
+                        </div>
                         <a href="/auth/discord" class="nav-link" title="Trocar conta Discord"><i class="fa-brands fa-discord"></i></a>
                         <button type="button" class="nav-link" onclick="logoutUser()" title="Sair"><i class="fa-solid fa-right-from-bracket"></i></button>
                     </div>
