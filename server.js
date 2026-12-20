@@ -92,38 +92,43 @@ const DEFAULT_LOG_CHANNELS = {
 app.use(express.static(__dirname, { index: false }));
 
 const ADMIN_BADGES = {
-    '758548606348427294': { roleLabel: 'Owner', roleClass: 'badge-owner', pillClass: 'pill-owner' },
-    '1450676576151666770': { roleLabel: 'Co-Owner', roleClass: 'badge-coowner', pillClass: 'pill-coowner' }
+    '758548606348427294': { roleLabel: '<i class="fa-solid fa-crown" aria-hidden="true"></i> Owner', roleClass: 'badge-owner', pillClass: 'pill-owner' },
+    '1450676576151666770': { roleLabel: '<i class="fa-solid fa-crown" aria-hidden="true"></i> Co-Owner', roleClass: 'badge-coowner', pillClass: 'pill-coowner' }
 };
 
 const CUSTOM_ROLE_MAP = {
     developer: {
-        roleLabel: '<i class="fa-solid fa-code"></i> Developer',
+        roleLabel: '<i class="fa-solid fa-code" aria-hidden="true"></i> Developer',
         roleClass: 'badge-custom-dev',
         pillClass: 'pill-custom-dev'
     },
+    director: {
+        roleLabel: '<i class="fa-solid fa-gavel" aria-hidden="true"></i> Director',
+        roleClass: 'badge-custom-director',
+        pillClass: 'pill-custom-director'
+    },
     admin: {
-        roleLabel: '<i class="fa-solid fa-shield-halved"></i> Admin',
+        roleLabel: '<i class="fa-solid fa-user-gear" aria-hidden="true"></i> Admin',
         roleClass: 'badge-custom-admin',
         pillClass: 'pill-custom-admin'
     },
     qa_tester: {
-        roleLabel: '<i class="fa-solid fa-bug"></i> QA Tester',
+        roleLabel: '<i class="fa-solid fa-bug" aria-hidden="true"></i> QA Tester',
         roleClass: 'badge-custom-qa',
         pillClass: 'pill-custom-qa'
     },
     tester: {
-        roleLabel: '<i class="fa-solid fa-flask"></i> Tester',
+        roleLabel: '<i class="fa-solid fa-flask" aria-hidden="true"></i> Tester',
         roleClass: 'badge-custom-tester',
         pillClass: 'pill-custom-tester'
     },
     jr_content_creator: {
-        roleLabel: '<i class="fa-solid fa-video"></i> Jr Content Creator',
+        roleLabel: '<i class="fa-solid fa-video" aria-hidden="true"></i> Jr Content Creator',
         roleClass: 'badge-custom-jr-creator',
         pillClass: 'pill-custom-jr-creator'
     },
     content_creator: {
-        roleLabel: '<i class="fa-brands fa-youtube"></i> Content Creator',
+        roleLabel: '<i class="fa-brands fa-youtube" aria-hidden="true"></i> Content Creator',
         roleClass: 'badge-custom-creator',
         pillClass: 'pill-custom-creator'
     },
