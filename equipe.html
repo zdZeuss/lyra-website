@@ -2506,6 +2506,16 @@
 
         }
 
+    /* Selo independente do texto animado e dos cards. */
+        .profile-modal-name-row #profileModalVerified {
+            color: #1d9bf0;
+            font-size: 0.95rem;
+            line-height: 1;
+            flex: 0 0 auto;
+            filter: drop-shadow(0 0 5px rgba(29,155,240,.4));
+            animation: none;
+        }
+        .profile-modal-name-row #profileModalVerified[hidden] { display: none !important; }
     </style>
 
 </head>
@@ -2596,7 +2606,7 @@
 
             <div class="team-card" data-member-id="yuko">
 
-                <div class="header-info"><i class="fa-solid fa-snowflake icon-yuko"></i><h3 class="base-font name-yuko">Yuko</h3></div>
+                <div class="header-info"><i class="fa-solid fa-snowflake icon-yuko"></i><h3 class="base-font name-yuko">Asuka</h3></div>
 
                 <div class="bar-yuko"></div>
 
@@ -2646,7 +2656,7 @@
 
             <div class="team-card" data-member-id="vanilla">
 
-                <div class="header-info"><span class="icon-vanilla">༒</span><h3 class="base-font name-vanilla">Vanilla</h3></div>
+                <div class="header-info"><span class="icon-vanilla">༒</span><h3 class="base-font name-vanilla">Akira</h3></div>
 
                 <div class="bar-vanilla"></div>
 
@@ -2705,6 +2715,7 @@
                     <span id="profileModalIcon"></span>
 
                     <h2 id="profileModalName" class="base-font"></h2>
+                    <i id="profileModalVerified" class="fa-solid fa-circle-check" title="Verificado pela SL Studios" aria-label="Verificado pela SL Studios" hidden></i>
 
                 </div>
 
@@ -2808,7 +2819,7 @@
 
             yuko: {
 
-                name: 'Yuko',
+                name: 'Asuka',
 
                 roles: 'Dubladora / Designer • Lead Manager da Comunidade da Lyra.',
 
@@ -2898,7 +2909,7 @@
 
             vanilla: {
 
-                name: 'Vanilla',
+                name: 'Akira',
 
                 roles: 'Scripter • Nova integrante da equipe de devs da Lyra.',
 
@@ -3516,6 +3527,7 @@
             document.getElementById('profileModalBio').textContent = '';
 
             document.getElementById('profileModalName').textContent = profile.name;
+            document.getElementById('profileModalVerified').hidden = profile.verified !== true;
 
             document.getElementById('profileModalRoles').textContent = profile.roles;
 
@@ -3649,7 +3661,9 @@
 
                             ...base,
 
-                            name: typeof remote.name === 'string' && remote.name.trim() ? remote.name.trim() : base.name,
+                            verified: remote.verified === true,
+
+                            name: key === 'yuko' && remote.name === 'Yuko' ? 'Asuka' : key === 'vanilla' && remote.name === 'Vanilla' ? 'Akira' : (typeof remote.name === 'string' && remote.name.trim() ? remote.name.trim() : base.name),
 
                             roles: typeof remote.roles === 'string' && remote.roles.trim() ? remote.roles.trim() : base.roles,
 
@@ -3678,6 +3692,7 @@
                     renderProfileSpotifyPlayer(TEAM_PROFILES[activeProfileMemberId].spotifyUrl || '');
 
                     syncModalIdentityWithCard(activeProfileMemberId, TEAM_PROFILES[activeProfileMemberId]);
+                    document.getElementById('profileModalVerified').hidden = TEAM_PROFILES[activeProfileMemberId].verified !== true;
 
                 }
 
