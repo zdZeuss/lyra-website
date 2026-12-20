@@ -480,6 +480,18 @@
             color: #fca5a5;
             border: 1px solid rgba(252, 165, 165, 0.45);
         }
+        .badge-custom-jr-creator { background: rgba(252, 165, 165, .16); color: #fca5a5; border: 1px solid rgba(252, 165, 165, .48); }
+        .badge-custom-creator { background: rgba(239, 68, 68, .18); color: #ff4545; border: 1px solid rgba(239, 68, 68, .58); box-shadow: 0 0 10px rgba(239, 68, 68, .18); }
+
+        .user-identity { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; line-height: 1.15; }
+        .user-name-line { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+        .user-name-line > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
+        .verified-mark { width: 16px; height: 16px; display: inline-flex; flex: 0 0 16px; align-items: center; justify-content: center; color: #fff; position: relative; filter: drop-shadow(0 0 5px rgba(29, 155, 240, .45)); }
+        .verified-mark svg { width: 16px; height: 16px; display: block; }
+        .verified-mark::after { content: ''; position: absolute; inset: 1px 0; border-radius: 50%; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.8) 48%, transparent 65%); transform: translateX(-140%); animation: verifiedShine 3.2s ease-in-out infinite; pointer-events: none; }
+        @keyframes verifiedShine { 0%, 58% { transform: translateX(-140%); opacity: 0; } 68% { opacity: .8; } 82%, 100% { transform: translateX(140%); opacity: 0; } }
+        .user-identity .role-badge { font-size: .61rem; padding: 2px 7px; }
+        @media (prefers-reduced-motion: reduce) { .verified-mark::after { animation: none; } }
 
         .hero { text-align: center; padding: 76px 6% 48px; max-width: 960px; margin: 0 auto; }
         .hero-badge {
@@ -2464,12 +2476,17 @@
                 const badgeHtml = currentUser.roleLabel
                     ? `<span class="role-badge ${currentUser.roleClass || 'badge-dev'}">${currentUser.roleLabel}</span>`
                     : '';
+                const verifiedHtml = currentUser.verified
+                    ? `<span class="verified-mark" role="img" aria-label="Verificado pela SL Studios" title="Verificado pela SL Studios"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1d9bf0" d="M12 1.8 14.7 3l3-.1 1.4 2.6 2.6 1.4-.1 3L22.8 12l-1.2 2.7.1 3-2.6 1.4-1.4 2.6-3-.1L12 22.8l-2.7-1.2-3 .1-1.4-2.6-2.6-1.4.1-3L1.2 12l1.2-2.7-.1-3 2.6-1.4 1.4-2.6 3 .1L12 1.8Z"/><path fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="m7.5 12.2 3 3 6-6.2"/></svg></span>`
+                    : '';
 
                 authArea.innerHTML = `
                     <div class="user-pill">
                         <img src="${currentUser.avatar}" alt="Avatar">
-                        <span style="font-weight:700; font-size:0.88rem;">${displayName}</span>
-                        ${badgeHtml}
+                        <span class="user-identity">
+                            <span class="user-name-line"><span style="font-weight:700; font-size:0.88rem;">${displayName}</span>${verifiedHtml}</span>
+                            ${badgeHtml}
+                        </span>
                         <a href="/auth/discord" class="nav-link" title="Trocar conta Discord"><i class="fa-brands fa-discord"></i></a>
                         <button type="button" class="nav-link" onclick="logoutUser()" title="Sair"><i class="fa-solid fa-right-from-bracket"></i></button>
                     </div>
