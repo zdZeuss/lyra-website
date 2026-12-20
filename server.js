@@ -1390,7 +1390,9 @@ app.get('/health', async (req, res) => {
 });
 
 async function startServer() {
-    await getMongoDb();
+    const db = await getMongoDb();
+    if (!db) throw new Error('Website: MongoDB indisponível na inicialização');
+    await require('./zapzap-backup').applyPending(db, 'website');
     await loadAllSessions();
     await loadRoleCache();
 
