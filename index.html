@@ -1297,7 +1297,20 @@
             margin-bottom: 10px;
         }
 
-    </style>
+    
+        /* Wider server settings and template editor */
+        .dashboard-area { max-width: 1600px; padding: 0 clamp(16px, 3vw, 48px); }
+        .config-layout { grid-template-columns: 220px minmax(0, 1fr); }
+        .config-panel, .cfg-pane { min-width: 0; }
+        .config-panel { padding: clamp(20px, 2.5vw, 40px); }
+        .premium-preview { border: 1px solid #e9bd45; background: linear-gradient(145deg,#34270e,#17130d 65%,#48320c); box-shadow: 0 0 24px #e8b72e35, inset 0 0 20px #e8b72e15; }
+        .premium-preview .feature-icon { color:#ffe180; background:linear-gradient(135deg,#a46a08,#ffe38a); border-color:#ffe28a; box-shadow:0 0 20px #ffd34b80; }
+        .premium-preview h3 { color:#ffe28a; }
+        .premium-soon { display:inline-block; margin-top:14px; padding:7px 16px; border:1px solid #d4a72c; border-radius:8px; color:#ffe28a; background:#62440e; font-weight:700; }
+        .premium-redacted { color:#c8a956; letter-spacing:2px; user-select:none; }
+        @media(max-width:850px) { .config-layout { grid-template-columns:minmax(0,1fr); } }
+
+</style>
 </head>
 <body>
     <canvas id="starfield"></canvas>
@@ -1390,6 +1403,12 @@
                     <div class="feature-icon"><i class="fa-solid fa-terminal"></i></div>
                     <h3>Prefixos</h3>
                     <p style="color:var(--text-sub); margin-top:8px; line-height:1.5;">Cada servidor pode definir seu próprio prefixo, ligar/desligar ou usá-lo nos comandos de barra.</p>
+                </div>
+                <div class="feature-card premium-preview">
+                    <div class="feature-icon"><i class="fa-solid fa-crown"></i></div>
+                    <h3>Lyra Premium</h3>
+                    <p style="color:#f5dfab; margin-top:8px; line-height:1.5;">Lyra AI Avançada, criação de servidores profissionais e <span class="premium-redacted" aria-label="Novidades secretas">████████ ███████ ██████</span></p>
+                    <span class="premium-soon">Em breve</span>
                 </div>
             </div>
         </section>
