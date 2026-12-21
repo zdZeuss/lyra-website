@@ -3752,23 +3752,27 @@
 @keyframes lyraGoldGlow { to { box-shadow:0 0 34px #e8b72e70,inset 0 0 24px #e8b72e25; } }
 @keyframes lyraCrown { 50% { transform:translateY(-3px); box-shadow:0 0 28px #ffd34baa; } }
 #lyraPremiumDialog { position:fixed; inset:0; margin:auto; height:fit-content; box-sizing:border-box; color:#f9e7b7; background:radial-gradient(ellipse at top,#503914,#17130e 65%); border:1px solid #e8bd54; border-radius:22px; padding:30px; width:min(480px,calc(100vw - 32px)); max-height:85vh; overflow:auto; box-shadow:0 0 55px #d5a33455; }
-#lyraPremiumDialog[open] { animation:lyraHoloOpen .52s cubic-bezier(.22,.7,.25,1) both; }
-#lyraPremiumDialog[open].lyra-holo-closing { animation:lyraHoloClose .38s ease-in both; pointer-events:none; }
-#lyraPremiumDialog::after { content:""; position:absolute; left:0; right:0; top:50%; height:2px; pointer-events:none; background:#fff1ae; box-shadow:0 0 12px 3px #ffc857,0 0 28px 6px #e8ad39; opacity:0; }
-#lyraPremiumDialog[open]::after { animation:lyraHoloBeam .52s ease-out both; }
-#lyraPremiumDialog[open].lyra-holo-closing::after { animation:lyraHoloBeamClose .38s ease-in both; }
+/* Holograma: a janela se desdobra a partir do eixo horizontal. */
+#lyraPremiumDialog[open] { transform-origin:50% 50%; animation:lyraHoloOpen .8s ease-out both !important; }
+#lyraPremiumDialog[open].lyra-holo-closing { animation:lyraHoloClose .65s ease-in both !important; pointer-events:none; }
+#lyraPremiumDialog::after { content:""; position:absolute; left:0; right:0; top:50%; height:3px; pointer-events:none; background:#fff6cc; box-shadow:0 0 12px 4px #ffc857,0 0 28px 8px #e8ad39; opacity:0; }
+#lyraPremiumDialog[open]::after { animation:lyraHoloBeam .8s ease-out both; }
+#lyraPremiumDialog[open].lyra-holo-closing::after { animation:lyraHoloBeamClose .65s ease-in both; }
 @keyframes lyraHoloOpen {
-  0% { clip-path:inset(49.7% 50% 49.7% 50%); opacity:0; }
-  25% { clip-path:inset(49.7% 0 49.7% 0); opacity:1; }
-  100% { clip-path:inset(0 0 0 0); opacity:1; }
+  0% { transform:scaleX(.05) scaleY(.006); opacity:0; }
+  20% { transform:scaleX(1) scaleY(.006); opacity:1; }
+  32% { transform:scaleX(1) scaleY(.012); opacity:1; }
+  85% { transform:scaleX(1) scaleY(1.02); opacity:1; }
+  100% { transform:scale(1); opacity:1; }
 }
 @keyframes lyraHoloClose {
-  0% { clip-path:inset(0 0 0 0); opacity:1; }
-  72% { clip-path:inset(49.7% 0 49.7% 0); opacity:1; }
-  100% { clip-path:inset(49.7% 50% 49.7% 50%); opacity:0; }
+  0% { transform:scale(1); opacity:1; }
+  65% { transform:scaleX(1) scaleY(.012); opacity:1; }
+  80% { transform:scaleX(1) scaleY(.006); opacity:1; }
+  100% { transform:scaleX(.02) scaleY(.006); opacity:0; }
 }
-@keyframes lyraHoloBeam { 0% { opacity:0; } 20%,32% { opacity:1; } 65%,100% { opacity:0; } }
-@keyframes lyraHoloBeamClose { 0%,35% { opacity:0; } 72% { opacity:1; } 100% { opacity:0; } }
+@keyframes lyraHoloBeam { 0% { opacity:0; } 15%,35% { opacity:1; } 70%,100% { opacity:0; } }
+@keyframes lyraHoloBeamClose { 0%,45% { opacity:0; } 70%,85% { opacity:1; } 100% { opacity:0; } }
 #lyraPremiumDialog::backdrop { background:#08080dcc; backdrop-filter:blur(6px); }
 #lyraPremiumDialog h2 { color:#ffe08a; margin:12px 0; }
 #lyraPremiumDialog p { line-height:1.6; color:#f1dfb9; margin:12px 0; }
@@ -3798,9 +3802,18 @@
    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){dialog.close();return;}
    closing=true;
    dialog.classList.add('lyra-holo-closing');
-   const finish=()=>{if(!closing)return;closing=false;dialog.classList.remove('lyra-holo-closing');dialog.close();};
-   dialog.addEventListener('animationend',e=>{if(e.target===dialog&&e.animationName==='lyraHoloClose')finish();},{once:true});
-   setTimeout(finish,500);
+   let timer;
+   const finish=()=>{
+     if(!closing)return;
+     closing=false;
+     clearTimeout(timer);
+     dialog.removeEventListener('animationend',onEnd);
+     dialog.close();
+     dialog.classList.remove('lyra-holo-closing');
+   };
+   const onEnd=e=>{if(e.target===dialog&&e.animationName==='lyraHoloClose')finish();};
+   dialog.addEventListener('animationend',onEnd);
+   timer=setTimeout(finish,800);
  }
  trigger.addEventListener('click',()=>{if(!dialog.open)dialog.showModal();});
  dialog.querySelectorAll('.premium-close,.premium-close-bottom').forEach(b=>b.addEventListener('click',closePremium));
