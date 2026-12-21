@@ -3802,5 +3802,61 @@
  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePremium();}});
 })();
 </script>
+
+<style id="lyra-premium-ambient">
+/* Efeitos decorativos contínuos: somente Premium, sem transições de abertura. */
+.premium-preview .premium-ambient,
+#lyraPremiumDialog .premium-ambient {
+ position:absolute; inset:0; border-radius:inherit; overflow:hidden;
+ pointer-events:none; z-index:0;
+}
+.premium-ambient .gold-sweep {
+ position:absolute; inset:-50%;
+ background:linear-gradient(115deg,transparent 40%,rgba(255,222,135,.04) 46%,rgba(255,235,175,.22) 50%,rgba(255,222,135,.04) 54%,transparent 60%);
+ transform:translateX(-70%); animation:lyraAmbientSweep 5s ease-in-out infinite;
+}
+.premium-ambient .gold-spark {
+ position:absolute; width:4px; height:4px; border-radius:50%;
+ background:#fff0b8; box-shadow:0 0 7px 2px #ffd35d;
+ opacity:0; animation:lyraAmbientSpark 3s ease-in-out infinite;
+}
+#lyraPremiumDialog .premium-crown {
+ animation:lyraAmbientCrown 3s ease-in-out infinite;
+}
+#lyraPremiumDialog .holo-panel > :not(.premium-ambient) { position:relative; }
+#lyraPremiumDialog .holo-panel > .premium-close { position:absolute; }
+@keyframes lyraAmbientSweep {
+ 0%,15% { transform:translateX(-70%); }
+ 65%,100% { transform:translateX(70%); }
+}
+@keyframes lyraAmbientSpark {
+ 0%,100% { opacity:0; transform:scale(.5) translateY(3px); }
+ 45% { opacity:.85; transform:scale(1.2) translateY(-3px); }
+}
+@keyframes lyraAmbientCrown {
+ 0%,100% { filter:drop-shadow(0 0 3px #e9b83e66); transform:translateY(0); }
+ 50% { filter:drop-shadow(0 0 12px #ffd467bb); transform:translateY(-2px); }
+}
+@media(prefers-reduced-motion:reduce) {
+ .premium-ambient .gold-sweep,.premium-ambient .gold-spark,#lyraPremiumDialog .premium-crown { animation:none; }
+}
+</style>
+<script>
+(function(){
+ const targets=document.querySelectorAll('.premium-preview, #lyraPremiumDialog .holo-panel');
+ targets.forEach(function(target){
+  const layer=document.createElement('span');
+  layer.className='premium-ambient'; layer.setAttribute('aria-hidden','true');
+  const sweep=document.createElement('span'); sweep.className='gold-sweep'; layer.appendChild(sweep);
+  [[8,20],[24,75],[48,12],[70,83],[91,32],[83,64]].forEach(function(p,i){
+   const spark=document.createElement('span'); spark.className='gold-spark';
+   spark.style.left=p[0]+'%'; spark.style.top=p[1]+'%';
+   spark.style.animationDelay=(-i*.63)+'s'; layer.appendChild(spark);
+  });
+  target.appendChild(layer);
+ });
+})();
+</script>
+
 </body>
 </html>
