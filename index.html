@@ -3796,44 +3796,50 @@
 })();
 </script>
 
-<style id="lyra-premium-ambient-v2">
-/* Premium: brilho, reflexos e estrelas; sem linhas ou transições de abertura. */
-.premium-preview, #lyraPremiumDialog .holo-panel {
- position:relative; isolation:isolate; overflow:hidden;
- animation:none;
-}
-.premium-preview { box-shadow:0 0 22px #e8b72e55, inset 0 0 22px #e8b72e22; }
-.premium-preview::before, .premium-preview::after,
-#lyraPremiumDialog .holo-panel::before, #lyraPremiumDialog .holo-panel::after { content:none; }
-.premium-preview > :not(.premium-fx), #lyraPremiumDialog .holo-panel > :not(.premium-fx) { position:relative; z-index:2; }
+<style id="lyra-premium-motion">
+.premium-preview, #lyraPremiumDialog .holo-panel { position:relative; isolation:isolate; overflow:hidden; }
+.lyra-motion-layer { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; border-radius:inherit; }
+.premium-preview > :not(.lyra-motion-layer), #lyraPremiumDialog .holo-panel > :not(.lyra-motion-layer) { position:relative; z-index:2; }
 #lyraPremiumDialog .holo-panel > .premium-close { position:absolute; }
-.premium-fx { position:absolute; inset:0; z-index:1; overflow:hidden; border-radius:inherit; pointer-events:none; }
-.premium-fx .aura { position:absolute; inset:-30%; background:radial-gradient(ellipse at 18% 25%,#ffc64d66,transparent 38%),radial-gradient(ellipse at 85% 80%,#ffad3270,transparent 35%); animation:lpAura 4s ease-in-out infinite alternate; }
-.premium-fx .shine { position:absolute; inset:-50%; background:linear-gradient(110deg,transparent 35%,#ffd36b08 42%,#fff0b880 48%,#ffd36b20 53%,transparent 60%); animation:lpShine 3.5s ease-in-out infinite; }
-.premium-fx .star { position:absolute; width:10px; height:10px; background:#fff1b5; clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%); animation:lpStar 2.8s ease-in-out infinite; }
-.premium-fx .dot { position:absolute; width:4px; height:4px; border-radius:50%; background:#ffe6a1; box-shadow:0 0 8px 2px #ffbd40; animation:lpDot 3s ease-in-out infinite; }
-.premium-preview .feature-icon, #lyraPremiumDialog .premium-crown { animation:lpCrown 2s ease-in-out infinite; }
-.premium-preview h3, #lyraPremiumDialog h2 { animation:lpText 2.5s ease-in-out infinite alternate; }
-@keyframes lpAura { from { opacity:.45; transform:scale(.9); } to { opacity:1; transform:scale(1.15); } }
-@keyframes lpShine { 0%,15% { transform:translateX(-85%); opacity:0; } 30% { opacity:1; } 70%,100% { transform:translateX(85%); opacity:0; } }
-@keyframes lpStar { 0%,100% { opacity:.15; transform:scale(.45); } 50% { opacity:1; transform:scale(1.4); } }
-@keyframes lpDot { 0%,100% { opacity:.15; transform:translateY(5px); } 50% { opacity:1; transform:translateY(-5px); } }
-@keyframes lpCrown { 0%,100% { filter:drop-shadow(0 0 4px #ffd467); } 50% { filter:drop-shadow(0 0 13px #ffd467); } }
-@keyframes lpText { from { text-shadow:0 0 4px #e9b83e66; } to { text-shadow:0 0 12px #ffd467bb; } }
-@media(prefers-reduced-motion:reduce) { .premium-fx *, .premium-preview .feature-icon, #lyraPremiumDialog .premium-crown, .premium-preview h3, #lyraPremiumDialog h2 { animation:none !important; } }
 </style>
 <script>
 (function(){
- document.querySelectorAll('.premium-preview, #lyraPremiumDialog .holo-panel').forEach(function(target){
-  const layer=document.createElement('span'); layer.className='premium-fx'; layer.setAttribute('aria-hidden','true');
-  ['aura','shine'].forEach(function(c){const e=document.createElement('span');e.className=c;layer.appendChild(e);});
-  [[7,12],[88,15],[14,86],[91,77],[52,7],[64,92],[30,38],[78,53],[9,52],[95,42]].forEach(function(p,i){
-   const e=document.createElement('span');e.className=i<6?'star':'dot';e.style.left=p[0]+'%';e.style.top=p[1]+'%';e.style.animationDelay=(-i*.37)+'s';layer.appendChild(e);
-  });
-  target.appendChild(layer);
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const targets=[...document.querySelectorAll('.premium-preview, #lyraPremiumDialog .holo-panel')];
+ const scenes=targets.map(el=>{
+  const c=document.createElement('canvas'); c.className='lyra-motion-layer'; c.setAttribute('aria-hidden','true'); el.appendChild(c);
+  const ctx=c.getContext('2d');
+  const stars=Array.from({length:22},(_,i)=>({x:((i*37+13)%101)/101,y:((i*61+7)%103)/103,phase:i*1.71,size:2+(i%4)*1.3}));
+  return {el,c,ctx,stars,w:0,h:0};
  });
+ function paint(scene,t){
+  const {el,c,ctx,stars}=scene; if(!ctx||!el.getClientRects().length)return;
+  const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
+  const d=Math.min(window.devicePixelRatio||1,2);
+  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}
+  ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+  // Moving pools of gold and a diagonal sweep, behind the text.
+  for(let i=0;i<3;i++){
+   const x=w*(.5+.44*Math.sin(t*.65+i*2.1)), y=h*(.5+.43*Math.cos(t*.5+i*2.1));
+   const r=Math.max(w,h)*.42, g=ctx.createRadialGradient(x,y,0,x,y,r);
+   g.addColorStop(0,'rgba(255,190,55,0.24)');g.addColorStop(1,'rgba(255,175,35,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  }
+  const x=((t*95)%(w+220))-110;
+  ctx.save();ctx.translate(x,h/2);ctx.rotate(-.35);
+  const g=ctx.createLinearGradient(-45,0,45,0);g.addColorStop(0,'rgba(255,220,120,0)');g.addColorStop(.5,'rgba(255,235,170,.30)');g.addColorStop(1,'rgba(255,220,120,0)');ctx.fillStyle=g;ctx.fillRect(-45,-h,90,h*2);ctx.restore();
+  stars.forEach((s,i)=>{
+   const a=.15+.85*Math.pow((1+Math.sin(t*2.1+s.phase))/2,2);
+   const x=(s.x*w+Math.sin(t*.7+s.phase)*9),y=(s.y*h+Math.cos(t*.9+s.phase)*10),r=s.size*(.65+a*.65);
+   ctx.save();ctx.translate(x,y);ctx.globalAlpha=a;ctx.shadowColor='#ffcb52';ctx.shadowBlur=12;ctx.fillStyle='#fff1b0';ctx.beginPath();
+   for(let k=0;k<8;k++){const ang=k*Math.PI/4,rad=k%2?r*.23:r;const px=Math.cos(ang)*rad,py=Math.sin(ang)*rad;if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.closePath();ctx.fill();ctx.restore();
+  });
+ }
+ let last=0;function frame(ms){if(!reduced.matches && !document.hidden && ms-last>=32){last=ms;scenes.forEach(s=>paint(s,ms/1000));}requestAnimationFrame(frame);}
+ function still(){if(reduced.matches)scenes.forEach(s=>paint(s,1));}
+ reduced.addEventListener('change',still);window.addEventListener('resize',still);
+ const dialog=document.getElementById('lyraPremiumDialog');if(dialog)new MutationObserver(still).observe(dialog,{attributes:true,attributeFilter:['open']});
+ still();requestAnimationFrame(frame);
 })();
 </script>
-
 </body>
 </html>
