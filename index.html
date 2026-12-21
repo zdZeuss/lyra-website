@@ -3751,14 +3751,14 @@
 @keyframes lyraGoldSpin { to { transform:rotate(360deg); } }
 @keyframes lyraGoldGlow { to { box-shadow:0 0 34px #e8b72e70,inset 0 0 24px #e8b72e25; } }
 @keyframes lyraCrown { 50% { transform:translateY(-3px); box-shadow:0 0 28px #ffd34baa; } }
-#lyraPremiumDialog { box-sizing:border-box; color:#f9e7b7; background:radial-gradient(ellipse at top,#503914,#17130e 65%); border:1px solid #e8bd54; border-radius:22px; padding:30px; width:min(480px,calc(100vw - 32px)); max-height:85vh; overflow:auto; box-shadow:0 0 55px #d5a33455; }
+#lyraPremiumDialog { position:fixed; inset:0; margin:auto; height:fit-content; box-sizing:border-box; color:#f9e7b7; background:radial-gradient(ellipse at top,#503914,#17130e 65%); border:1px solid #e8bd54; border-radius:22px; padding:30px; width:min(480px,calc(100vw - 32px)); max-height:85vh; overflow:auto; box-shadow:0 0 55px #d5a33455; }
 #lyraPremiumDialog[open] { animation:lyraModalIn .3s ease-out; }
 #lyraPremiumDialog::backdrop { background:#08080dcc; backdrop-filter:blur(6px); }
 #lyraPremiumDialog h2 { color:#ffe08a; margin:12px 0; }
 #lyraPremiumDialog p { line-height:1.6; color:#f1dfb9; margin:12px 0; }
 #lyraPremiumDialog .premium-close { position:absolute; right:14px; top:12px; border:0; background:transparent; color:#ffe08a; font-size:24px; cursor:pointer; }
 #lyraPremiumDialog .premium-crown { font-size:36px; color:#ffd56a; display:inline-block; animation:lyraCrown 2.5s ease-in-out infinite; }
-@keyframes lyraModalIn { from { opacity:0; transform:translateY(14px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes lyraModalIn { from { opacity:0; transform:translateY(10px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
 @media(prefers-reduced-motion:reduce) { .premium-preview,.premium-preview::before,.premium-preview .feature-icon,#lyraPremiumDialog[open],#lyraPremiumDialog .premium-crown { animation:none; } }
 </style>
 <dialog id="lyraPremiumDialog" aria-labelledby="lyraPremiumTitle">
