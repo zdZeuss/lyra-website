@@ -1404,7 +1404,7 @@
                     <h3>Prefixos</h3>
                     <p style="color:var(--text-sub); margin-top:8px; line-height:1.5;">Cada servidor pode definir seu próprio prefixo, ligar/desligar ou usá-lo nos comandos de barra.</p>
                 </div>
-                <div class="feature-card premium-preview">
+                <div class="feature-card premium-preview"><div class="lyra-fx3" aria-hidden="true"><span class="fx-glow"></span><span class="fx-shine"></span><span class="fx-star" style="left:9%;top:11%;--size:6px;--speed:1.5s;--delay:0.0s"></span><span class="fx-star" style="left:46%;top:64%;--size:9px;--speed:1.8s;--delay:-0.23s"></span><span class="fx-star" style="left:83%;top:22%;--size:12px;--speed:2.1s;--delay:-0.46s"></span><span class="fx-star" style="left:23%;top:75%;--size:15px;--speed:2.4s;--delay:-0.6900000000000001s"></span><span class="fx-star" style="left:60%;top:33%;--size:6px;--speed:2.7s;--delay:-0.92s"></span><span class="fx-star" style="left:0%;top:86%;--size:9px;--speed:1.5s;--delay:-1.1500000000000001s"></span><span class="fx-star" style="left:37%;top:44%;--size:12px;--speed:1.8s;--delay:-1.3800000000000001s"></span><span class="fx-star" style="left:74%;top:2%;--size:15px;--speed:2.1s;--delay:-1.61s"></span><span class="fx-star" style="left:14%;top:55%;--size:6px;--speed:2.4s;--delay:-1.84s"></span><span class="fx-star" style="left:51%;top:13%;--size:9px;--speed:2.7s;--delay:-2.0700000000000003s"></span><span class="fx-star" style="left:88%;top:66%;--size:12px;--speed:1.5s;--delay:-2.3000000000000003s"></span><span class="fx-star" style="left:28%;top:24%;--size:15px;--speed:1.8s;--delay:-2.5300000000000002s"></span><span class="fx-star" style="left:65%;top:77%;--size:6px;--speed:2.1s;--delay:-2.7600000000000002s"></span><span class="fx-star" style="left:5%;top:35%;--size:9px;--speed:2.4s;--delay:-2.99s"></span><span class="fx-star" style="left:42%;top:88%;--size:12px;--speed:2.7s;--delay:-3.22s"></span><span class="fx-star" style="left:79%;top:46%;--size:15px;--speed:1.5s;--delay:-3.45s"></span><span class="fx-star" style="left:19%;top:4%;--size:6px;--speed:1.8s;--delay:-3.68s"></span><span class="fx-star" style="left:56%;top:57%;--size:9px;--speed:2.1s;--delay:-3.91s"></span></div>
                     <div class="feature-icon"><i class="fa-solid fa-crown"></i></div>
                     <h3>Lyra Premium</h3>
                     <p style="color:#f5dfab; margin-top:8px; line-height:1.5;">Lyra AI Avançada, criação de servidores profissionais e <span class="premium-redacted" aria-label="Novidades secretas">████████ ███████ ██████</span></p>
@@ -3742,34 +3742,20 @@
 
         checkAuth();
     </script>
-<style>
-.premium-preview { position:relative; isolation:isolate; overflow:hidden; animation:lyraGoldGlow 3s ease-in-out infinite alternate; }
-.premium-preview::before { content:""; position:absolute; inset:-60%; z-index:-1; pointer-events:none; background:conic-gradient(transparent 0deg, transparent 270deg, #ffd65c55 310deg, transparent 340deg); animation:lyraGoldSpin 7s linear infinite; }
-.premium-preview .feature-icon { animation:lyraCrown 2.5s ease-in-out infinite; }
-.premium-soon { cursor:pointer; transition:transform .2s,box-shadow .2s; }
-.premium-soon:hover,.premium-soon:focus-visible { transform:translateY(-2px); box-shadow:0 0 18px #ffce55aa; }
-@keyframes lyraGoldSpin { to { transform:rotate(360deg); } }
-@keyframes lyraGoldGlow { to { box-shadow:0 0 34px #e8b72e70,inset 0 0 24px #e8b72e25; } }
-@keyframes lyraCrown { 50% { transform:translateY(-3px); box-shadow:0 0 28px #ffd34baa; } }
-
+<style id="lyra-premium-base">
 #lyraPremiumDialog { position:fixed; inset:0; margin:auto; width:min(480px,calc(100vw - 32px)); max-width:none; max-height:85vh; height:fit-content; padding:0; border:0; background:transparent; color:#f9e7b7; overflow:visible; box-sizing:border-box; }
 #lyraPremiumDialog:not([open]) { display:none; }
 #lyraPremiumDialog::backdrop { background:#08080dcc; backdrop-filter:blur(6px); }
-#lyraPremiumDialog .holo-panel { box-sizing:border-box; padding:30px; max-height:85vh; overflow:auto; background:radial-gradient(ellipse at top,#503914,#17130e 65%); border:1px solid #e8bd54; border-radius:22px; box-shadow:0 0 55px #d5a33455; transform-origin:center; }
-#lyraPremiumDialog .holo-beam { position:absolute; top:50%; left:50%; width:100%; height:3px; transform:translate(-50%,-50%); pointer-events:none; opacity:0; background:linear-gradient(90deg,transparent,#ffd467 12%,#fff9df 50%,#ffd467 88%,transparent); box-shadow:0 0 12px 3px #ffd467,0 0 28px 7px #e8ad39aa; border-radius:50%; }
+#lyraPremiumDialog .holo-panel { box-sizing:border-box; padding:30px; max-height:85vh; overflow:auto; background:radial-gradient(ellipse at top,#503914,#17130e 65%); border:1px solid #e8bd54; border-radius:22px; box-shadow:0 0 55px #d5a33455; }
 #lyraPremiumDialog h2 { color:#ffe08a; margin:12px 0; }
 #lyraPremiumDialog p { line-height:1.6; color:#f1dfb9; margin:12px 0; }
 #lyraPremiumDialog .premium-close { position:absolute; right:14px; top:12px; border:0; background:transparent; color:#ffe08a; font-size:24px; cursor:pointer; }
 #lyraPremiumDialog .premium-crown { font-size:36px; color:#ffd56a; display:inline-block; }
-@media(prefers-reduced-motion:reduce) { .premium-preview,.premium-preview::before,.premium-preview .feature-icon,#lyraPremiumDialog .premium-crown { animation:none; } }
-/* Premium: estática ambiente, sem animação de abertura ou fechamento. */
-/* Sem linhas de TV ou textura de ruído. */
-.premium-preview::after, #lyraPremiumDialog .holo-panel::after,
-#lyraPremiumDialog .holo-panel::before { content:none; }
-#lyraPremiumDialog .holo-panel { position:relative; isolation:isolate; }
+.premium-soon { cursor:pointer; }
+.premium-soon:hover,.premium-soon:focus-visible { box-shadow:0 0 18px #ffce55aa; }
 </style>
 <dialog id="lyraPremiumDialog" aria-labelledby="lyraPremiumTitle">
-<div class="holo-panel">
+<div class="holo-panel"><div class="lyra-fx3" aria-hidden="true"><span class="fx-glow"></span><span class="fx-shine"></span><span class="fx-star" style="left:9%;top:11%;--size:6px;--speed:1.5s;--delay:0.0s"></span><span class="fx-star" style="left:46%;top:64%;--size:9px;--speed:1.8s;--delay:-0.23s"></span><span class="fx-star" style="left:83%;top:22%;--size:12px;--speed:2.1s;--delay:-0.46s"></span><span class="fx-star" style="left:23%;top:75%;--size:15px;--speed:2.4s;--delay:-0.6900000000000001s"></span><span class="fx-star" style="left:60%;top:33%;--size:6px;--speed:2.7s;--delay:-0.92s"></span><span class="fx-star" style="left:0%;top:86%;--size:9px;--speed:1.5s;--delay:-1.1500000000000001s"></span><span class="fx-star" style="left:37%;top:44%;--size:12px;--speed:1.8s;--delay:-1.3800000000000001s"></span><span class="fx-star" style="left:74%;top:2%;--size:15px;--speed:2.1s;--delay:-1.61s"></span><span class="fx-star" style="left:14%;top:55%;--size:6px;--speed:2.4s;--delay:-1.84s"></span><span class="fx-star" style="left:51%;top:13%;--size:9px;--speed:2.7s;--delay:-2.0700000000000003s"></span><span class="fx-star" style="left:88%;top:66%;--size:12px;--speed:1.5s;--delay:-2.3000000000000003s"></span><span class="fx-star" style="left:28%;top:24%;--size:15px;--speed:1.8s;--delay:-2.5300000000000002s"></span><span class="fx-star" style="left:65%;top:77%;--size:6px;--speed:2.1s;--delay:-2.7600000000000002s"></span><span class="fx-star" style="left:5%;top:35%;--size:9px;--speed:2.4s;--delay:-2.99s"></span><span class="fx-star" style="left:42%;top:88%;--size:12px;--speed:2.7s;--delay:-3.22s"></span><span class="fx-star" style="left:79%;top:46%;--size:15px;--speed:1.5s;--delay:-3.45s"></span><span class="fx-star" style="left:19%;top:4%;--size:6px;--speed:1.8s;--delay:-3.68s"></span><span class="fx-star" style="left:56%;top:57%;--size:9px;--speed:2.1s;--delay:-3.91s"></span></div>
 <button type="button" class="premium-close" aria-label="Fechar">&times;</button>
 <i class="fa-solid fa-crown premium-crown" aria-hidden="true"></i>
 <h2 id="lyraPremiumTitle">Lyra Premium — Em breve</h2>
@@ -3796,37 +3782,22 @@
 })();
 </script>
 
-<style id="lyra-premium-motion">
-/* Efeitos ambientes: somente Premium, sem transições de abertura. */
-.premium-preview, #lyraPremiumDialog .holo-panel { position:relative; isolation:isolate; overflow:hidden; }
-.premium-preview::before { content:none; }
-.lyra-gold-fx { position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden; border-radius:inherit; }
-.premium-preview > :not(.lyra-gold-fx), #lyraPremiumDialog .holo-panel > :not(.lyra-gold-fx) { position:relative; z-index:2; }
+<style id="lyra-premium-motion-v3">
+/* Independent ambient layers; no entrance/exit animation. */
+.feature-card.premium-preview, #lyraPremiumDialog .holo-panel { position:relative; isolation:isolate; overflow:hidden; }
+.feature-card.premium-preview { animation:none; background:linear-gradient(145deg,#34270e,#17130d 65%,#48320c); border-color:#e9bd45; }
+.lyra-fx3 { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; border-radius:inherit; }
+.feature-card.premium-preview > :not(.lyra-fx3), #lyraPremiumDialog .holo-panel > :not(.lyra-fx3) { position:relative; z-index:1; }
 #lyraPremiumDialog .holo-panel > .premium-close { position:absolute; }
-.lyra-gold-fx .gold-sweep { position:absolute; top:-50%; left:-65%; width:42%; height:200%; transform:rotate(22deg); background:linear-gradient(90deg,transparent,rgba(255,207,82,.05),rgba(255,239,175,.32),rgba(255,207,82,.05),transparent); animation:lyraSweep 3.6s linear infinite; }
-.lyra-gold-fx .gold-halo { position:absolute; inset:0; background:radial-gradient(ellipse at 50% 0%,rgba(255,195,65,.27),transparent 65%); animation:lyraHalo 2s ease-in-out infinite alternate; }
-.lyra-gold-fx .gold-star { position:absolute; width:var(--sz); height:var(--sz); background:#fff1b5; clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%); animation:lyraTwinkle var(--dur) ease-in-out var(--delay) infinite; }
-#lyraPremiumDialog .premium-crown, .premium-preview .feature-icon { animation:lyraCrownPulse 1.8s ease-in-out infinite; }
-@keyframes lyraSweep { 0% {left:-65%;opacity:0} 12% {opacity:1} 80% {opacity:1} 100% {left:140%;opacity:0} }
-@keyframes lyraHalo { from {opacity:.3} to {opacity:1} }
-@keyframes lyraTwinkle { 0%,100% {opacity:.12;transform:translateY(4px) scale(.45)} 45% {opacity:1;transform:translateY(-5px) scale(1.25)} }
-@keyframes lyraCrownPulse { 0%,100% {filter:drop-shadow(0 0 2px #ffc64a);transform:scale(1)} 50% {filter:drop-shadow(0 0 12px #ffdf77);transform:scale(1.08)} }
-@media (prefers-reduced-motion:reduce) { .lyra-gold-fx *, #lyraPremiumDialog .premium-crown, .premium-preview .feature-icon { animation:none !important; } }
+.lyra-fx3 .fx-glow { position:absolute; inset:-35%; background:radial-gradient(ellipse at 30% 35%,#ffbd3c55,transparent 55%); animation:lyraFx3Glow 3s ease-in-out infinite alternate; }
+.lyra-fx3 .fx-shine { position:absolute; inset:-30%; background:linear-gradient(110deg,transparent 36%,#ffda7820 43%,#fff4bc66 48%,#ffda7820 53%,transparent 60%); animation:lyraFx3Shine 3.8s linear infinite; }
+.lyra-fx3 .fx-star { position:absolute; width:var(--size); height:var(--size); background:#fff0ad; clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%); animation:lyraFx3Star var(--speed) ease-in-out var(--delay) infinite; }
+.feature-card.premium-preview .feature-icon, #lyraPremiumDialog .premium-crown { animation:lyraFx3Crown 1.8s ease-in-out infinite; }
+@keyframes lyraFx3Glow { from { transform:translate(-12%,0) scale(.85); opacity:.35; } to { transform:translate(16%,12%) scale(1.2); opacity:1; } }
+@keyframes lyraFx3Shine { 0% { transform:translateX(-110%); } 65%,100% { transform:translateX(110%); } }
+@keyframes lyraFx3Star { 0%,100% { opacity:.12; transform:translateY(5px) scale(.45); } 45% { opacity:1; transform:translateY(-7px) scale(1.3); } }
+@keyframes lyraFx3Crown { 0%,100% { filter:drop-shadow(0 0 2px #ffc64a); transform:scale(1); } 50% { filter:drop-shadow(0 0 12px #ffdf77); transform:scale(1.08); } }
+@media (prefers-reduced-motion:reduce) { .lyra-fx3 *, .feature-card.premium-preview .feature-icon, #lyraPremiumDialog .premium-crown { animation:none !important; } }
 </style>
-<script>
-(function(){
- document.querySelectorAll('.premium-preview, #lyraPremiumDialog .holo-panel').forEach(function(el){
-  if(el.querySelector('.lyra-gold-fx')) return;
-  const fx=document.createElement('div');fx.className='lyra-gold-fx';fx.setAttribute('aria-hidden','true');
-  fx.innerHTML='<span class="gold-halo"></span><span class="gold-sweep"></span>';
-  for(let i=0;i<20;i++){
-   const star=document.createElement('span');star.className='gold-star';
-   star.style.cssText='left:'+((i*37+9)%97)+'%;top:'+((i*53+11)%95)+'%;--sz:'+(5+i%4*3)+'px;--dur:'+(1.4+i%5*.35)+'s;--delay:'+(-i*.23)+'s';
-   fx.appendChild(star);
-  }
-  el.prepend(fx);
- });
-})();
-</script>
 </body>
 </html>
