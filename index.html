@@ -3751,37 +3751,20 @@
 @keyframes lyraGoldSpin { to { transform:rotate(360deg); } }
 @keyframes lyraGoldGlow { to { box-shadow:0 0 34px #e8b72e70,inset 0 0 24px #e8b72e25; } }
 @keyframes lyraCrown { 50% { transform:translateY(-3px); box-shadow:0 0 28px #ffd34baa; } }
-#lyraPremiumDialog { position:fixed; inset:0; margin:auto; height:fit-content; box-sizing:border-box; color:#f9e7b7; background:radial-gradient(ellipse at top,#503914,#17130e 65%); border:1px solid #e8bd54; border-radius:22px; padding:30px; width:min(480px,calc(100vw - 32px)); max-height:85vh; overflow:auto; box-shadow:0 0 55px #d5a33455; }
-/* Holograma: a janela se desdobra a partir do eixo horizontal. */
-#lyraPremiumDialog[open] { transform-origin:50% 50%; animation:lyraHoloOpen .8s ease-out both !important; }
-#lyraPremiumDialog[open].lyra-holo-closing { animation:lyraHoloClose .65s ease-in both !important; pointer-events:none; }
-#lyraPremiumDialog::after { content:""; position:absolute; left:0; right:0; top:50%; height:3px; pointer-events:none; background:#fff6cc; box-shadow:0 0 12px 4px #ffc857,0 0 28px 8px #e8ad39; opacity:0; }
-#lyraPremiumDialog[open]::after { animation:lyraHoloBeam .8s ease-out both; }
-#lyraPremiumDialog[open].lyra-holo-closing::after { animation:lyraHoloBeamClose .65s ease-in both; }
-@keyframes lyraHoloOpen {
-  0% { transform:scaleX(.05) scaleY(.006); opacity:0; }
-  20% { transform:scaleX(1) scaleY(.006); opacity:1; }
-  32% { transform:scaleX(1) scaleY(.012); opacity:1; }
-  85% { transform:scaleX(1) scaleY(1.02); opacity:1; }
-  100% { transform:scale(1); opacity:1; }
-}
-@keyframes lyraHoloClose {
-  0% { transform:scale(1); opacity:1; }
-  65% { transform:scaleX(1) scaleY(.012); opacity:1; }
-  80% { transform:scaleX(1) scaleY(.006); opacity:1; }
-  100% { transform:scaleX(.02) scaleY(.006); opacity:0; }
-}
-@keyframes lyraHoloBeam { 0% { opacity:0; } 15%,35% { opacity:1; } 70%,100% { opacity:0; } }
-@keyframes lyraHoloBeamClose { 0%,45% { opacity:0; } 70%,85% { opacity:1; } 100% { opacity:0; } }
+
+#lyraPremiumDialog { position:fixed; inset:0; margin:auto; width:min(480px,calc(100vw - 32px)); max-width:none; max-height:85vh; height:fit-content; padding:0; border:0; background:transparent; color:#f9e7b7; overflow:visible; box-sizing:border-box; }
+#lyraPremiumDialog:not([open]) { display:none; }
 #lyraPremiumDialog::backdrop { background:#08080dcc; backdrop-filter:blur(6px); }
+#lyraPremiumDialog .holo-panel { box-sizing:border-box; padding:30px; max-height:85vh; overflow:auto; background:radial-gradient(ellipse at top,#503914,#17130e 65%); border:1px solid #e8bd54; border-radius:22px; box-shadow:0 0 55px #d5a33455; transform-origin:center; }
+#lyraPremiumDialog .holo-beam { position:absolute; top:50%; left:50%; width:100%; height:3px; transform:translate(-50%,-50%); pointer-events:none; opacity:0; background:linear-gradient(90deg,transparent,#ffd467 12%,#fff9df 50%,#ffd467 88%,transparent); box-shadow:0 0 12px 3px #ffd467,0 0 28px 7px #e8ad39aa; border-radius:50%; }
 #lyraPremiumDialog h2 { color:#ffe08a; margin:12px 0; }
 #lyraPremiumDialog p { line-height:1.6; color:#f1dfb9; margin:12px 0; }
 #lyraPremiumDialog .premium-close { position:absolute; right:14px; top:12px; border:0; background:transparent; color:#ffe08a; font-size:24px; cursor:pointer; }
 #lyraPremiumDialog .premium-crown { font-size:36px; color:#ffd56a; display:inline-block; animation:lyraCrown 2.5s ease-in-out infinite; }
-@keyframes lyraModalIn { from { opacity:0; transform:translateY(10px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
-@media(prefers-reduced-motion:reduce) { .premium-preview,.premium-preview::before,.premium-preview .feature-icon,#lyraPremiumDialog[open],#lyraPremiumDialog .premium-crown,#lyraPremiumDialog[open].lyra-holo-closing,#lyraPremiumDialog[open]::after,#lyraPremiumDialog[open].lyra-holo-closing::after { animation:none; } }
+@media(prefers-reduced-motion:reduce) { .premium-preview,.premium-preview::before,.premium-preview .feature-icon,#lyraPremiumDialog .premium-crown { animation:none; } }
 </style>
 <dialog id="lyraPremiumDialog" aria-labelledby="lyraPremiumTitle">
+<div class="holo-panel">
 <button type="button" class="premium-close" aria-label="Fechar">&times;</button>
 <i class="fa-solid fa-crown premium-crown" aria-hidden="true"></i>
 <h2 id="lyraPremiumTitle">Lyra Premium — Em breve</h2>
@@ -3790,73 +3773,59 @@
 <p><strong>Lançamento:</strong> ainda não temos uma data definida. Fique de olho nas novidades!</p>
 <p>Tem uma sugestão de função para o Premium? Envie sua ideia no servidor oficial da Lyra no Discord. Sua sugestão pode ajudar a moldar o projeto.</p>
 <button type="button" class="premium-soon premium-close-bottom">Entendi</button>
+
+</div>
+<div class="holo-beam" aria-hidden="true"></div>
 </dialog>
 <script>
 (function(){
  const dialog=document.getElementById('lyraPremiumDialog');
  const trigger=document.getElementById('premiumOpen');
  if(!dialog||!trigger)return;
- let closing=false;
- function closePremium(){
-   if(!dialog.open||closing)return;
-   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){dialog.close();return;}
-   closing=true;
-   dialog.classList.add('lyra-holo-closing');
-   let timer;
-   const finish=()=>{
-     if(!closing)return;
-     closing=false;
-     clearTimeout(timer);
-     dialog.removeEventListener('animationend',onEnd);
-     dialog.close();
-     dialog.classList.remove('lyra-holo-closing');
-   };
-   const onEnd=e=>{if(e.target===dialog&&e.animationName==='lyraHoloShutdown')finish();};
-   dialog.addEventListener('animationend',onEnd);
-   timer=setTimeout(finish,1000);
+ const panel=dialog.querySelector('.holo-panel'), beam=dialog.querySelector('.holo-beam');
+ let busy=false, closing=false;
+ const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const line='inset(49.5% 0 49.5% 0)', full='inset(0% 0 0% 0)';
+ function animate(el,frames,duration){return el.animate(frames,{duration,easing:'linear',fill:'both'});}
+ async function play(opening){
+   if(reduced()||!panel.animate)return;
+   const panelFrames=opening?[
+     {clipPath:line,opacity:0,offset:0},{clipPath:line,opacity:1,offset:.28},
+     {clipPath:full,opacity:1,offset:.8},{clipPath:full,opacity:1,offset:1}
+   ]:[
+     {clipPath:full,opacity:1,offset:0},{clipPath:line,opacity:1,offset:.62},
+     {clipPath:line,opacity:0,offset:.98},{clipPath:line,opacity:0,offset:1}
+   ];
+   const beamFrames=opening?[
+     {transform:'translate(-50%,-50%) scaleX(0)',opacity:0,offset:0},
+     {transform:'translate(-50%,-50%) scaleX(1)',opacity:1,offset:.28},
+     {transform:'translate(-50%,-50%) scaleX(1)',opacity:1,offset:.38},
+     {transform:'translate(-50%,-50%) scaleX(1)',opacity:0,offset:.8},
+     {transform:'translate(-50%,-50%) scaleX(1)',opacity:0,offset:1}
+   ]:[
+     {transform:'translate(-50%,-50%) scaleX(1)',opacity:0,offset:0},
+     {transform:'translate(-50%,-50%) scaleX(1)',opacity:0,offset:.4},
+     {transform:'translate(-50%,-50%) scaleX(1)',opacity:1,offset:.62},
+     {transform:'translate(-50%,-50%) scaleX(0)',opacity:0,offset:1}
+   ];
+   const a=animate(panel,panelFrames,900), b=animate(beam,beamFrames,900);
+   await Promise.all([a.finished.catch(()=>{}),b.finished.catch(()=>{})]);
+   a.cancel(); b.cancel();
  }
- trigger.addEventListener('click',()=>{if(!dialog.open)dialog.showModal();});
+ async function openPremium(){
+   if(dialog.open||busy)return;
+   busy=true; dialog.showModal();
+   try{await play(true);}finally{busy=false;}
+ }
+ async function closePremium(){
+   if(!dialog.open||closing)return;
+   closing=true;
+   try{await play(false);}finally{dialog.close();closing=false;busy=false;trigger.focus();}
+ }
+ trigger.addEventListener('click',openPremium);
  dialog.querySelectorAll('.premium-close,.premium-close-bottom').forEach(b=>b.addEventListener('click',closePremium));
  dialog.addEventListener('cancel',e=>{e.preventDefault();closePremium();});
  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePremium();}});
-})();
-</script>
-
-<style>
-/* Fechamento holográfico: recolher a janela e apagar o feixe. */
-#lyraPremiumDialog[open].lyra-holo-closing {
- animation: lyraHoloShutdown 850ms linear both !important;
- pointer-events:none;
-}
-#lyraPremiumDialog[open].lyra-holo-closing::after {
- animation: lyraShutdownBeam 850ms linear both !important;
- left:0; right:0; top:50%; height:3px; opacity:1;
-}
-@keyframes lyraHoloShutdown {
- 0% { transform:scale(1); opacity:1; }
- 45% { transform:scale(1, .015); opacity:1; }
- 65% { transform:scale(1, .015); opacity:1; }
- 100% { transform:scale(.015, .015); opacity:0; }
-}
-@keyframes lyraShutdownBeam {
- 0%,25% { opacity:0; }
- 45%,65% { opacity:1; background:#fff9df; box-shadow:0 0 18px 8px #ffd36b; }
- 100% { opacity:0; }
-}
-@media(prefers-reduced-motion:reduce) {
- #lyraPremiumDialog[open].lyra-holo-closing { animation:none !important; }
-}
-</style>
-<script>
-// Garante que o fechamento aguarde a nova animação antes de fechar o dialog.
-(function(){
- const d=document.getElementById('lyraPremiumDialog');
- if(!d)return;
- d.addEventListener('animationend',e=>{
-   if(e.target===d && e.animationName==='lyraHoloShutdown' && d.open && d.classList.contains('lyra-holo-closing')){
-     d.close(); d.classList.remove('lyra-holo-closing');
-   }
- });
 })();
 </script>
 </body>
