@@ -1408,7 +1408,7 @@
                     <div class="feature-icon"><i class="fa-solid fa-crown"></i></div>
                     <h3>Lyra Premium</h3>
                     <p style="color:#f5dfab; margin-top:8px; line-height:1.5;">Lyra AI Avançada, criação de servidores profissionais e <span class="premium-redacted" aria-label="Novidades secretas">████████ ███████ ██████</span></p>
-                    <span class="premium-soon">Em breve</span>
+                    <button type="button" class="premium-soon" id="premiumOpen">Em breve</button>
                 </div>
             </div>
         </section>
@@ -3742,5 +3742,45 @@
 
         checkAuth();
     </script>
+<style>
+.premium-preview { position:relative; isolation:isolate; overflow:hidden; animation:lyraGoldGlow 3s ease-in-out infinite alternate; }
+.premium-preview::before { content:""; position:absolute; inset:-60%; z-index:-1; pointer-events:none; background:conic-gradient(transparent 0deg, transparent 270deg, #ffd65c55 310deg, transparent 340deg); animation:lyraGoldSpin 7s linear infinite; }
+.premium-preview .feature-icon { animation:lyraCrown 2.5s ease-in-out infinite; }
+.premium-soon { cursor:pointer; transition:transform .2s,box-shadow .2s; }
+.premium-soon:hover,.premium-soon:focus-visible { transform:translateY(-2px); box-shadow:0 0 18px #ffce55aa; }
+@keyframes lyraGoldSpin { to { transform:rotate(360deg); } }
+@keyframes lyraGoldGlow { to { box-shadow:0 0 34px #e8b72e70,inset 0 0 24px #e8b72e25; } }
+@keyframes lyraCrown { 50% { transform:translateY(-3px); box-shadow:0 0 28px #ffd34baa; } }
+#lyraPremiumDialog { box-sizing:border-box; color:#f9e7b7; background:radial-gradient(ellipse at top,#503914,#17130e 65%); border:1px solid #e8bd54; border-radius:22px; padding:30px; width:min(480px,calc(100vw - 32px)); max-height:85vh; overflow:auto; box-shadow:0 0 55px #d5a33455; }
+#lyraPremiumDialog[open] { animation:lyraModalIn .3s ease-out; }
+#lyraPremiumDialog::backdrop { background:#08080dcc; backdrop-filter:blur(6px); }
+#lyraPremiumDialog h2 { color:#ffe08a; margin:12px 0; }
+#lyraPremiumDialog p { line-height:1.6; color:#f1dfb9; margin:12px 0; }
+#lyraPremiumDialog .premium-close { position:absolute; right:14px; top:12px; border:0; background:transparent; color:#ffe08a; font-size:24px; cursor:pointer; }
+#lyraPremiumDialog .premium-crown { font-size:36px; color:#ffd56a; display:inline-block; animation:lyraCrown 2.5s ease-in-out infinite; }
+@keyframes lyraModalIn { from { opacity:0; transform:translateY(14px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media(prefers-reduced-motion:reduce) { .premium-preview,.premium-preview::before,.premium-preview .feature-icon,#lyraPremiumDialog[open],#lyraPremiumDialog .premium-crown { animation:none; } }
+</style>
+<dialog id="lyraPremiumDialog" aria-labelledby="lyraPremiumTitle">
+<button type="button" class="premium-close" aria-label="Fechar">&times;</button>
+<i class="fa-solid fa-crown premium-crown" aria-hidden="true"></i>
+<h2 id="lyraPremiumTitle">Lyra Premium — Em breve</h2>
+<p>O Premium ainda não está disponível! Estamos planejando novos recursos para a Lyra, como IA avançada e criação de servidores profissionais.</p>
+<p><strong>Pagamento:</strong> a previsão é oferecer pagamento via Pix. Os detalhes de compra e ativação serão divulgados quando o serviço estiver pronto. Nenhum pagamento está disponível agora.</p>
+<p><strong>Lançamento:</strong> ainda não temos uma data definida. Fique de olho nas novidades!</p>
+<p>Tem uma sugestão de função para o Premium? Envie sua ideia no servidor oficial da Lyra no Discord. Sua sugestão pode ajudar a moldar o projeto.</p>
+<button type="button" class="premium-soon premium-close-bottom">Entendi</button>
+</dialog>
+<script>
+(function(){
+ const dialog=document.getElementById('lyraPremiumDialog');
+ const trigger=document.getElementById('premiumOpen');
+ if(!dialog||!trigger)return;
+ trigger.addEventListener('click',()=>dialog.showModal());
+ dialog.querySelectorAll('.premium-close,.premium-close-bottom').forEach(b=>b.addEventListener('click',()=>dialog.close()));
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+})();
+</script>
+
 </body>
 </html>
