@@ -3811,9 +3811,9 @@
      dialog.close();
      dialog.classList.remove('lyra-holo-closing');
    };
-   const onEnd=e=>{if(e.target===dialog&&e.animationName==='lyraHoloClose')finish();};
+   const onEnd=e=>{if(e.target===dialog&&e.animationName==='lyraHoloShutdown')finish();};
    dialog.addEventListener('animationend',onEnd);
-   timer=setTimeout(finish,800);
+   timer=setTimeout(finish,1000);
  }
  trigger.addEventListener('click',()=>{if(!dialog.open)dialog.showModal();});
  dialog.querySelectorAll('.premium-close,.premium-close-bottom').forEach(b=>b.addEventListener('click',closePremium));
@@ -3822,5 +3822,42 @@
 })();
 </script>
 
+<style>
+/* Fechamento holográfico: recolher a janela e apagar o feixe. */
+#lyraPremiumDialog[open].lyra-holo-closing {
+ animation: lyraHoloShutdown 850ms linear both !important;
+ pointer-events:none;
+}
+#lyraPremiumDialog[open].lyra-holo-closing::after {
+ animation: lyraShutdownBeam 850ms linear both !important;
+ left:0; right:0; top:50%; height:3px; opacity:1;
+}
+@keyframes lyraHoloShutdown {
+ 0% { transform:scale(1); opacity:1; }
+ 45% { transform:scale(1, .015); opacity:1; }
+ 65% { transform:scale(1, .015); opacity:1; }
+ 100% { transform:scale(.015, .015); opacity:0; }
+}
+@keyframes lyraShutdownBeam {
+ 0%,25% { opacity:0; }
+ 45%,65% { opacity:1; background:#fff9df; box-shadow:0 0 18px 8px #ffd36b; }
+ 100% { opacity:0; }
+}
+@media(prefers-reduced-motion:reduce) {
+ #lyraPremiumDialog[open].lyra-holo-closing { animation:none !important; }
+}
+</style>
+<script>
+// Garante que o fechamento aguarde a nova animação antes de fechar o dialog.
+(function(){
+ const d=document.getElementById('lyraPremiumDialog');
+ if(!d)return;
+ d.addEventListener('animationend',e=>{
+   if(e.target===d && e.animationName==='lyraHoloShutdown' && d.open && d.classList.contains('lyra-holo-closing')){
+     d.close(); d.classList.remove('lyra-holo-closing');
+   }
+ });
+})();
+</script>
 </body>
 </html>
