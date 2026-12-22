@@ -1312,7 +1312,7 @@
 
 
 /* Editor de mensagens: área de trabalho ampla, sem alterar os demais painéis. */
-#embedEditorView { position:fixed; inset:4vh 3vw; z-index:1000; overflow:auto; background:#11141c; border:1px solid #394057; border-radius:16px; padding:24px; box-shadow:0 0 0 100vmax rgba(0,0,0,.72); }
+#embedEditorView { position:fixed; inset:4vh 3vw; width:auto; height:auto; max-width:none; max-height:none; box-sizing:border-box; z-index:1000; overflow:auto; background:#11141c; border:1px solid #394057; border-radius:16px; padding:24px; box-shadow:0 0 0 100vmax rgba(0,0,0,.72); }
 #embedEditorView .sapphire-composer-card { padding:20px; }
 #embedEditorView .sapphire-block { padding:20px; }
 #embedEditorView .form-group { margin-bottom:16px; }
@@ -3034,6 +3034,11 @@
             const listView = document.getElementById('embedListView');
             const editorView = document.getElementById('embedEditorView');
             if (listView) listView.style.display = isEmbedEditorOpen ? 'none' : 'block';
+            // O editor precisa ficar fora dos painéis animados: transform/will-change
+            // dos ancestrais altera o referencial de position: fixed.
+            if (editorView && isEmbedEditorOpen && editorView.parentElement !== document.body) {
+                document.body.appendChild(editorView);
+            }
             if (editorView) editorView.style.display = isEmbedEditorOpen ? 'block' : 'none';
             if (isEmbedEditorOpen) {
                 const emb = getActiveCustomEmbed();
