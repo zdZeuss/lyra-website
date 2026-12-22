@@ -1310,6 +1310,21 @@
         .premium-redacted { color:#c8a956; letter-spacing:2px; user-select:none; }
         @media(max-width:850px) { .config-layout { grid-template-columns:minmax(0,1fr); } }
 
+
+/* Editor de mensagens: área de trabalho ampla, sem alterar os demais painéis. */
+#embedEditorView { position:fixed; inset:4vh 3vw; z-index:1000; overflow:auto; background:#11141c; border:1px solid #394057; border-radius:16px; padding:24px; box-shadow:0 0 0 100vmax rgba(0,0,0,.72); }
+#embedEditorView .sapphire-composer-card { padding:20px; }
+#embedEditorView .sapphire-block { padding:20px; }
+#embedEditorView .form-group { margin-bottom:16px; }
+#embedEditorView .form-control, #embedEditorView .form-textarea, #embedEditorView .form-select { width:100%; }
+#embedEditorView .sapphire-tabs-bar { position:sticky; top:-20px; z-index:2; background:#16171d; padding:10px 0; }
+#embedEditorView .sapphire-tab-btn { font-size:.95rem; padding:12px 16px; }
+#embedEditorView small { color:#aeb6c6; }
+.lyra-mention-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; align-items:center; }
+.lyra-mention-row > input, .lyra-mention-row > select { flex:1; min-width:140px; }
+.lyra-extra { border:1px solid #394057; border-radius:10px; padding:16px; margin-top:12px; }
+.lyra-extra textarea { min-height:100px; }
+@media(max-width:700px) { #embedEditorView { inset:1vh 1vw; padding:12px; } #embedEditorView .sapphire-composer-card,#embedEditorView .sapphire-block { padding:12px; } }
 </style>
 </head>
 <body>
@@ -1957,6 +1972,7 @@
                                         </div>
                                     </div>
                                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                        <button type="button" class="btn-save" onclick="saveCurrentGuildConfig()"><i class="fa-solid fa-floppy-disk"></i> Salvar template</button>
                                         <button type="button" class="btn-secondary" onclick="duplicateCurrentCustomEmbed()"><i class="fa-regular fa-copy"></i> Duplicar</button>
                                         <button type="button" class="btn-secondary" onclick="deleteCurrentCustomEmbed()" style="border-color:rgba(248,113,113,0.4); color:#fca5a5;"><i class="fa-solid fa-trash"></i> Excluir</button>
                                     </div>
@@ -1964,11 +1980,11 @@
 
                                 <div class="sapphire-composer-card">
                                     <div class="sapphire-tabs-bar">
-                                        <button type="button" class="sapphire-tab-btn active" data-emod="mensagem" onclick="switchEmbedStudioTab('mensagem')"><i class="fa-solid fa-align-left"></i> Mensagem &amp; Embed</button>
+                                        <button type="button" class="sapphire-tab-btn active" data-emod="mensagem" onclick="switchEmbedStudioTab('mensagem')"><i class="fa-solid fa-align-left"></i> Mensagem e embeds</button>
                                         <button type="button" class="sapphire-tab-btn" data-emod="campos" onclick="switchEmbedStudioTab('campos')"><i class="fa-solid fa-table-cells-large"></i> Campos</button>
-                                        <button type="button" class="sapphire-tab-btn" data-emod="midia" onclick="switchEmbedStudioTab('midia')"><i class="fa-regular fa-image"></i> Autor, Imagens &amp; Rodapé</button>
-                                        <button type="button" class="sapphire-tab-btn" data-emod="componentes" onclick="switchEmbedStudioTab('componentes')"><i class="fa-solid fa-mouse-pointer"></i> Botões &amp; Menu</button>
-                                        <button type="button" class="sapphire-tab-btn" data-emod="enviar" onclick="switchEmbedStudioTab('enviar')"><i class="fa-solid fa-paper-plane"></i> Enviar / Editar</button>
+                                        <button type="button" class="sapphire-tab-btn" data-emod="midia" onclick="switchEmbedStudioTab('midia')"><i class="fa-regular fa-image"></i> Autor, imagens e rodapé</button>
+                                        <button type="button" class="sapphire-tab-btn" data-emod="componentes" onclick="switchEmbedStudioTab('componentes')"><i class="fa-solid fa-mouse-pointer"></i> Botões e menu</button>
+                                        <button type="button" class="sapphire-tab-btn" data-emod="enviar" onclick="switchEmbedStudioTab('enviar')"><i class="fa-solid fa-paper-plane"></i> Enviar ou editar</button>
                                     </div>
 
                                     <div id="emod-mensagem" class="emod-pane">
@@ -1998,15 +2014,26 @@
                                             <div class="form-group" style="margin-bottom:0;">
                                                 <label>Descrição</label>
                                                 <textarea id="embedDescInput" class="form-textarea" style="min-height:105px;" placeholder="Descrição do embed..." oninput="syncEmbedField('description', this.value)"></textarea>
+                                                <small>Para exibir uma menção no embed, use &lt;@ID&gt; (usuário) &lt;@&amp;ID&gt; (cargo) ou &lt;#ID&gt; (canal). Para notificar, use o texto da mensagem acima.</small>
                                             </div>
                                         </div>
+                                    </div>
+
+                                    <div id="embedExtraControls" class="sapphire-block">
+                                        <div class="sapphire-block-head"><div><h4>Embeds do template</h4><small>O primeiro embed é editado acima. Adicione até 9 extras na ordem de envio.</small></div>
+                                        <button type="button" class="btn-secondary" onclick="addExtraEmbed()">+ Adicionar embed</button></div>
+                                        <div id="extraEmbedEditors"></div>
+                                    </div>
+                                    <div id="embedMentionTools" class="sapphire-block">
+                                        <h4>Menções</h4><small>Escolha o tipo, informe o ID e selecione onde inserir. Usuários: &lt;@ID&gt;; cargos: &lt;@&amp;ID&gt;; canais: &lt;#ID&gt;. Menções dentro de embeds não notificam. No texto da mensagem, notificações dependem das permissões do Discord. Canais são referências, não notificações.</small>
+                                        <div class="lyra-mention-row"><select id="mentionKind" class="form-select"><option value="user">Usuário</option><option value="role">Cargo</option><option value="channel">Canal</option></select><select id="mentionTarget" class="form-select" aria-label="Destino da menção"><option value="content">Texto da mensagem</option><option value="description">Descrição do primeiro embed</option></select><input id="mentionId" class="form-control" placeholder="ID do usuário, cargo ou canal"><button type="button" class="btn-secondary" onclick="insertLyraMention()">Inserir no texto</button></div>
                                     </div>
 
                                     <div id="emod-campos" class="emod-pane" style="display:none;">
                                         <div class="sapphire-block">
                                             <div class="sapphire-block-head">
                                                 <div>
-                                                    <h4 style="margin:0; font-size:0.95rem;">Campos (Fields)</h4>
+                                                    <h4 style="margin:0; font-size:0.95rem;">Campos do primeiro embed</h4>
                                                     <small style="color:#9ca3af;">Até 25 campos. Marque "Em linha" para agrupar lado a lado.</small>
                                                 </div>
                                                 <button type="button" class="btn-secondary" onclick="addEmbedField()"><i class="fa-solid fa-plus"></i> Adicionar Campo</button>
@@ -2991,6 +3018,7 @@
 
         function switchEmbedStudioTab(tabName) {
             activeEmbedStudioTab = tabName;
+            ['embedExtraControls','embedMentionTools'].forEach(id => { const el=document.getElementById(id); if(el) el.style.display=tabName==='mensagem'?'block':'none'; });
             document.querySelectorAll('.sapphire-tab-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.emod === tabName);
             });
@@ -3177,6 +3205,7 @@
             document.getElementById('addSelectOptBtn').style.display = smEnabled ? 'inline-flex' : 'none';
             document.getElementById('embedSelectPlaceholderInput').value = emb.selectMenu?.placeholder || 'Escolha uma opção...';
 
+            renderExtraEmbeds();
             renderEmbedFieldsEditor();
             renderEmbedButtonsEditor();
             renderEmbedSelectOptionsEditor();
@@ -3464,6 +3493,49 @@
             }).join('');
         }
 
+        function addExtraEmbed() {
+            const t=getActiveCustomEmbed(); t.extraEmbeds=Array.isArray(t.extraEmbeds)?t.extraEmbeds:[];
+            if(t.extraEmbeds.length>=9) return showToast('Limite de 10 embeds por mensagem.');
+            t.extraEmbeds.push({title:'Novo embed',description:'',color:'#a855f7',titleUrl:'',authorName:'',authorIconUrl:'',imageUrl:'',thumbnailUrl:'',footerText:'',footerIconUrl:'',fields:[]});
+            renderExtraEmbeds(); renderEmbedLivePreview();
+        }
+        function changeExtraEmbed(i,key,value) {
+            const e=getActiveCustomEmbed().extraEmbeds?.[i]; if(!e)return;
+            e[key]=value; renderEmbedLivePreview();
+        }
+        function removeExtraEmbed(i) { getActiveCustomEmbed().extraEmbeds.splice(i,1); renderExtraEmbeds(); renderEmbedLivePreview(); }
+        function duplicateExtraEmbed(i) {
+            const a=getActiveCustomEmbed().extraEmbeds; if(!a || a.length>=9)return showToast('Limite de 10 embeds por mensagem.');
+            a.splice(i+1,0,JSON.parse(JSON.stringify(a[i]))); renderExtraEmbeds(); renderEmbedLivePreview();
+        }
+        function addExtraField(i) {
+            const e=getActiveCustomEmbed().extraEmbeds[i]; e.fields=e.fields||[];
+            if(e.fields.length>=25)return showToast('Limite de 25 campos por embed.');
+            e.fields.push({name:'Novo campo',value:'Conteúdo',inline:false}); renderExtraEmbeds(); renderEmbedLivePreview();
+        }
+        function updateExtraField(i,j,key,value) { const f=getActiveCustomEmbed().extraEmbeds?.[i]?.fields?.[j]; if(f){f[key]=value;renderEmbedLivePreview();} }
+        function removeExtraField(i,j) { getActiveCustomEmbed().extraEmbeds[i].fields.splice(j,1);renderExtraEmbeds();renderEmbedLivePreview(); }
+        function renderExtraEmbeds() {
+            const box=document.getElementById('extraEmbedEditors'); if(!box)return;
+            const a=getActiveCustomEmbed().extraEmbeds||[];
+            const labels=[['title','Título'],['titleUrl','Link do título'],['description','Descrição'],['authorName','Nome do autor'],['authorIconUrl','Ícone do autor (URL)'],['imageUrl','Imagem (URL)'],['thumbnailUrl','Miniatura (URL)'],['footerText','Texto do rodapé'],['footerIconUrl','Ícone do rodapé (URL)']];
+            box.innerHTML=a.map((e,i)=>`<div class="lyra-extra"><div class="sapphire-block-head"><strong>Embed ${i+2}</strong><div><button type="button" class="btn-secondary" onclick="duplicateExtraEmbed(${i})">Duplicar</button> <button type="button" class="btn-secondary" onclick="removeExtraEmbed(${i})">Excluir</button></div></div>
+            ${labels.map(([key,label])=>`<div class="form-group"><label>${label}</label>${key==='description'?`<textarea class="form-textarea" maxlength="4096" oninput="changeExtraEmbed(${i},'${key}',this.value)">${escapeHtmlAttr(e[key])}</textarea>`:`<input class="form-control" value="${escapeHtmlAttr(e[key])}" oninput="changeExtraEmbed(${i},'${key}',this.value)">`}</div>`).join('')}
+            <label>Cor</label><input type="color" class="form-control" value="${escapeHtmlAttr(e.color||'#a855f7')}" oninput="changeExtraEmbed(${i},'color',this.value)">
+            <div class="sapphire-block-head"><strong>Campos deste embed</strong><button type="button" class="btn-secondary" onclick="addExtraField(${i})">+ Campo</button></div>
+            ${(e.fields||[]).map((f,j)=>`<div class="lyra-extra"><label>Nome do campo</label><input class="form-control" maxlength="256" value="${escapeHtmlAttr(f.name)}" oninput="updateExtraField(${i},${j},'name',this.value)"><label>Conteúdo</label><textarea class="form-textarea" maxlength="1024" oninput="updateExtraField(${i},${j},'value',this.value)">${escapeHtmlAttr(f.value)}</textarea><label><input type="checkbox" ${f.inline?'checked':''} onchange="updateExtraField(${i},${j},'inline',this.checked)"> Em linha</label> <button type="button" class="btn-secondary" onclick="removeExtraField(${i},${j})">Excluir campo</button></div>`).join('')}</div>`).join('');
+        }
+        function insertLyraMention() {
+            const id=document.getElementById('mentionId').value.trim();
+            if(!/^\d{17,20}$/.test(id))return showToast('Informe um ID válido do Discord.');
+            const kind=document.getElementById('mentionKind').value;
+            const target=document.getElementById('mentionTarget').value;
+            const input=document.getElementById(target==='description'?'embedDescInput':'embedContentInput');
+            const mention=kind==='role'?`<@&${id}>`:kind==='channel'?`<#${id}>`:`<@${id}>`;
+            if(input.value.length-(input.selectionEnd-input.selectionStart)+mention.length>input.maxLength && input.maxLength>0)return showToast('Limite de caracteres atingido.');
+            input.setRangeText(mention,input.selectionStart,input.selectionEnd,'end');
+            syncEmbedField(target,input.value); input.focus();
+        }
         function renderEmbedLivePreview() {
             const emb = getActiveCustomEmbed();
             const contentEl = document.getElementById('previewEmbedContent');
@@ -3570,6 +3642,17 @@
                 }
             }
 
+            document.querySelectorAll('.lyra-preview-extra').forEach(el=>el.remove());
+            if(cardEl) (emb.extraEmbeds||[]).forEach(e=>{
+                const clone=cardEl.cloneNode(false); clone.removeAttribute('id'); clone.classList.add('lyra-preview-extra'); clone.style.borderLeftColor=e.color||'#a855f7';
+                const add=(tag,cls,val)=>{if(!val)return;const n=document.createElement(tag);n.className=cls;n.textContent=val;clone.appendChild(n);};
+                add('div','discord-embed-author',e.authorName); add('div','discord-embed-title',e.title); add('div','discord-embed-desc',e.description);
+                for(const f of e.fields||[])add('div','discord-embed-field',`${f.name||''}\n${f.value||''}`);
+                for(const [key,cls] of [['thumbnailUrl','discord-embed-thumb'],['imageUrl','discord-embed-image']]) if(/^https?:\/\//i.test(e[key]||'')){const img=document.createElement('img');img.className=cls;img.src=e[key];clone.appendChild(img);}
+                add('div','discord-embed-footer',e.footerText); cardEl.parentNode.insertBefore(clone,cardEl.nextSibling);
+            });
+            // Keep preview in the same order as the Discord message.
+            if(cardEl){const extras=[...document.querySelectorAll('.lyra-preview-extra')];let prev=cardEl;for(const el of extras){prev.after(el);prev=el;}}
             if (compWrap) {
                 let htmlComp = '';
                 if (Array.isArray(emb.buttons) && emb.buttons.length > 0) {
