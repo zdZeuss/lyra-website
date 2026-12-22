@@ -3559,10 +3559,35 @@
             const count = e => [e.title,e.description,e.authorName,e.footerText,...(Array.isArray(e.fields)?e.fields:[]).flatMap(f=>[f.name,f.value])].reduce((n,v)=>n+String(v||'').length,0);
             return count(emb)+(Array.isArray(emb.extraEmbeds)?emb.extraEmbeds:[]).reduce((n,e)=>n+count(e),0);
         }
+        // Discord allows 6000 characters across all embeds in ONE message.
+        // Preserve embed order and send oversized templates as consecutive messages.
+        function splitEmbedMessages(emb) {
+            const clone = x => JSON.parse(JSON.stringify(x));
+            const count = e => embedCharacterCount({...e, extraEmbeds: []});
+            const main = clone(emb), extras = main.extraEmbeds || [];
+            delete main.extraEmbeds;
+            const all = [main, ...extras], groups = [];
+            let group = [], total = 0;
+            for (const item of all) {
+                const n = count(item);
+                if (n > 6000) throw new Error('Um embed individual excede 6000 caracteres. Divida seu conteúdo antes de enviar.');
+                if (group.length && (total + n > 6000 || group.length >= 10)) {
+                    groups.push(group); group = []; total = 0;
+                }
+                group.push(item); total += n;
+            }
+            if (group.length) groups.push(group);
+            return groups.map((items, i) => ({
+                ...items[0], id: emb.id,
+                content: i === 0 ? (emb.content || '') : '',
+                buttons: i === groups.length - 1 ? (emb.buttons || []) : [],
+                selectMenu: i === groups.length - 1 ? emb.selectMenu : {enabled:false},
+                extraEmbeds: items.slice(1)
+            }));
+        }
         function validateEmbedTotal(emb) {
-            const n=embedCharacterCount(emb);
-            if(n>6000){showToast('Os embeds somam '+n+'/6000 caracteres. Reduza o conteúdo antes de enviar.');return false;}
-            return true;
+            try { splitEmbedMessages(emb); return true; }
+            catch (err) { showToast(err.message); return false; }
         }
         function renderEmbedLivePreview() {
             const emb = getActiveCustomEmbed();
@@ -3683,7 +3708,7 @@
             if(cardEl){const extras=[...document.querySelectorAll('.lyra-preview-extra')];let prev=cardEl;for(const el of extras){prev.after(el);prev=el;}}
             let counter=document.getElementById('lyraEmbedTotalCounter');
             if(!counter && cardEl && cardEl.parentNode){counter=document.createElement('div');counter.id='lyraEmbedTotalCounter';counter.style.cssText='font-size:12px;margin:8px 0;color:#b5bac1';cardEl.parentNode.insertBefore(counter,cardEl);}
-            if(counter){const n=embedCharacterCount(emb);counter.textContent='Total dos embeds: '+n+' / 6000 caracteres'+(n>6000?' — limite excedido':'');counter.style.color=n>6000?'#f87171':n>=5500?'#fbbf24':'#b5bac1';}
+            if(counter){const n=embedCharacterCount(emb);counter.textContent='Total dos embeds: '+n+' / 6000 caracteres'+(n>6000?' — '+(()=>{try{return 'envio dividido em '+splitEmbedMessages(emb).length+' mensagens';}catch{return 'revise os limites de cada embed';}})():'');counter.style.color=n>6000?'#f87171':n>=5500?'#fbbf24':'#b5bac1';}
             if (compWrap) {
                 let htmlComp = '';
                 if (Array.isArray(emb.buttons) && emb.buttons.length > 0) {
@@ -3701,41 +3726,47 @@
             }
         }
 
+        let lyraEmbedSending = false;
         async function sendCustomEmbedNow() {
-            if (!currentGuildId) return;
+            if (!currentGuildId || lyraEmbedSending) return;
             const emb = getActiveCustomEmbed();
             if (!validateEmbedTotal(emb)) return;
             const channelId = document.getElementById('embedTargetChannelId')?.value || emb.channelId;
             if (!channelId) return showToast('Escolha um canal de destino primeiro.');
+            const parts = splitEmbedMessages(emb);
+            if (parts.length > 1 && !confirm('Este template será enviado em '+parts.length+' mensagens consecutivas, na ordem dos embeds. Continuar?')) return;
             emb.channelId = channelId;
-
-            await saveCurrentGuildConfig(true);
-            const res = await fetch(`/api/guild/${currentGuildId}/embeds/send`, {
-                method: 'POST',
-                headers: apiHeaders({ 'Content-Type': 'application/json' }),
-                body: JSON.stringify({ channelId, embed: emb })
-            });
-            const data = await res.json();
-            if (res.ok && data.ok) {
-                if (Array.isArray(data.customEmbeds)) {
-                    customEmbedsList = data.customEmbeds;
-                    if (guildConfigState) guildConfigState.customEmbeds = data.customEmbeds;
+            const guildId = currentGuildId;
+            let sent = 0, firstId = '';
+            lyraEmbedSending = true;
+            try {
+                await saveCurrentGuildConfig(true);
+                for (const part of parts) {
+                    const res = await fetch(`/api/guild/${guildId}/embeds/send`, {
+                        method: 'POST', headers: apiHeaders({'Content-Type':'application/json'}),
+                        body: JSON.stringify({channelId, embed:part})
+                    });
+                    const data = await res.json().catch(()=>({}));
+                    if (!res.ok || !data.ok) throw new Error(data.error || 'Falha no envio.');
+                    sent++;
+                    if (!firstId) firstId = data.messageId || '';
                 }
-                if (data.messageId) {
-                    emb.lastMessageId = data.messageId;
-                    emb.lastChannelId = channelId;
-                    document.getElementById('embedEditMessageIdInput').value = data.messageId;
+                if (firstId) {
+                    emb.lastMessageId = firstId; emb.lastChannelId = channelId;
+                    const input = document.getElementById('embedEditMessageIdInput');
+                    if (input) input.value = firstId;
                 }
-                showToast(data.message || 'Embed enviado no Discord!');
-            } else {
-                showToast(data.error || 'Falha ao enviar embed.');
-            }
+                showToast('Enviado com sucesso: '+sent+' mensagem(ns).');
+            } catch (err) {
+                showToast('Envio interrompido após '+sent+'/'+parts.length+' mensagens. '+err.message+' Confira o canal antes de reenviar.');
+            } finally { lyraEmbedSending = false; }
         }
 
         async function editCustomEmbedNow() {
             if (!currentGuildId) return;
             const emb = getActiveCustomEmbed();
             if (!validateEmbedTotal(emb)) return;
+            if (splitEmbedMessages(emb).length > 1) return showToast('Este template ocupa várias mensagens. A edição de uma única mensagem não pode aplicá-lo; envie como novo template.');
             const channelId = document.getElementById('embedTargetChannelId')?.value || emb.channelId;
             const messageId = (document.getElementById('embedEditMessageIdInput')?.value || emb.lastMessageId || '').trim();
             if (!channelId || !messageId) {
