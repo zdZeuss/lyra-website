@@ -1290,6 +1290,36 @@ async function handleSendTicketPanel(req, res) {
     res.json({ ok: true, message: 'Painel de tickets enviado com sucesso no Discord!' });
 }
 
+// Envio de templates do dashboard para a Lyra Light.
+async function handleEmbedDelivery(req, res) {
+    const sess = getSessionFromReq(req);
+    if (!sess) return res.status(401).json({error:'Não autenticado.'});
+    const {guildId} = req.params;
+    const {channelId, messageId, embed} = req.body || {};
+    if (!/^\d{17,20}$/.test(String(guildId)) || !/^\d{17,20}$/.test(String(channelId)) || !embed || typeof embed !== 'object') return res.status(400).json({error:'Servidor, canal ou template inválido.'});
+    const editing = req.method === 'PATCH';
+    if (editing && !/^\d{17,20}$/.test(String(messageId))) return res.status(400).json({error:'ID da mensagem inválido.'});
+    try {
+        const guildsRes = await fetch('https://discord.com/api/v10/users/@me/guilds', {headers:{Authorization:`Bearer ${sess.accessToken}`}});
+        const guilds = await guildsRes.json();
+        const guild = Array.isArray(guilds) && guilds.find(g=>g.id===guildId);
+        const perms = BigInt(guild?.permissions || 0);
+        if (!guild || !(guild.owner || (perms & 8n) || (perms & 32n))) return res.status(403).json({error:'Sem permissão neste servidor.'});
+        const bridgeUrl = process.env.BRIDGE_URL?.trim();
+        const secret = process.env.BRIDGE_SECRET?.trim();
+        if (!bridgeUrl || !secret) return res.status(503).json({error:'Ponte da Lyra Light não configurada.'});
+        const response = await fetch(`${bridgeUrl.replace(/\/$/, '')}/api/bridge/embeds/${editing?'edit':'send'}`, {
+            method:editing?'PATCH':'POST', headers:{'Content-Type':'application/json','x-bridge-secret':secret},
+            body:JSON.stringify({guildId,channelId,messageId,embed})
+        });
+        const data = await response.json().catch(()=>({}));
+        if (!response.ok) return res.status(502).json({error:data.error || 'Falha na Lyra Light.'});
+        return res.json({...data,ok:true,message:editing?'Mensagem editada!':'Mensagem enviada!'});
+    } catch (err) { return res.status(500).json({error:'Falha ao enviar o template.'}); }
+}
+app.post('/api/guild/:guildId/embeds/send', handleEmbedDelivery);
+app.patch('/api/guild/:guildId/embeds/edit', handleEmbedDelivery);
+
 app.post('/api/guild/:guildId/tickets/send-panel', handleSendTicketPanel);
 app.post('/api/guilds/:guildId/tickets/deploy', handleSendTicketPanel);
 
