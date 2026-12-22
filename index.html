@@ -3541,6 +3541,29 @@
             input.setRangeText(mention,input.selectionStart,input.selectionEnd,'end');
             syncEmbedField(target,input.value); input.focus();
         }
+        function formatDiscordPreview(value) {
+            const raw = String(value || '');
+            const tokens = [];
+            const keep = html => { const key = '\uE000' + tokens.length + '\uE001'; tokens.push(html); return key; };
+            const esc = str => String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+            let text = raw.replace(/```(?:[\w+-]*\n)?([\s\S]*?)```/g, (_, code) => keep('<pre style="white-space:pre-wrap;background:#202225;padding:8px;border-radius:4px">'+esc(code)+'</pre>'));
+            text = text.replace(/`([^`\n]+)`/g, (_, code) => keep('<code style="background:#202225;padding:1px 3px;border-radius:3px">'+esc(code)+'</code>'));
+            text = text.replace(/<(@&|@!?|#)(\d+)>/g, (_, type, id) => keep('<span style="color:#c9cdfb;background:#41466b;border-radius:3px;padding:0 2px">'+(type==='#'?'#':'@')+id+'</span>'));
+            text = esc(text);
+            text = text.replace(/^### (.+)$/gm,'<strong style="font-size:1.1em">$1</strong>').replace(/^## (.+)$/gm,'<strong style="font-size:1.25em">$1</strong>').replace(/^# (.+)$/gm,'<strong style="font-size:1.4em">$1</strong>');
+            text = text.replace(/\*\*\*([^\n]+?)\*\*\*/g,'<strong><em>$1</em></strong>').replace(/\*\*([^\n]+?)\*\*/g,'<strong>$1</strong>').replace(/__([^\n]+?)__/g,'<u>$1</u>').replace(/~~([^\n]+?)~~/g,'<s>$1</s>').replace(/\*([^*\n]+?)\*/g,'<em>$1</em>');
+            text = text.replace(/\uE000(\d+)\uE001/g, (_, i) => tokens[Number(i)] || '');
+            return text;
+        }
+        function embedCharacterCount(emb) {
+            const count = e => [e.title,e.description,e.authorName,e.footerText,...(Array.isArray(e.fields)?e.fields:[]).flatMap(f=>[f.name,f.value])].reduce((n,v)=>n+String(v||'').length,0);
+            return count(emb)+(Array.isArray(emb.extraEmbeds)?emb.extraEmbeds:[]).reduce((n,e)=>n+count(e),0);
+        }
+        function validateEmbedTotal(emb) {
+            const n=embedCharacterCount(emb);
+            if(n>6000){showToast('Os embeds somam '+n+'/6000 caracteres. Reduza o conteúdo antes de enviar.');return false;}
+            return true;
+        }
         function renderEmbedLivePreview() {
             const emb = getActiveCustomEmbed();
             const contentEl = document.getElementById('previewEmbedContent');
@@ -3560,7 +3583,7 @@
 
             if (contentEl) {
                 if (emb.content && emb.content.trim()) {
-                    contentEl.textContent = emb.content;
+                    contentEl.innerHTML = formatDiscordPreview(emb.content);
                     contentEl.style.display = 'block';
                 } else {
                     contentEl.style.display = 'none';
@@ -3596,7 +3619,7 @@
                 }
             }
             if (descEl) {
-                descEl.textContent = emb.description || '';
+                descEl.innerHTML = formatDiscordPreview(emb.description || '');
                 descEl.style.display = emb.description ? 'block' : 'none';
             }
 
@@ -3607,7 +3630,7 @@
                     fieldsEl.innerHTML = fields.map(f => `
                         <div class="discord-embed-field ${f.inline ? 'inline' : ''}">
                             <div class="discord-embed-field-name">${escapeHtmlAttr(f.name || 'Campo')}</div>
-                            <div class="discord-embed-field-val">${escapeHtmlAttr(f.value || '')}</div>
+                            <div class="discord-embed-field-val">${formatDiscordPreview(f.value || '')}</div>
                         </div>
                     `).join('');
                 } else {
@@ -3650,7 +3673,7 @@
             document.querySelectorAll('.lyra-preview-extra').forEach(el=>el.remove());
             if(cardEl) (emb.extraEmbeds||[]).forEach(e=>{
                 const clone=cardEl.cloneNode(false); clone.removeAttribute('id'); clone.classList.add('lyra-preview-extra'); clone.style.borderLeftColor=e.color||'#a855f7';
-                const add=(tag,cls,val)=>{if(!val)return;const n=document.createElement(tag);n.className=cls;n.textContent=val;clone.appendChild(n);};
+                const add=(tag,cls,val)=>{if(!val)return;const n=document.createElement(tag);n.className=cls;n.innerHTML=formatDiscordPreview(val);clone.appendChild(n);};
                 add('div','discord-embed-author',e.authorName); add('div','discord-embed-title',e.title); add('div','discord-embed-desc',e.description);
                 for(const f of e.fields||[])add('div','discord-embed-field',`${f.name||''}\n${f.value||''}`);
                 for(const [key,cls] of [['thumbnailUrl','discord-embed-thumb'],['imageUrl','discord-embed-image']]) if(/^https?:\/\//i.test(e[key]||'')){const img=document.createElement('img');img.className=cls;img.src=e[key];clone.appendChild(img);}
@@ -3658,6 +3681,9 @@
             });
             // Keep preview in the same order as the Discord message.
             if(cardEl){const extras=[...document.querySelectorAll('.lyra-preview-extra')];let prev=cardEl;for(const el of extras){prev.after(el);prev=el;}}
+            let counter=document.getElementById('lyraEmbedTotalCounter');
+            if(!counter && cardEl && cardEl.parentNode){counter=document.createElement('div');counter.id='lyraEmbedTotalCounter';counter.style.cssText='font-size:12px;margin:8px 0;color:#b5bac1';cardEl.parentNode.insertBefore(counter,cardEl);}
+            if(counter){const n=embedCharacterCount(emb);counter.textContent='Total dos embeds: '+n+' / 6000 caracteres'+(n>6000?' — limite excedido':'');counter.style.color=n>6000?'#f87171':n>=5500?'#fbbf24':'#b5bac1';}
             if (compWrap) {
                 let htmlComp = '';
                 if (Array.isArray(emb.buttons) && emb.buttons.length > 0) {
@@ -3678,6 +3704,7 @@
         async function sendCustomEmbedNow() {
             if (!currentGuildId) return;
             const emb = getActiveCustomEmbed();
+            if (!validateEmbedTotal(emb)) return;
             const channelId = document.getElementById('embedTargetChannelId')?.value || emb.channelId;
             if (!channelId) return showToast('Escolha um canal de destino primeiro.');
             emb.channelId = channelId;
@@ -3708,6 +3735,7 @@
         async function editCustomEmbedNow() {
             if (!currentGuildId) return;
             const emb = getActiveCustomEmbed();
+            if (!validateEmbedTotal(emb)) return;
             const channelId = document.getElementById('embedTargetChannelId')?.value || emb.channelId;
             const messageId = (document.getElementById('embedEditMessageIdInput')?.value || emb.lastMessageId || '').trim();
             if (!channelId || !messageId) {
