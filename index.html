@@ -1994,12 +1994,12 @@
                                                 <input type="text" id="embedNameInput" class="form-control" maxlength="80" placeholder="Ex.: regras / boas-vindas" oninput="syncEmbedField('name', this.value)">
                                             </div>
                                             <div class="form-group">
-                                                <label>Conteúdo da mensagem (texto normal fora do embed)</label>
-                                                <textarea id="embedContentInput" class="form-textarea" style="min-height:68px;" placeholder="Escreva uma mensagem opcional ou menção..." oninput="syncEmbedField('content', this.value)"></textarea>
+                                                <label>Mensagem do Discord (fora dos embeds)</label>
+                                                <textarea id="embedContentInput" maxlength="2000" class="form-textarea" style="min-height:68px;" placeholder="Escreva uma mensagem opcional ou menção..." oninput="syncEmbedField('content', this.value)"></textarea>
                                             </div>
                                             <div style="display:grid; grid-template-columns: 1fr 110px; gap:12px;">
                                                 <div class="form-group">
-                                                    <label>Título</label>
+                                                    <label>Título do embed 1</label>
                                                     <input type="text" id="embedTitleInput" class="form-control" maxlength="256" placeholder="Título do embed" oninput="syncEmbedField('title', this.value)">
                                                 </div>
                                                 <div class="form-group">
@@ -2012,15 +2012,15 @@
                                                 <input type="url" id="embedTitleUrlInput" class="form-control" placeholder="https://..." oninput="syncEmbedField('titleUrl', this.value)">
                                             </div>
                                             <div class="form-group" style="margin-bottom:0;">
-                                                <label>Descrição</label>
-                                                <textarea id="embedDescInput" class="form-textarea" style="min-height:105px;" placeholder="Descrição do embed..." oninput="syncEmbedField('description', this.value)"></textarea>
+                                                <label>Descrição do embed 1</label>
+                                                <textarea id="embedDescInput" maxlength="4096" class="form-textarea" style="min-height:105px;" placeholder="Descrição do embed..." oninput="syncEmbedField('description', this.value)"></textarea>
                                                 <small>Para exibir uma menção no embed, use &lt;@ID&gt; (usuário) &lt;@&amp;ID&gt; (cargo) ou &lt;#ID&gt; (canal). Para notificar, use o texto da mensagem acima.</small>
                                             </div>
                                         </div>
                                     </div>
 
                                     <div id="embedExtraControls" class="sapphire-block">
-                                        <div class="sapphire-block-head"><div><h4>Embeds do template</h4><small>O primeiro embed é editado acima. Adicione até 9 extras na ordem de envio.</small></div>
+                                        <div class="sapphire-block-head"><div><h4>Embeds do template</h4><small>O embed 1 é editado acima e nas abas Campos e Autor, imagens e rodapé. Os extras são editados abaixo. Máximo: 10 por mensagem.</small></div>
                                         <button type="button" class="btn-secondary" onclick="addExtraEmbed()">+ Adicionar embed</button></div>
                                         <div id="extraEmbedEditors"></div>
                                     </div>
@@ -2033,7 +2033,7 @@
                                         <div class="sapphire-block">
                                             <div class="sapphire-block-head">
                                                 <div>
-                                                    <h4 style="margin:0; font-size:0.95rem;">Campos do primeiro embed</h4>
+                                                    <h4 style="margin:0; font-size:0.95rem;">Campos do embed 1</h4>
                                                     <small style="color:#9ca3af;">Até 25 campos. Marque "Em linha" para agrupar lado a lado.</small>
                                                 </div>
                                                 <button type="button" class="btn-secondary" onclick="addEmbedField()"><i class="fa-solid fa-plus"></i> Adicionar Campo</button>
@@ -2076,7 +2076,7 @@
                                             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
                                                 <div class="form-group" style="margin-bottom:0;">
                                                     <label>Texto do rodapé</label>
-                                                    <input type="text" id="embedFooterTextInput" class="form-control" placeholder="Texto do rodapé" oninput="syncEmbedField('footerText', this.value)">
+                                                    <input type="text" id="embedFooterTextInput" maxlength="2048" class="form-control" placeholder="Texto do rodapé" oninput="syncEmbedField('footerText', this.value)">
                                                 </div>
                                                 <div class="form-group" style="margin-bottom:0;">
                                                     <label>Ícone do rodapé (URL)</label>
@@ -3276,12 +3276,12 @@
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
                         <label style="margin:0; font-size:0.82rem; color:#e2e8f0; display:flex; align-items:center; gap:6px;">
                             <input type="checkbox" ${f.inline ? 'checked' : ''} onchange="updateEmbedField(${i}, 'inline', this.checked)">
-                            Exibir em linha (Inline)
+                            Exibir lado a lado
                         </label>
                         <button type="button" class="btn-secondary" style="padding:4px 9px;" onclick="removeEmbedField(${i})"><i class="fa-solid fa-trash"></i></button>
                     </div>
                     <input type="text" class="form-control" style="margin-bottom:8px;" placeholder="Título do campo" value="${escapeHtmlAttr(f.name)}" oninput="updateEmbedField(${i}, 'name', this.value)">
-                    <textarea class="form-textarea" style="min-height:58px;" placeholder="Conteúdo do campo" oninput="updateEmbedField(${i}, 'value', this.value)">${escapeHtmlAttr(f.value)}</textarea>
+                    <textarea maxlength="1024" class="form-textarea" style="min-height:58px;" placeholder="Conteúdo do campo" oninput="updateEmbedField(${i}, 'value', this.value)">${escapeHtmlAttr(f.value)}</textarea>
                 </div>
             `).join('');
         }
@@ -3525,7 +3525,7 @@
             const a=getActiveCustomEmbed().extraEmbeds||[];
             const labels=[['title','Título'],['titleUrl','Link do título'],['description','Descrição'],['authorName','Nome do autor'],['authorIconUrl','Ícone do autor (URL)'],['imageUrl','Imagem (URL)'],['thumbnailUrl','Miniatura (URL)'],['footerText','Texto do rodapé'],['footerIconUrl','Ícone do rodapé (URL)']];
             box.innerHTML=a.map((e,i)=>`<div class="lyra-extra"><div class="sapphire-block-head"><strong>Embed ${i+2}</strong><div><button type="button" class="btn-secondary" onclick="duplicateExtraEmbed(${i})">Duplicar</button> <button type="button" class="btn-secondary" onclick="removeExtraEmbed(${i})">Excluir</button></div></div>
-            ${labels.map(([key,label])=>`<div class="form-group"><label>${label}</label>${key==='description'?`<textarea class="form-textarea" maxlength="4096" oninput="changeExtraEmbed(${i},'${key}',this.value)">${escapeHtmlAttr(e[key])}</textarea>`:`<input class="form-control" value="${escapeHtmlAttr(e[key])}" oninput="changeExtraEmbed(${i},'${key}',this.value)">`}</div>`).join('')}
+            ${labels.map(([key,label])=>`<div class="form-group"><label>${label}</label>${key==='description'?`<textarea class="form-textarea" maxlength="4096" oninput="changeExtraEmbed(${i},'${key}',this.value)">${escapeHtmlAttr(e[key])}</textarea>`:`<input class="form-control" ${key==='title'||key==='authorName'?'maxlength="256"':key==='footerText'?'maxlength="2048"':''} value="${escapeHtmlAttr(e[key])}" oninput="changeExtraEmbed(${i},'${key}',this.value)">`}</div>`).join('')}
             <label>Cor</label><input type="color" class="form-control" value="${escapeHtmlAttr(e.color||'#a855f7')}" oninput="changeExtraEmbed(${i},'color',this.value)">
             <div class="sapphire-block-head"><strong>Campos deste embed</strong><button type="button" class="btn-secondary" onclick="addExtraField(${i})">+ Campo</button></div>
             ${(e.fields||[]).map((f,j)=>`<div class="lyra-extra"><label>Nome do campo</label><input class="form-control" maxlength="256" value="${escapeHtmlAttr(f.name)}" oninput="updateExtraField(${i},${j},'name',this.value)"><label>Conteúdo</label><textarea class="form-textarea" maxlength="1024" oninput="updateExtraField(${i},${j},'value',this.value)">${escapeHtmlAttr(f.value)}</textarea><label><input type="checkbox" ${f.inline?'checked':''} onchange="updateExtraField(${i},${j},'inline',this.checked)"> Em linha</label> <button type="button" class="btn-secondary" onclick="removeExtraField(${i},${j})">Excluir campo</button></div>`).join('')}</div>`).join('');
@@ -3887,5 +3887,38 @@
 @keyframes lp4Crown { 0%,100% { filter:drop-shadow(0 0 2px #ffc64a); transform:scale(1); } 50% { filter:drop-shadow(0 0 12px #ffdf77); transform:scale(1.1); } }
 /* Premium effects intentionally enabled for this requested visual design. */
 </style>
+
+<style>
+.lyra-char-count{display:block;text-align:right;font-size:12px;color:#aeb8ca;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.lyra-char-count.near{color:#fbbf24}.lyra-char-count.full{color:#fb7185}
+#lyraEmbedGuide{padding:14px 16px;border:1px solid #424b65;border-radius:10px;margin-bottom:16px;line-height:1.6;color:#cbd5e1}
+#emod-mensagem .form-group>small{display:block;line-height:1.5;margin:5px 0 9px}
+</style>
+<script>
+(function(){
+ const root=document.getElementById('emod-mensagem');if(!root)return;
+ const guide=document.createElement('div');guide.id='lyraEmbedGuide';
+ guide.innerHTML='<strong>Como montar seu template</strong><br>1. Escreva a mensagem opcional acima dos embeds.<br>2. Edite o embed 1. Use as abas Campos e Autor, imagens e rodapé para completar esse embed.<br>3. Adicione embeds extras abaixo, se quiser. Salve e vá em Enviar ou editar.';
+ root.prepend(guide);
+ const limits={embedNameInput:80,embedContentInput:2000,embedTitleInput:256,embedDescInput:4096,embedAuthorNameInput:256,embedFooterTextInput:2048};
+ function update(el){
+  const max=limits[el.id]||(el.maxLength>0?el.maxLength:0);if(!max)return;
+  let c=el.nextElementSibling;
+  if(!c||!c.classList.contains('lyra-char-count')){c=document.createElement('small');c.className='lyra-char-count';el.after(c);}
+  const t=el.value.length+' / '+max+' caracteres';if(c.textContent!==t)c.textContent=t;
+  c.classList.toggle('near',el.value.length>=max*.9);c.classList.toggle('full',el.value.length>=max);
+ }
+ function scan(){
+  Object.keys(limits).forEach(id=>{const el=document.getElementById(id);if(el)update(el);});
+  document.querySelectorAll('#embedExtraControls input[maxlength],#embedExtraControls textarea[maxlength],#embedFieldsContainer input[maxlength],#embedFieldsContainer textarea[maxlength]').forEach(update);
+ }
+ document.addEventListener('input',e=>{if(e.target.matches('input,textarea')&&(e.target.id in limits||e.target.closest('#embedExtraControls,#embedFieldsContainer')))update(e.target);});
+ let pending=false;
+ const obs=new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;scan();});});
+ for(const id of ['extraEmbedEditors','embedFieldsContainer']){const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true});}
+ scan();
+})();
+</script>
+
 </body>
 </html>
