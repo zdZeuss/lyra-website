@@ -844,6 +844,46 @@ function getBotToken() {
     return (process.env.LIGHT_TOKEN || process.env.TOKEN || process.env.DISCORD_TOKEN || '').trim();
 }
 
+// Convite permanente do servidor oficial da Lyra.
+const LYRA_HOME_GUILD_ID = (process.env.LYRA_HOME_GUILD_ID || '1580223723422621818').trim();
+const LYRA_HOME_INVITE_CHANNEL_ID = (process.env.LYRA_HOME_INVITE_CHANNEL_ID || '1580223725717028915').trim();
+let lyraHomeInviteCode = '';
+let lyraHomeInvitePromise = null;
+
+async function getOrCreateLyraHomeInvite() {
+    const botToken = getBotToken();
+    if (!botToken) throw new Error('Token do bot não configurado no servidor.');
+
+    if (lyraHomeInviteCode) {
+        const check = await fetch(`https://discord.com/api/v10/invites/${encodeURIComponent(lyraHomeInviteCode)}`, {
+            headers: { Authorization: `Bot ${botToken}` }
+        });
+        if (check.ok) return `https://discord.gg/${lyraHomeInviteCode}`;
+        lyraHomeInviteCode = '';
+    }
+
+    if (lyraHomeInvitePromise) return lyraHomeInvitePromise;
+    lyraHomeInvitePromise = (async () => {
+        const response = await fetch(`https://discord.com/api/v10/channels/${encodeURIComponent(LYRA_HOME_INVITE_CHANNEL_ID)}/invites`, {
+            method: 'POST',
+            headers: { Authorization: `Bot ${botToken}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ max_age: 0, max_uses: 0, temporary: false, unique: false })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.code) {
+            const detail = data.message || `Discord API respondeu ${response.status}`;
+            throw new Error(`Não foi possível criar o convite do servidor: ${detail}`);
+        }
+        lyraHomeInviteCode = data.code;
+        return `https://discord.gg/${data.code}`;
+    })();
+    try {
+        return await lyraHomeInvitePromise;
+    } finally {
+        lyraHomeInvitePromise = null;
+    }
+}
+
 async function getBotIdentity() {
     const token = getBotToken();
     if (!token) return null;
@@ -1076,6 +1116,18 @@ app.get('/api/invite', (req, res) => {
     const url = getInviteUrl(guildId);
     if (!url || url === '#') return res.status(500).send('Client ID do bot não configurado.');
     res.redirect(url);
+});
+
+// Redireciona para um convite permanente do servidor oficial da Lyra.
+app.get('/api/server-invite', async (req, res) => {
+    try {
+        const inviteUrl = await getOrCreateLyraHomeInvite();
+        res.setHeader('Cache-Control', 'no-store');
+        return res.redirect(302, inviteUrl);
+    } catch (error) {
+        console.error('[SERVER INVITE] Falha ao obter convite:', error.message);
+        return res.status(503).send('Não foi possível gerar o convite do servidor da Lyra no momento. Tente novamente em instantes.');
+    }
 });
 
 async function refreshDiscordAccessToken(sess) {
